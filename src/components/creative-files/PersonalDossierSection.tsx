@@ -27,6 +27,14 @@ interface PersonalDossierSectionProps {
 
 type DossierTab = 'bio' | 'experience' | 'gear';
 
+function getShortSoftwareDisplayName(rawName: string): string {
+  const trimmed = rawName.trim();
+  if (!trimmed) return '';
+  if (/^davinci\s+resolve\s+studio$/i.test(trimmed)) return 'DaVinci Resolve';
+  if (/^capcut\s+desktop\s*\/\s*pro$/i.test(trimmed)) return 'CapCut Pro';
+  return trimmed.replace(/^adobe\s+/i, '').trim() || trimmed;
+}
+
 export function PersonalDossierSection({
   profile,
   experience,
@@ -360,23 +368,38 @@ export function PersonalDossierSection({
                         </div>
                       )}
 
-                      {/* Software Icons — uniform 2-column aligned grid with 32px x 32px icons */}
+                      {/* Software App Sticker Tray — 3x2 grid (2 cols on 360px mobile) matching Gear columns above */}
                       {normalizedTools.length > 0 && (
                         <div className="pt-4 border-t border-dashed border-[var(--border-grid)] space-y-3">
                           <div className="dinco-meta text-[var(--ink-muted)] flex items-center gap-1.5">
                             <Wrench className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
                             <span>Phần mềm sử dụng</span>
                           </div>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            {normalizedTools.map((tool, idx) => (
-                              <span
-                                key={`${tool.name}-${idx}`}
-                                className="flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-tag)] bg-[var(--bg-paper)] border border-[var(--border-grid)] text-xs font-bold text-[var(--ink-navy)] min-w-0"
-                              >
-                                {renderSoftwareIcon(tool.name, 'md', '!w-8 !h-8', tool.customSvg)}
-                                <span className="truncate">{tool.name}</span>
-                              </span>
-                            ))}
+                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 p-1 overflow-visible">
+                            {normalizedTools.map((tool, idx) => {
+                              const shortLabel = getShortSoftwareDisplayName(tool.name);
+                              const tiltClass =
+                                idx % 2 === 0
+                                  ? 'dinco-mini-sticker--odd'
+                                  : 'dinco-mini-sticker--even';
+                              return (
+                                <div
+                                  key={`${tool.name}-${idx}`}
+                                  title={tool.name}
+                                  className={`dinco-mini-sticker ${tiltClass} flex flex-col items-center justify-center text-center px-3 py-4 gap-2.5 min-w-0 select-none`}
+                                >
+                                  {renderSoftwareIcon(
+                                    tool.name,
+                                    'lg',
+                                    '!w-11 !h-11 !rounded-xl',
+                                    tool.customSvg
+                                  )}
+                                  <span className="font-sans font-bold text-[13px] text-[var(--ink-navy)] line-clamp-1 max-w-full">
+                                    {shortLabel}
+                                  </span>
+                                </div>
+                              );
+                            })}
                           </div>
                         </div>
                       )}

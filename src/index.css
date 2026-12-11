@@ -230,6 +230,28 @@
   box-shadow: 2px 2px 0px var(--ink-navy);
 }
 
+/* Mini App Sticker Tray (PersonalDossier Tab 3 — 3x2 Software Grid) */
+.dinco-mini-sticker {
+  background-color: var(--bg-sticker);
+  border: 1.5px solid var(--border-ink);
+  border-radius: 14px;
+  box-shadow: 2px 2px 0px var(--ink-navy);
+  transition:
+    transform var(--duration-fast) var(--ease-sticker),
+    box-shadow var(--duration-fast) var(--ease-sticker);
+  will-change: transform, box-shadow;
+}
+
+.dinco-mini-sticker--odd:hover {
+  transform: translate(-2px, -2px) rotate(-1.5deg);
+  box-shadow: 4px 4px 0px var(--ink-navy);
+}
+
+.dinco-mini-sticker--even:hover {
+  transform: translate(-2px, -2px) rotate(1.5deg);
+  box-shadow: 4px 4px 0px var(--ink-navy);
+}
+
 /* Legacy utility aliases mapped cleanly to Dinco 3-font system (zero Monospace) */
 .font-bricolage {
   font-family: var(--font-display);
