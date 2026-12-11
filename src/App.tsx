@@ -74,9 +74,10 @@ function PortfolioApp() {
           />
 
           <main className="w-full [overflow-x:clip]">
-            {/* 00: Editorial Scrapbook Hero + Centerpiece Showreel */}
+            {/* 00: Editorial Scrapbook Hero + Ambient Crossfade Showreel */}
             <HeroDossier
               profile={content.profile}
+              stills={content.stills}
               onOpenContact={() => setContactOpen(true)}
             />
 
