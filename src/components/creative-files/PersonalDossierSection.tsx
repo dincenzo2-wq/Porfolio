@@ -109,7 +109,7 @@ export function PersonalDossierSection({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-[var(--space-md)] sm:gap-[var(--space-lg)] items-stretch">
             {/* LEFT SPREAD: 3:4 Portrait Sticker Card */}
-            <div className="lg:col-span-5 rounded-[var(--radius-sticker)] bg-[var(--bg-sticker)] border-2 border-[var(--border-ink)] p-5 sm:p-6 flex flex-col justify-between relative">
+            <div className="lg:col-span-5 rounded-[var(--radius-sticker)] bg-[var(--bg-sticker)] border-2 border-[var(--border-ink)] p-5 sm:p-6 flex flex-col justify-start gap-6 relative">
               <GridSlot className="mx-auto w-full max-w-[260px] mt-2">
                 <StickerSurface interactive className="relative p-3 pb-5">
                   <PaperClip className="w-7 h-16 absolute -top-5 right-4 z-10" />
@@ -178,7 +178,7 @@ export function PersonalDossierSection({
                 })}
               </div>
 
-              <div className="flex-1 rounded-[var(--radius-sticker)] sm:rounded-tl-none bg-[var(--bg-sticker)] border-2 border-[var(--border-ink)] p-5 sm:p-7">
+              <div className="flex-1 lg:min-h-[540px] rounded-[var(--radius-sticker)] sm:rounded-tl-none bg-[var(--bg-sticker)] border-2 border-[var(--border-ink)] p-5 sm:p-7">
                 <AnimatePresence mode="wait">
                   {activeTab === 'bio' && (
                     <motion.div
@@ -360,21 +360,21 @@ export function PersonalDossierSection({
                         </div>
                       )}
 
-                      {/* Software Icons — uniform 32px x 32px with flex-wrap */}
+                      {/* Software Icons — uniform 2-column aligned grid with 32px x 32px icons */}
                       {normalizedTools.length > 0 && (
                         <div className="pt-4 border-t border-dashed border-[var(--border-grid)] space-y-3">
                           <div className="dinco-meta text-[var(--ink-muted)] flex items-center gap-1.5">
                             <Wrench className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
                             <span>Phần mềm sử dụng</span>
                           </div>
-                          <div className="flex flex-wrap gap-2.5">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             {normalizedTools.map((tool, idx) => (
                               <span
                                 key={`${tool.name}-${idx}`}
-                                className="inline-flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-tag)] bg-[var(--bg-paper)] border border-[var(--border-grid)] text-xs font-bold text-[var(--ink-navy)]"
+                                className="flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-tag)] bg-[var(--bg-paper)] border border-[var(--border-grid)] text-xs font-bold text-[var(--ink-navy)] min-w-0"
                               >
                                 {renderSoftwareIcon(tool.name, 'md', '!w-8 !h-8', tool.customSvg)}
-                                <span>{tool.name}</span>
+                                <span className="truncate">{tool.name}</span>
                               </span>
                             ))}
                           </div>
