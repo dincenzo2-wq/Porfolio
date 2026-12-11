@@ -2,7 +2,13 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowDownRight, ChevronDown, ChevronUp, Maximize2, X } from 'lucide-react';
 import type { StillsItem } from '../../types/portfolio';
-import { MaskingTape, PushPin, SectionFileHeader, ViewfinderCorners } from './TactileProps';
+import {
+  GridSlot,
+  MaskingTape,
+  PushPin,
+  SectionFileHeader,
+  StickerSurface,
+} from './TactileProps';
 
 interface FramesBoardSectionProps {
   stills: StillsItem[];
@@ -31,87 +37,98 @@ export function FramesBoardSection({ stills }: FramesBoardSectionProps) {
   const [activeStill, setActiveStill] = useState<{ item: StillsItem; caption: string } | null>(null);
   const [showAll, setShowAll] = useState(false);
 
-  // Close zoom modal with Escape key
+  // Lock background scroll & close on Escape when fullscreen zoom is open
   useEffect(() => {
     if (!activeStill) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setActiveStill(null);
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [activeStill]);
 
   if (!stills || stills.length === 0) return null;
 
-  const rotations = ['-1.5deg', '1.2deg', '-0.8deg', '1.5deg', '-1.2deg', '0.8deg'];
   const visibleStills = showAll ? stills : stills.slice(0, INITIAL_STILLS_COUNT);
 
   return (
-    <section id="khung-hinh" className="py-16 sm:py-24 border-b border-[#172542]/10">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+    <section
+      id="khung-hinh"
+      className="py-[var(--space-xl)] sm:py-[var(--space-2xl)] border-b border-[var(--border-grid)]"
+    >
+      <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] space-y-10">
         <SectionFileHeader
           fileCode="FILE 002"
-          tag="HIGHLIGHT KHUNG HÌNH"
-          title="KHUNG HÌNH"
+          tag="BẢNG ẢNH TĨNH"
+          title="Khung hình"
           accentWord="tiêu biểu."
-          subtitle="Tuyển chọn những khung hình quay dựng nổi bật nhất — bấm vào từng ảnh để xem rõ chi tiết ánh sáng, bố cục và màu sắc."
+          subtitle="Tuyển chọn những khung hình quay dựng nổi bật nhất — bấm vào từng ảnh để xem rõ ánh sáng, bố cục và màu sắc trong Cinema Mode."
           rightSlot={
-            <span className="font-bricolage text-xs px-3 py-1.5 rounded-lg bg-[#EAF2FE] text-[#1356C8] border border-[#1356C8]/15 font-bold whitespace-nowrap tabular-nums">
+            <span className="dinco-meta px-3 py-1.5 rounded-[var(--radius-tag)] bg-[var(--accent-washi)] text-[var(--accent-cobalt)] border border-[var(--accent-cobalt)]/25 whitespace-nowrap">
               {String(visibleStills.length).padStart(2, '0')} / {String(stills.length).padStart(2, '0')} khung hình
             </span>
           }
         />
 
-        {/* Polaroid / Film Stills Pinboard Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+        {/* Stills Pinboard Grid: gap 20px, 6px white sticker border, GridSlot + StickerSurface, locked 4/3 aspect-ratio for CLS=0 */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[20px]">
           {visibleStills.map((still, idx) => {
             const caption = getCleanFrameCaption(still, idx);
             return (
-              <motion.button
-                key={still.id}
-                type="button"
-                onClick={() => setActiveStill({ item: still, caption })}
-                whileHover={{ y: -5, rotate: 0, scale: 1.015 }}
-                transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-                style={{ rotate: rotations[idx % rotations.length] }}
-                className="group relative text-left bg-white p-3 pb-4 rounded-sm border border-[#172542]/14 paper-card-shadow cursor-pointer"
-              >
-                {idx % 2 === 0 ? (
-                  <MaskingTape
-                    className="absolute -top-3 left-1/2 -translate-x-1/2 z-10"
-                    rotation={idx % 4 === 0 ? '-3deg' : '3deg'}
-                  />
-                ) : (
-                  <PushPin
-                    color={idx % 3 === 0 ? 'azure' : 'cobalt'}
-                    className="w-6 h-6 absolute -top-3 left-1/2 -translate-x-1/2 z-10"
-                  />
-                )}
+              <GridSlot key={still.id}>
+                <button
+                  type="button"
+                  onClick={() => setActiveStill({ item: still, caption })}
+                  className="group block w-full text-left cursor-pointer"
+                >
+                  <StickerSurface
+                    interactive
+                    className="relative p-[6px] pb-3.5"
+                  >
+                    {idx % 2 === 0 ? (
+                      <MaskingTape
+                        className="absolute -top-3 left-1/2 -translate-x-1/2 z-10"
+                        rotation={idx % 4 === 0 ? '-3deg' : '3deg'}
+                      />
+                    ) : (
+                      <PushPin
+                        color={idx % 3 === 0 ? 'azure' : 'cobalt'}
+                        className="w-6 h-6 absolute -top-3 left-1/2 -translate-x-1/2 z-10"
+                      />
+                    )}
 
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#131E36]">
-                  <img
-                    src={still.src}
-                    alt={caption}
-                    loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <ViewfinderCorners
-                    color="border-white/0 group-hover:border-white/80 transition-colors"
-                  />
-                  <div className="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-[#172542]/85 text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <Maximize2 className="w-3.5 h-3.5" />
-                  </div>
-                </div>
+                    {/* Locked aspect-ratio 4/3 with loading="lazy" -> CLS = 0 */}
+                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[10px] bg-[var(--ink-navy)]">
+                      <img
+                        src={still.src}
+                        alt={caption}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover transition-transform duration-[var(--duration-medium)] ease-[var(--ease-cinema)] group-hover:scale-105"
+                      />
+                      <div className="absolute bottom-2.5 right-2.5 w-9 h-9 rounded-full bg-[var(--ink-navy)]/85 text-[var(--bg-sticker)] border border-white/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <Maximize2 className="w-4 h-4" />
+                      </div>
+                    </div>
 
-                <div className="mt-3 flex items-baseline justify-between gap-2 px-1">
-                  <div className="text-sm font-semibold text-[#172542] truncate">
-                    {caption}
-                  </div>
-                  <span className="text-xs font-medium text-[#4B5B78] shrink-0 tabular-nums">
-                    {still.year || '2025'}
-                  </span>
-                </div>
-              </motion.button>
+                    <div className="mt-3 flex items-baseline justify-between gap-2 px-2">
+                      <div className="text-sm font-bold text-[var(--ink-navy)] line-clamp-1">
+                        {caption}
+                      </div>
+                      {still.year && (
+                        <span className="dinco-meta text-[var(--ink-muted)] shrink-0">
+                          {still.year}
+                        </span>
+                      )}
+                    </div>
+                  </StickerSurface>
+                </button>
+              </GridSlot>
             );
           })}
         </div>
@@ -122,7 +139,7 @@ export function FramesBoardSection({ stills }: FramesBoardSectionProps) {
             <button
               type="button"
               onClick={() => setShowAll((v) => !v)}
-              className="inline-flex items-center gap-2 px-6 min-h-[44px] rounded-full bg-white hover:bg-[#EAF2FE] border-2 border-[#172542] text-sm font-semibold text-[#172542] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 min-h-[44px] rounded-[var(--radius-pill)] bg-[var(--bg-sticker)] hover:bg-[var(--accent-washi)] border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker)] text-sm font-bold text-[var(--ink-navy)] transition-colors cursor-pointer"
             >
               {showAll ? (
                 <>
@@ -139,55 +156,57 @@ export function FramesBoardSection({ stills }: FramesBoardSectionProps) {
           )}
           <a
             href="#du-an"
-            className="inline-flex items-center gap-2 px-6 min-h-[44px] rounded-full bg-[#1356C8] hover:bg-[#0F46A6] text-sm font-semibold text-white transition-colors"
+            className="inline-flex items-center gap-2 px-6 min-h-[44px] rounded-[var(--radius-pill)] bg-[var(--accent-cobalt)] hover:bg-[var(--accent-cobalt-deep)] border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker)] text-sm font-bold text-[var(--bg-sticker)] transition-colors"
           >
-            <span>Xem hồ sơ các dự án</span>
+            <span>Xem kho video dự án</span>
             <ArrowDownRight className="w-4 h-4" />
           </a>
         </div>
       </div>
 
-      {/* Fullscreen Frame Lightbox */}
+      {/* Cinema Mode Fullscreen Frame Lightbox (#152238) */}
       <AnimatePresence>
         {activeStill && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             onClick={() => setActiveStill(null)}
-            className="fixed inset-0 z-50 bg-[#172542]/85 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
+            className="fixed inset-0 z-50 bg-[var(--ink-navy)]/96 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
           >
             <motion.div
               role="dialog"
               aria-modal="true"
               aria-label={activeStill.caption}
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="relative max-w-5xl w-full bg-white p-3 sm:p-4 rounded-xl border-2 border-[#172542] shadow-2xl"
+              className="relative max-w-5xl w-full bg-[var(--bg-paper)] p-3 sm:p-4 rounded-[var(--radius-sticker)] border-2 border-[var(--border-ink)] shadow-2xl"
             >
               <button
                 type="button"
                 onClick={() => setActiveStill(null)}
                 aria-label="Đóng ảnh"
-                className="absolute -top-4 -right-4 w-11 h-11 rounded-full bg-[#1356C8] text-white border-2 border-[#172542] flex items-center justify-center cursor-pointer shadow-md"
+                className="absolute -top-4 -right-4 w-11 h-11 rounded-full bg-[var(--accent-cobalt)] hover:bg-[var(--accent-cobalt-deep)] text-[var(--bg-sticker)] border-2 border-[var(--border-ink)] flex items-center justify-center cursor-pointer shadow-lg"
               >
                 <X className="w-5 h-5" />
               </button>
-              <div className="relative rounded-lg overflow-hidden bg-[#131E36] max-h-[75vh] flex items-center justify-center">
+              <div className="relative rounded-[10px] overflow-hidden bg-[var(--ink-navy)] max-h-[76vh] flex items-center justify-center">
                 <img
                   src={activeStill.item.src}
                   alt={activeStill.caption}
-                  className="max-h-[75vh] w-auto object-contain"
+                  className="max-h-[76vh] w-auto object-contain"
                 />
               </div>
-              <div className="mt-3 flex items-center justify-between px-1">
-                <span className="font-bricolage font-bold text-sm sm:text-base text-[#172542]">
+              <div className="mt-3 flex items-center justify-between gap-3 px-2">
+                <span className="font-display font-bold text-base text-[var(--ink-navy)] line-clamp-1">
                   {activeStill.caption}
                 </span>
-                <span className="text-xs font-medium text-[#4B5B78] tabular-nums">
-                  Khung hình · {activeStill.item.year || '2025'}
+                <span className="dinco-meta text-[var(--ink-muted)] shrink-0">
+                  {activeStill.item.year ? `Khung hình · ${activeStill.item.year}` : 'ESC để đóng'}
                 </span>
               </div>
             </motion.div>

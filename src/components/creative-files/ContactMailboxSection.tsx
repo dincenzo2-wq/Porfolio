@@ -2,7 +2,13 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, Copy, Mail, MessageCircle, Phone, Send, X } from 'lucide-react';
 import type { SiteProfileData } from '../../types/portfolio';
-import { BlueStamp, MailboxGraphic, SectionFileHeader } from './TactileProps';
+import {
+  BlueStamp,
+  MailboxGraphic,
+  SectionFileHeader,
+  SparkleMark,
+  WaveDivider,
+} from './TactileProps';
 
 interface ContactMailboxSectionProps {
   profile: SiteProfileData;
@@ -16,9 +22,11 @@ export function ContactMailboxSection({
   const [letterOpen, setLetterOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  // Close Mailbox letter dialog on Escape key
+  // Close Mailbox letter dialog on Escape key & lock background scroll
   useEffect(() => {
     if (!letterOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -26,7 +34,10 @@ export function ContactMailboxSection({
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [letterOpen]);
 
   const handleCopyEmail = async () => {
@@ -43,24 +54,28 @@ export function ContactMailboxSection({
   const zaloDigits = (profile.zalo || profile.phone || '').replace(/\D/g, '');
   const zaloHref = zaloDigits ? `https://zalo.me/${zaloDigits}` : undefined;
 
-  // Avoid awkward sentence concatenation like "Gửi brief dự án của bạn nhắn ngay."
   const customFooterTitle = (profile.footerTitle || '').trim();
   const useDefaultHeadline =
     !customFooterTitle || /có ý tưởng/i.test(customFooterTitle);
 
   return (
-    <section id="lien-he" className="py-16 sm:py-24 border-b border-[#172542]/10">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
+    <section id="lien-he" className="relative pt-4 pb-[var(--space-xl)] sm:pb-[var(--space-2xl)]">
+      {/* Top Cobalt Wavy Divider */}
+      <WaveDivider className="mb-10 sm:mb-14" />
+
+      <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] space-y-12">
         {/* Manifesto Quote Banner */}
-        <div className="rounded-2xl bg-[#EAF2FE]/75 border border-[#1356C8]/15 p-6 sm:p-10 text-center space-y-3">
-          <div className="font-bricolage text-xs font-bold tracking-[0.04em] text-[#1356C8]">
-            ✦ Ghi chú cá nhân · Manifesto
+        <div className="rounded-[var(--radius-sticker)] bg-[var(--accent-washi)]/60 border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker)] p-6 sm:p-10 text-center space-y-3">
+          <div className="inline-flex items-center justify-center gap-2 dinco-meta text-[var(--accent-cobalt)]">
+            <SparkleMark className="w-3.5 h-3.5" />
+            <span>Ghi chú cá nhân · Manifesto</span>
+            <SparkleMark className="w-3.5 h-3.5" />
           </div>
-          <blockquote className="font-serif-accent text-xl sm:text-2xl md:text-3xl text-[#172542] max-w-3xl mx-auto leading-relaxed">
+          <blockquote className="font-display italic text-xl sm:text-2xl md:text-3xl text-[var(--ink-navy)] max-w-3xl mx-auto leading-relaxed">
             “{profile.manifestoQuote ||
               'Một video tốt không cần quá cầu kỳ — chỉ cần khung hình rõ ý, nhịp dựng đúng cảm xúc và bàn giao đúng hẹn.'}”
           </blockquote>
-          <div className="text-xs font-medium text-[#4B5B78] pt-1">
+          <div className="dinco-handnote pt-1">
             — {profile.fullName}
           </div>
         </div>
@@ -68,7 +83,7 @@ export function ContactMailboxSection({
         <SectionFileHeader
           fileCode="FILE 007"
           tag="LIÊN HỆ & ĐẶT LỊCH"
-          title={useDefaultHeadline ? 'CÓ Ý TƯỞNG CẦN QUAY DỰNG?' : customFooterTitle.toUpperCase()}
+          title={useDefaultHeadline ? 'Có ý tưởng cần quay dựng?' : customFooterTitle}
           accentWord={useDefaultHeadline ? 'nhắn ngay.' : undefined}
           subtitle={
             profile.footerDescription ||
@@ -85,41 +100,43 @@ export function ContactMailboxSection({
 
             <div className="space-y-3">
               <div className="flex flex-wrap gap-3">
-                <a
-                  href={`mailto:${profile.email}`}
-                  className="inline-flex items-center gap-2 px-5 min-h-[46px] rounded-full bg-[#1356C8] hover:bg-[#0F46A6] text-white text-sm font-semibold transition-colors shadow-xs"
-                >
-                  <Mail className="w-4 h-4 shrink-0" />
-                  <span>{profile.email}</span>
-                </a>
+                {profile.email && (
+                  <a
+                    href={`mailto:${profile.email}`}
+                    className="inline-flex items-center gap-2 px-5 min-h-[46px] rounded-[var(--radius-pill)] bg-[var(--accent-cobalt)] hover:bg-[var(--accent-cobalt-deep)] border-2 border-[var(--border-ink)] shadow-[3px_3px_0px_var(--ink-navy)] text-[var(--bg-sticker)] text-sm font-bold transition-all duration-[var(--duration-fast)] hover:-translate-y-0.5 max-w-full"
+                  >
+                    <Mail className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{profile.email}</span>
+                  </a>
+                )}
 
                 {zaloHref ? (
                   <a
                     href={zaloHref}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-5 min-h-[46px] rounded-full bg-white hover:bg-[#EAF2FE] border-2 border-[#172542] text-[#172542] text-sm font-semibold transition-colors"
+                    className="inline-flex items-center gap-2 px-5 min-h-[46px] rounded-[var(--radius-pill)] bg-[var(--bg-sticker)] hover:bg-[var(--accent-washi)] border-2 border-[var(--border-ink)] shadow-[3px_3px_0px_var(--ink-navy)] text-[var(--ink-navy)] text-sm font-bold transition-colors"
                   >
-                    <MessageCircle className="w-4 h-4 text-[#0E84F5] shrink-0" />
+                    <MessageCircle className="w-4 h-4 text-[var(--accent-cobalt)] shrink-0" />
                     <span>Zalo: {profile.zalo || profile.phone}</span>
                   </a>
-                ) : (
+                ) : (profile.zalo || profile.phone) ? (
                   <button
                     type="button"
                     onClick={() => setLetterOpen(true)}
-                    className="inline-flex items-center gap-2 px-5 min-h-[46px] rounded-full bg-white hover:bg-[#EAF2FE] border-2 border-[#172542] text-[#172542] text-sm font-semibold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 px-5 min-h-[46px] rounded-[var(--radius-pill)] bg-[var(--bg-sticker)] hover:bg-[var(--accent-washi)] border-2 border-[var(--border-ink)] shadow-[3px_3px_0px_var(--ink-navy)] text-[var(--ink-navy)] text-sm font-bold transition-colors cursor-pointer"
                   >
-                    <Phone className="w-4 h-4 text-[#0E84F5] shrink-0" />
+                    <Phone className="w-4 h-4 text-[var(--accent-cobalt)] shrink-0" />
                     <span>SĐT / Zalo: {profile.zalo || profile.phone}</span>
                   </button>
-                )}
+                ) : null}
               </div>
 
               <div className="pt-1">
                 <button
                   type="button"
                   onClick={onOpenContactModal}
-                  className="inline-flex items-center gap-2 min-h-[44px] text-sm font-semibold text-[#1356C8] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-2 min-h-[44px] text-sm font-bold text-[var(--accent-cobalt)] hover:underline cursor-pointer"
                 >
                   <Send className="w-4 h-4" />
                   <span>Hoặc điền form gửi brief nhanh tại đây →</span>
@@ -136,7 +153,7 @@ export function ContactMailboxSection({
               className="group relative flex flex-col items-center cursor-pointer"
             >
               <MailboxGraphic isOpen={letterOpen} />
-              <span className="mt-2 inline-flex items-center px-5 min-h-[44px] rounded-full bg-white border border-[#172542]/18 text-xs font-semibold text-[#172542] group-hover:bg-[#1356C8] group-hover:text-white group-hover:border-[#1356C8] transition-colors">
+              <span className="mt-2 inline-flex items-center px-5 min-h-[44px] rounded-[var(--radius-pill)] bg-[var(--bg-sticker)] border-2 border-[var(--border-ink)] shadow-[3px_3px_0px_var(--ink-navy)] text-xs font-bold text-[var(--ink-navy)] group-hover:bg-[var(--accent-cobalt)] group-hover:text-[var(--bg-sticker)] transition-colors">
                 bấm để mở hộp thư ✉
               </span>
             </button>
@@ -152,79 +169,85 @@ export function ContactMailboxSection({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setLetterOpen(false)}
-            className="fixed inset-0 z-50 bg-[#172542]/70 backdrop-blur-xs flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-[var(--ink-navy)]/80 backdrop-blur-xs flex items-center justify-center p-4"
           >
             <motion.div
               role="dialog"
               aria-modal="true"
               aria-label="Thông tin liên hệ"
-              initial={{ opacity: 0, y: 20, rotate: -1.5 }}
+              initial={{ opacity: 0, y: 20, rotate: -1.2 }}
               animate={{ opacity: 1, y: 0, rotate: 0 }}
               exit={{ opacity: 0, y: 12 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-md rounded-2xl bg-white border-2 border-[#172542] shadow-2xl p-6 sm:p-7 space-y-5"
+              className="relative w-full max-w-md rounded-[var(--radius-sticker)] bg-[var(--bg-paper)] border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker-hover)] p-6 sm:p-7 space-y-5"
             >
-              <div className="flex items-center justify-between pb-3 border-b border-dashed border-[#172542]/15">
-                <span className="font-bricolage text-xs font-bold tracking-[0.04em] text-[#1356C8]">
+              <div className="flex items-center justify-between pb-3 border-b border-dashed border-[var(--border-grid)]">
+                <span className="dinco-meta text-[var(--accent-cobalt)]">
                   Thư liên hệ · dinco Mailbox
                 </span>
                 <button
                   type="button"
                   onClick={() => setLetterOpen(false)}
                   aria-label="Gấp thư lại"
-                  className="w-11 h-11 -mr-2 rounded-full hover:bg-[#EAF2FE] flex items-center justify-center cursor-pointer"
+                  className="w-11 h-11 -mr-2 rounded-full hover:bg-[var(--accent-washi)] flex items-center justify-center cursor-pointer"
                 >
-                  <X className="w-5 h-5 text-[#172542]" />
+                  <X className="w-5 h-5 text-[var(--ink-navy)]" />
                 </button>
               </div>
 
               <div className="space-y-1.5">
-                <p className="font-serif-accent text-xl text-[#172542]">
+                <p className="font-display italic text-xl text-[var(--ink-navy)]">
                   Chào bạn, cảm ơn đã ghé hộp thư của dinco!
                 </p>
-                <p className="text-sm text-[#4B5B78]">
+                <p className="text-sm text-[var(--ink-muted)]">
                   Bạn có thể nhắn trực tiếp qua các kênh bên dưới để trao đổi nhanh về lịch quay hoặc gửi source dựng:
                 </p>
               </div>
 
               <div className="space-y-2.5 text-xs">
-                <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-[#FAF8F3] border border-[#172542]/10">
-                  <div className="min-w-0">
-                    <div className="text-[11px] font-medium text-[#4B5B78]">Email</div>
-                    <div className="font-semibold text-[#172542] truncate">{profile.email}</div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleCopyEmail}
-                    className="shrink-0 inline-flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-lg bg-[#1356C8] text-white font-semibold cursor-pointer"
-                  >
-                    {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                    <span>{copied ? 'Đã copy' : 'Copy'}</span>
-                  </button>
-                </div>
-
-                <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-[#FAF8F3] border border-[#172542]/10">
-                  <div>
-                    <div className="text-[11px] font-medium text-[#4B5B78]">SĐT / Zalo</div>
-                    <div className="font-semibold text-[#172542] tabular-nums">
-                      {profile.zalo || profile.phone}
+                {profile.email && (
+                  <div className="flex items-center justify-between gap-2 p-3 rounded-[var(--radius-tag)] bg-[var(--bg-sticker)] border border-[var(--border-grid)]">
+                    <div className="min-w-0">
+                      <div className="dinco-meta text-[var(--ink-muted)]">Email</div>
+                      <div className="font-bold text-[var(--ink-navy)] truncate mt-0.5">
+                        {profile.email}
+                      </div>
                     </div>
-                  </div>
-                  {zaloHref && (
-                    <a
-                      href={zaloHref}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center px-3.5 min-h-[44px] rounded-lg bg-[#172542] text-white font-semibold"
+                    <button
+                      type="button"
+                      onClick={handleCopyEmail}
+                      className="shrink-0 inline-flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-[var(--radius-tag)] bg-[var(--accent-cobalt)] hover:bg-[var(--accent-cobalt-deep)] text-[var(--bg-sticker)] font-bold cursor-pointer transition-colors"
                     >
-                      Mở Zalo ↗
-                    </a>
-                  )}
-                </div>
+                      {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                      <span>{copied ? 'Đã copy' : 'Copy'}</span>
+                    </button>
+                  </div>
+                )}
+
+                {(profile.zalo || profile.phone) && (
+                  <div className="flex items-center justify-between gap-2 p-3 rounded-[var(--radius-tag)] bg-[var(--bg-sticker)] border border-[var(--border-grid)]">
+                    <div>
+                      <div className="dinco-meta text-[var(--ink-muted)]">SĐT / Zalo</div>
+                      <div className="font-bold text-[var(--ink-navy)] tabular-nums mt-0.5">
+                        {profile.zalo || profile.phone}
+                      </div>
+                    </div>
+                    {zaloHref && (
+                      <a
+                        href={zaloHref}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center px-3.5 min-h-[44px] rounded-[var(--radius-tag)] bg-[var(--ink-navy)] text-[var(--bg-sticker)] font-bold"
+                      >
+                        Mở Zalo ↗
+                      </a>
+                    )}
+                  </div>
+                )}
               </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-dashed border-[#172542]/15">
-                <span className="font-serif-accent text-base text-[#172542]">
+              <div className="flex items-center justify-between pt-3 border-t border-dashed border-[var(--border-grid)]">
+                <span className="dinco-handnote">
                   Thân mến, {profile.shortMark || 'Quốc Vinh'}
                 </span>
                 <button
@@ -233,7 +256,7 @@ export function ContactMailboxSection({
                     setLetterOpen(false);
                     onOpenContactModal();
                   }}
-                  className="inline-flex items-center min-h-[44px] text-xs font-bold text-[#1356C8] hover:underline cursor-pointer"
+                  className="inline-flex items-center min-h-[44px] text-xs font-bold text-[var(--accent-cobalt)] hover:underline cursor-pointer"
                 >
                   Gửi brief form →
                 </button>

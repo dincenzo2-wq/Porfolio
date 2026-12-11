@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { MapPin, Briefcase, GraduationCap, Check, Camera, Move, Mic, Wrench } from 'lucide-react';
+import { MapPin, Briefcase, GraduationCap, Check, Compass, Move, Mic, Wrench } from 'lucide-react';
 import type {
   EducationItem,
   ExperienceItem,
@@ -8,7 +8,14 @@ import type {
   SiteProfileData,
   SoftwareToolType,
 } from '../../types/portfolio';
-import { PaperClip, SectionFileHeader } from './TactileProps';
+import { parseToolEntry, renderSoftwareIcon } from '../../utils/softwareIcons';
+import {
+  GridSlot,
+  PaperClip,
+  SectionFileHeader,
+  SparkleMark,
+  StickerSurface,
+} from './TactileProps';
 
 interface PersonalDossierSectionProps {
   profile: SiteProfileData;
@@ -20,18 +27,6 @@ interface PersonalDossierSectionProps {
 
 type DossierTab = 'bio' | 'experience' | 'gear';
 
-function getToolShortCode(name: string): string {
-  const lower = name.toLowerCase();
-  if (lower.includes('premiere')) return 'Pr';
-  if (lower.includes('davinci')) return 'DR';
-  if (lower.includes('capcut')) return 'Cc';
-  if (lower.includes('after')) return 'Ae';
-  if (lower.includes('photoshop')) return 'Ps';
-  if (lower.includes('illustrator')) return 'Ai';
-  if (lower.includes('final')) return 'Fc';
-  return name.slice(0, 2).toUpperCase();
-}
-
 export function PersonalDossierSection({
   profile,
   experience,
@@ -42,27 +37,35 @@ export function PersonalDossierSection({
   const [activeTab, setActiveTab] = useState<DossierTab>('bio');
 
   const coreSkills = [
-    { group: 'Quay phim (Videography)', items: ['Bố cục & góc máy', 'Gimbal / Handheld', 'Ánh sáng cơ bản', 'Thu âm hiện trường'] },
-    { group: 'Dựng phim (Video Editing)', items: ['Cắt dựng nhịp điệu', 'Ghép nhạc & SFX', 'Chạy chữ / Phụ đề', 'Xuất file 16:9 & 9:16'] },
+    {
+      group: 'Quay phim (Videography)',
+      items: ['Bố cục & góc máy', 'Gimbal / Handheld', 'Ánh sáng cơ bản', 'Thu âm hiện trường'],
+    },
+    {
+      group: 'Dựng phim (Video Editing)',
+      items: ['Cắt dựng nhịp điệu', 'Ghép nhạc & SFX', 'Chạy chữ / Phụ đề', 'Xuất file 16:9 & 9:16'],
+    },
   ];
 
-  const toolNames = (
+  const normalizedTools = (
     tools && tools.length > 0
       ? tools
       : ['Adobe Premiere Pro', 'DaVinci Resolve Studio', 'CapCut Desktop / Pro']
-  ).map((t) => (typeof t === 'string' ? t : t.name));
+  )
+    .map(parseToolEntry)
+    .filter((t) => Boolean(t.name));
 
   const gearGroups = [
     {
-      label: 'Máy quay & Ống kính',
-      icon: Camera,
+      label: 'Hệ thống ghi hình',
+      icon: Compass,
       items:
         gear?.cameraAndLens && gear.cameraAndLens.length > 0
           ? gear.cameraAndLens
           : ['Sony ZV-E1 (4K 10-bit)', 'Ống kính zoom đa dụng'],
     },
     {
-      label: 'Gimbal & Chống rung',
+      label: 'Chống rung & Chuyển động',
       icon: Move,
       items:
         gear?.stabilizer && gear.stabilizer.length > 0
@@ -77,86 +80,90 @@ export function PersonalDossierSection({
           ? gear.audioAndLight
           : ['Micro không dây đôi', 'Filter VND / CPL'],
     },
-  ];
+  ].filter((g) => g.items.length > 0);
 
-  const tabs: { id: DossierTab; label: string; shortLabel: string }[] = [
-    { id: 'bio', label: '01 · Tiểu sử', shortLabel: 'Tiểu sử' },
-    { id: 'experience', label: '02 · Kinh nghiệm', shortLabel: 'Kinh nghiệm' },
-    { id: 'gear', label: '03 · Thiết bị & Phần mềm', shortLabel: 'Thiết bị' },
+  const tabs: { id: DossierTab; label: string }[] = [
+    { id: 'bio', label: '01 · Tiểu sử' },
+    { id: 'experience', label: '02 · Kinh nghiệm' },
+    { id: 'gear', label: '03 · Thiết bị & Phần mềm' },
   ];
 
   return (
-    <section id="ho-so" className="py-16 sm:py-24 border-b border-[#172542]/10">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+    <section id="ho-so" className="py-[var(--space-xl)] sm:py-[var(--space-2xl)] border-b border-[var(--border-grid)]">
+      <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] space-y-10">
         <SectionFileHeader
           fileCode="FILE 004"
           tag="HỒ SƠ CÁ NHÂN"
-          title="NGƯỜI ĐỨNG SAU"
+          title="Người đứng sau"
           accentWord="khung hình."
-          subtitle="Mở từng tab hồ sơ để xem nhanh phong cách làm việc, kinh nghiệm và bộ thiết bị quay dựng của tôi."
+          subtitle="Mở từng tab hồ sơ để xem nhanh phong cách làm việc, kinh nghiệm và bộ công cụ quay dựng của tôi."
           rightSlot={
-            <div className="font-bricolage text-xs px-3 py-1.5 rounded-lg bg-[#EAF2FE] text-[#1356C8] border border-[#1356C8]/15 font-bold whitespace-nowrap tabular-nums">
+            <div className="dinco-meta px-3 py-1.5 rounded-[var(--radius-tag)] bg-[var(--accent-washi)] text-[var(--accent-cobalt)] border border-[var(--accent-cobalt)]/25 whitespace-nowrap">
               Dossier Nº 004
             </div>
           }
         />
 
-        {/* Open 2-Page Ice-Blue Dossier */}
-        <div className="relative rounded-2xl bg-[#EAF2FE] border-2 border-[#172542] folder-shadow p-3 sm:p-5">
-          <div className="hidden sm:flex items-center gap-2 mb-3 px-2 font-bricolage text-xs font-bold tracking-[0.04em] text-[#4B5B78]">
+        {/* Open 2-Page Tactile Dossier */}
+        <div className="relative rounded-[var(--radius-sticker)] bg-[var(--accent-washi)]/60 border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker)] p-3 sm:p-5">
+          <div className="hidden sm:flex items-center gap-2 mb-3 px-2 dinco-meta text-[var(--ink-muted)]">
             <span>Edition 01: {profile.fullName}</span>
-            <span aria-hidden="true">✦</span>
+            <SparkleMark className="w-3 h-3 text-[var(--accent-cobalt)]" />
             <span>Quay phim &amp; Dựng phim</span>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
-            {/* LEFT SPREAD */}
-            <div className="lg:col-span-5 rounded-xl bg-white border border-[#172542]/12 p-5 sm:p-6 flex flex-col justify-between relative">
-              <div className="relative mx-auto w-full max-w-[260px] bg-white p-3 pb-10 border border-[#172542]/12 shadow-md -rotate-2 mt-2">
-                <PaperClip className="w-7 h-16 absolute -top-5 right-4 z-10" />
-                <div className="aspect-[4/5] w-full overflow-hidden rounded-xs bg-[#EAF2FE]">
-                  {profile.portraitUrl ? (
-                    <img
-                      src={profile.portraitUrl}
-                      alt={profile.fullName}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center font-bricolage text-4xl font-bold text-[#4B5B78]">
-                      QV
-                    </div>
-                  )}
-                </div>
-                <div className="mt-3 flex items-center justify-between">
-                  <span className="text-sm font-medium text-[#172542]">
-                    Trên set quay, {profile.location || 'TP.HCM'}
-                  </span>
-                  <span className="text-xs font-medium text-[#4B5B78] tabular-nums">
-                    2026
-                  </span>
-                </div>
-              </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-[var(--space-md)] sm:gap-[var(--space-lg)] items-stretch">
+            {/* LEFT SPREAD: 3:4 Portrait Sticker Card */}
+            <div className="lg:col-span-5 rounded-[var(--radius-sticker)] bg-[var(--bg-sticker)] border-2 border-[var(--border-ink)] p-5 sm:p-6 flex flex-col justify-between relative">
+              <GridSlot className="mx-auto w-full max-w-[260px] mt-2">
+                <StickerSurface interactive className="relative p-3 pb-5">
+                  <PaperClip className="w-7 h-16 absolute -top-5 right-4 z-10" />
+                  {/* Locked 3:4 aspect ratio */}
+                  <div className="aspect-[3/4] w-full overflow-hidden rounded-[var(--radius-tag)] border border-[var(--border-grid)] bg-[var(--accent-washi)]">
+                    {profile.portraitUrl ? (
+                      <img
+                        src={profile.portraitUrl}
+                        alt={profile.fullName}
+                        loading="lazy"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center font-display text-4xl font-bold text-[var(--ink-muted)]">
+                        QV
+                      </div>
+                    )}
+                  </div>
+                  <div className="mt-3 flex items-center justify-between gap-2">
+                    <span className="dinco-handnote truncate">
+                      Trên set, {profile.location === 'TP. Hồ Chí Minh' ? 'TP.HCM' : profile.location || 'TP.HCM'}
+                    </span>
+                    <span className="dinco-meta text-[var(--ink-muted)] shrink-0">
+                      2026
+                    </span>
+                  </div>
+                </StickerSurface>
+              </GridSlot>
 
-              <div className="mt-6 pt-4 border-t border-dashed border-[#172542]/15 space-y-2">
+              <div className="mt-6 pt-4 border-t border-dashed border-[var(--border-grid)] space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-[#4B5B78]">Khu vực</span>
-                  <span className="inline-flex items-center gap-1 font-semibold text-[#172542]">
-                    <MapPin className="w-3.5 h-3.5 text-[#1356C8]" />
+                  <span className="font-semibold text-[var(--ink-muted)]">Khu vực</span>
+                  <span className="inline-flex items-center gap-1 font-bold text-[var(--ink-navy)]">
+                    <MapPin className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
                     {profile.location || 'TP. Hồ Chí Minh'}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-[#4B5B78]">Hình thức</span>
-                  <span className="font-semibold text-[#172542]">
+                  <span className="font-semibold text-[var(--ink-muted)]">Hình thức</span>
+                  <span className="font-bold text-[var(--ink-navy)]">
                     Quay trực tiếp · Dựng Remote
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* RIGHT SPREAD — 3 Clean Folder Tabs (single unbroken strip on mobile & desktop) */}
-            <div className="lg:col-span-7 flex flex-col">
-              <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-end gap-1.5 sm:gap-2 sm:pl-2">
+            {/* RIGHT SPREAD — 3 Smooth Horizontal-Scroll Folder Tabs on Mobile */}
+            <div className="lg:col-span-7 flex flex-col min-w-0">
+              <div className="flex flex-nowrap overflow-x-auto no-scrollbar items-end gap-2 pb-1 sm:pb-0 sm:pl-2">
                 {tabs.map((tab) => {
                   const isActive = activeTab === tab.id;
                   return (
@@ -164,20 +171,19 @@ export function PersonalDossierSection({
                       key={tab.id}
                       type="button"
                       onClick={() => setActiveTab(tab.id)}
-                      className={`px-2 sm:px-4 min-h-[44px] rounded-t-xl border-x border-t text-xs font-bricolage font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums text-center ${
+                      className={`shrink-0 px-4 min-h-[44px] rounded-t-[var(--radius-tag)] border-x-2 border-t-2 dinco-meta transition-colors cursor-pointer whitespace-nowrap ${
                         isActive
-                          ? 'bg-white border-[#172542]/15 text-[#1356C8] relative z-10 -mb-[1px]'
-                          : 'bg-[#D8E7FC]/75 border-[#172542]/10 text-[#4B5B78] hover:bg-white/70'
+                          ? 'bg-[var(--bg-sticker)] border-[var(--border-ink)] text-[var(--accent-cobalt)] relative z-10 sm:-mb-[2px]'
+                          : 'bg-[var(--bg-paper-sunken)] border-[var(--border-grid)] text-[var(--ink-muted)] hover:bg-[var(--bg-sticker)]/80 hover:text-[var(--ink-navy)]'
                       }`}
                     >
-                      <span className="sm:hidden">{tab.shortLabel}</span>
-                      <span className="hidden sm:inline">{tab.label}</span>
+                      {tab.label}
                     </button>
                   );
                 })}
               </div>
 
-              <div className="flex-1 rounded-b-xl rounded-tr-xl bg-white border border-[#172542]/15 p-5 sm:p-7">
+              <div className="flex-1 rounded-[var(--radius-sticker)] sm:rounded-tl-none bg-[var(--bg-sticker)] border-2 border-[var(--border-ink)] p-5 sm:p-7">
                 <AnimatePresence mode="wait">
                   {activeTab === 'bio' && (
                     <motion.div
@@ -188,37 +194,44 @@ export function PersonalDossierSection({
                       transition={{ duration: 0.2 }}
                       className="space-y-6"
                     >
-                      <div className="space-y-2">
-                        <div className="text-xs font-semibold text-[#4B5B78]">
+                      <div className="space-y-2.5 max-w-[65ch]">
+                        <div className="dinco-meta text-[var(--ink-muted)]">
                           Trang 01 — Tiểu sử &amp; Thế mạnh
                         </div>
-                        <h3 className="font-bricolage text-2xl font-bold text-[#172542]">
+                        <h3
+                          className="font-display font-bold text-[var(--ink-navy)]"
+                          style={{ fontSize: 'var(--text-title)' }}
+                        >
                           {profile.fullName}
                         </h3>
-                        <p className="text-sm sm:text-base text-[#4B5B78] leading-relaxed">
-                          {profile.positioning}
-                        </p>
-                        <p className="text-sm text-[#4B5B78] leading-relaxed">
-                          {profile.bioDetail}
-                        </p>
+                        {profile.positioning?.trim() && (
+                          <p className="text-[var(--text-body)] text-[var(--ink-navy)] font-semibold leading-relaxed">
+                            {profile.positioning}
+                          </p>
+                        )}
+                        {profile.bioDetail?.trim() && (
+                          <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
+                            {profile.bioDetail}
+                          </p>
+                        )}
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[#172542]/10">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-[var(--space-md)] pt-4 border-t border-[var(--border-grid)]">
                         {coreSkills.map((col) => (
                           <div
                             key={col.group}
-                            className="p-4 rounded-xl bg-[#FAF8F3] border border-[#172542]/8 space-y-2.5"
+                            className="p-4 rounded-[var(--radius-tag)] bg-[var(--bg-paper)] border border-[var(--border-grid)] space-y-2.5"
                           >
-                            <div className="font-bricolage text-xs font-bold text-[#1356C8]">
+                            <div className="dinco-meta text-[var(--accent-cobalt)]">
                               {col.group}
                             </div>
                             <ul className="space-y-1.5">
                               {col.items.map((item) => (
                                 <li
                                   key={item}
-                                  className="flex items-center gap-2 text-xs sm:text-sm text-[#172542]"
+                                  className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-[var(--ink-navy)]"
                                 >
-                                  <Check className="w-3.5 h-3.5 text-[#0E84F5] shrink-0" />
+                                  <Check className="w-3.5 h-3.5 text-[var(--accent-cobalt)] shrink-0" />
                                   <span>{item}</span>
                                 </li>
                               ))}
@@ -238,54 +251,66 @@ export function PersonalDossierSection({
                       transition={{ duration: 0.2 }}
                       className="space-y-6"
                     >
-                      <div>
-                        <div className="text-xs font-semibold text-[#4B5B78] mb-3 flex items-center gap-1.5">
-                          <Briefcase className="w-3.5 h-3.5 text-[#1356C8]" />
-                          <span>Quá trình làm việc</span>
-                        </div>
-                        <div className="space-y-4">
-                          {experience.map((exp) => (
-                            <div
-                              key={exp.id}
-                              className="pb-4 border-b border-dashed border-[#172542]/12 last:border-b-0 last:pb-0"
-                            >
-                              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                <h4 className="font-bricolage font-bold text-base text-[#172542]">
-                                  {exp.role}
-                                </h4>
-                                <span className="text-xs px-2.5 py-0.5 rounded bg-[#EAF2FE] text-[#1356C8] font-semibold tabular-nums">
-                                  {exp.period}
-                                </span>
+                      {experience.length > 0 && (
+                        <div>
+                          <div className="dinco-meta text-[var(--ink-muted)] mb-3 flex items-center gap-1.5">
+                            <Briefcase className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
+                            <span>Quá trình làm việc</span>
+                          </div>
+                          <div className="space-y-4">
+                            {experience.map((exp) => (
+                              <div
+                                key={exp.id}
+                                className="pb-4 border-b border-dashed border-[var(--border-grid)] last:border-b-0 last:pb-0"
+                              >
+                                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                  <h4 className="font-display font-bold text-base text-[var(--ink-navy)]">
+                                    {exp.role}
+                                  </h4>
+                                  <span className="dinco-meta px-2.5 py-0.5 rounded-[var(--radius-tag)] bg-[var(--accent-washi)] text-[var(--accent-cobalt)]">
+                                    {exp.period}
+                                  </span>
+                                </div>
+                                {exp.companyOrClients?.trim() && (
+                                  <div className="text-xs font-bold text-[var(--accent-cobalt)] mt-0.5">
+                                    {exp.companyOrClients}
+                                  </div>
+                                )}
+                                {exp.scope?.trim() && (
+                                  <p className="text-xs sm:text-sm text-[var(--ink-muted)] mt-1.5 leading-relaxed max-w-[65ch]">
+                                    {exp.scope}
+                                  </p>
+                                )}
                               </div>
-                              <div className="text-xs font-semibold text-[#0E84F5] mt-0.5">
-                                {exp.companyOrClients}
-                              </div>
-                              <p className="text-xs sm:text-sm text-[#4B5B78] mt-1.5 leading-relaxed">
-                                {exp.scope}
-                              </p>
-                            </div>
-                          ))}
+                            ))}
+                          </div>
                         </div>
-                      </div>
+                      )}
 
                       {education.length > 0 && (
-                        <div className="pt-4 border-t border-[#172542]/10">
-                          <div className="text-xs font-semibold text-[#4B5B78] mb-3 flex items-center gap-1.5">
-                            <GraduationCap className="w-3.5 h-3.5 text-[#1356C8]" />
+                        <div className="pt-4 border-t border-[var(--border-grid)]">
+                          <div className="dinco-meta text-[var(--ink-muted)] mb-3 flex items-center gap-1.5">
+                            <GraduationCap className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
                             <span>Học vấn &amp; Đào tạo</span>
                           </div>
                           <div className="space-y-3">
                             {education.map((edu) => (
                               <div key={edu.id} className="flex flex-wrap items-baseline justify-between gap-2">
                                 <div>
-                                  <div className="text-sm font-semibold text-[#172542]">
+                                  <div className="text-sm font-bold text-[var(--ink-navy)]">
                                     {edu.degree}
                                   </div>
-                                  <div className="text-xs text-[#4B5B78]">{edu.institution}</div>
+                                  {edu.institution?.trim() && (
+                                    <div className="text-xs font-medium text-[var(--ink-muted)]">
+                                      {edu.institution}
+                                    </div>
+                                  )}
                                 </div>
-                                <span className="text-xs font-medium text-[#4B5B78] tabular-nums">
-                                  {edu.period}
-                                </span>
+                                {edu.period?.trim() && (
+                                  <span className="dinco-meta text-[var(--ink-muted)]">
+                                    {edu.period}
+                                  </span>
+                                )}
                               </div>
                             ))}
                           </div>
@@ -304,60 +329,62 @@ export function PersonalDossierSection({
                       className="space-y-6"
                     >
                       {/* Compact Gear Checklist */}
-                      <div className="space-y-3">
-                        <div className="text-xs font-semibold text-[#4B5B78] flex items-center gap-1.5">
-                          <Camera className="w-3.5 h-3.5 text-[#1356C8]" />
-                          <span>Thiết bị quay (chủ động mang theo)</span>
-                        </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                          {gearGroups.map((group) => {
-                            const Icon = group.icon;
-                            return (
-                              <div
-                                key={group.label}
-                                className="p-3.5 rounded-xl bg-[#FAF8F3] border border-[#172542]/10 space-y-2"
-                              >
-                                <div className="flex items-center gap-1.5 text-xs font-bold text-[#1356C8]">
-                                  <Icon className="w-3.5 h-3.5 shrink-0" />
-                                  <span>{group.label}</span>
+                      {gearGroups.length > 0 && (
+                        <div className="space-y-3">
+                          <div className="dinco-meta text-[var(--ink-muted)] flex items-center gap-1.5">
+                            <Compass className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
+                            <span>Thiết bị quay (chủ động mang theo)</span>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-stretch">
+                            {gearGroups.map((group) => {
+                              const Icon = group.icon;
+                              return (
+                                <div
+                                  key={group.label}
+                                  className="p-3.5 rounded-[var(--radius-tag)] bg-[var(--bg-paper)] border border-[var(--border-grid)] space-y-2 flex flex-col"
+                                >
+                                  <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--accent-cobalt)]">
+                                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                                    <span>{group.label}</span>
+                                  </div>
+                                  <ul className="space-y-1">
+                                    {group.items.map((item, i) => (
+                                      <li
+                                        key={i}
+                                        className="text-xs font-semibold text-[var(--ink-navy)] leading-snug flex items-start gap-1.5"
+                                      >
+                                        <span className="text-[var(--accent-cobalt)] font-bold">·</span>
+                                        <span>{item}</span>
+                                      </li>
+                                    ))}
+                                  </ul>
                                 </div>
-                                <ul className="space-y-1">
-                                  {group.items.map((item, i) => (
-                                    <li
-                                      key={i}
-                                      className="text-xs text-[#172542] leading-snug flex items-start gap-1.5"
-                                    >
-                                      <span className="text-[#0E84F5] font-bold">·</span>
-                                      <span>{item}</span>
-                                    </li>
-                                  ))}
-                                </ul>
-                              </div>
-                            );
-                          })}
+                              );
+                            })}
+                          </div>
                         </div>
-                      </div>
+                      )}
 
-                      {/* Subtle, Minimal Software Pills (not loud or overstated) */}
-                      <div className="pt-4 border-t border-dashed border-[#172542]/15 space-y-3">
-                        <div className="text-xs font-semibold text-[#4B5B78] flex items-center gap-1.5">
-                          <Wrench className="w-3.5 h-3.5 text-[#1356C8]" />
-                          <span>Phần mềm sử dụng</span>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          {toolNames.map((name, idx) => (
-                            <span
-                              key={`${name}-${idx}`}
-                              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#EAF2FE]/80 border border-[#1356C8]/15 text-xs font-medium text-[#172542]"
-                            >
-                              <span className="font-bricolage text-xs font-extrabold text-[#1356C8]">
-                                {getToolShortCode(name)}
+                      {/* Software Icons — uniform 32px x 32px with flex-wrap */}
+                      {normalizedTools.length > 0 && (
+                        <div className="pt-4 border-t border-dashed border-[var(--border-grid)] space-y-3">
+                          <div className="dinco-meta text-[var(--ink-muted)] flex items-center gap-1.5">
+                            <Wrench className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
+                            <span>Phần mềm sử dụng</span>
+                          </div>
+                          <div className="flex flex-wrap gap-2.5">
+                            {normalizedTools.map((tool, idx) => (
+                              <span
+                                key={`${tool.name}-${idx}`}
+                                className="inline-flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-tag)] bg-[var(--bg-paper)] border border-[var(--border-grid)] text-xs font-bold text-[var(--ink-navy)]"
+                              >
+                                {renderSoftwareIcon(tool.name, 'md', '!w-8 !h-8', tool.customSvg)}
+                                <span>{tool.name}</span>
                               </span>
-                              <span>{name}</span>
-                            </span>
-                          ))}
+                            ))}
+                          </div>
                         </div>
-                      </div>
+                      )}
                     </motion.div>
                   )}
                 </AnimatePresence>

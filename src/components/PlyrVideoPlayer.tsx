@@ -25,6 +25,8 @@ export function PlyrVideoPlayer({
     // Destroy any existing player instance before attaching a new one
     if (playerRef.current) {
       try {
+        playerRef.current.pause();
+        playerRef.current.stop();
         playerRef.current.destroy();
       } catch (err) {
         console.warn('Error destroying existing Plyr player:', err);
@@ -59,9 +61,11 @@ export function PlyrVideoPlayer({
       console.warn('Failed to initialize Plyr:', err);
     }
 
+    // Strictly stop and release audio/video stream on unmount or src change
     return () => {
       if (playerRef.current) {
         try {
+          playerRef.current.pause();
           playerRef.current.stop();
           playerRef.current.destroy();
         } catch (err) {
@@ -69,11 +73,22 @@ export function PlyrVideoPlayer({
         }
         playerRef.current = null;
       }
+      if (video) {
+        try {
+          video.pause();
+          video.removeAttribute('src');
+          video.load();
+        } catch {
+          // ignore media cleanup errors
+        }
+      }
     };
   }, [src]);
 
   return (
-    <div className={`w-full h-full flex items-center justify-center bg-black overflow-hidden ${className}`}>
+    <div
+      className={`w-full h-full flex items-center justify-center bg-[var(--ink-navy)] overflow-hidden ${className}`}
+    >
       <video
         ref={videoRef}
         key={src}
@@ -83,7 +98,7 @@ export function PlyrVideoPlayer({
         crossOrigin="anonymous"
         preload="metadata"
         onLoadedMetadata={onLoadedMetadata}
-        className="w-full h-full object-contain bg-black"
+        className="w-full h-full object-contain bg-[var(--ink-navy)]"
       />
     </div>
   );

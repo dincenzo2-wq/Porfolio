@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { SparkleMark } from './creative-files/TactileProps';
 
 export const DEFAULT_BRAND_MARQUEE: string[] = [
   'DENTSU REDDER',
@@ -49,21 +50,17 @@ export function BrandMarquee({
   return (
     <section
       aria-label="Thương hiệu và Agency đã hợp tác"
-      className="w-full bg-[#172542] border-y-2 border-[#172542] py-10 md:py-12 overflow-hidden select-none"
+      className="w-full bg-[var(--bg-paper-sunken)] border-y border-[var(--border-grid)] py-10 md:py-12 overflow-hidden select-none"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 mb-6 flex items-center justify-center gap-2.5">
-        <span
-          className="w-2 h-2 rounded-full bg-[#0E84F5] shrink-0"
-          aria-hidden="true"
-        />
-        <span className="font-bricolage text-xs font-bold tracking-[0.06em] text-white/85">
+      <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] mb-6 flex items-center justify-center gap-2">
+        <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
+        <span className="dinco-meta text-[var(--ink-navy)]">
           Đối tác &amp; thương hiệu đã hợp tác
         </span>
+        <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
       </div>
 
-      <div
-        className="brand-marquee-container brand-marquee-mask relative w-full overflow-hidden"
-      >
+      <div className="brand-marquee-container brand-marquee-mask relative w-full overflow-hidden">
         <div className="flex w-max animate-brand-marquee">
           {[0, 1].map((copyIdx) => (
             <div
@@ -76,21 +73,17 @@ export function BrandMarquee({
                   key={`${copyIdx}-${logoUrl}-${idx}`}
                   className="inline-flex items-center shrink-0"
                 >
-                  <span className="inline-flex items-center justify-center h-12 px-1">
+                  {/* Uniform 40px logo height, normalized monochrome navy ink tone */}
+                  <span className="inline-flex items-center justify-center h-10 px-1">
                     <img
                       src={logoUrl}
                       alt={`Logo đối tác ${(idx % validLogos.length) + 1}`}
-                      className="h-9 md:h-10 w-auto max-w-[165px] object-contain opacity-90 hover:opacity-100 brightness-105 transition-opacity duration-200 select-none"
+                      className="h-10 w-auto max-w-[160px] object-contain grayscale contrast-125 opacity-65 hover:opacity-100 transition-opacity duration-[var(--duration-fast)] select-none mix-blend-multiply"
                       loading="lazy"
                       draggable={false}
                     />
                   </span>
-                  <span
-                    className="flex items-center mx-7 md:mx-10 text-[#60A5FA]/80 text-xs leading-none select-none shrink-0"
-                    aria-hidden="true"
-                  >
-                    ✦
-                  </span>
+                  <SparkleMark className="w-3 h-3 mx-7 md:mx-10 text-[var(--accent-cobalt)]/60" />
                 </span>
               ))}
             </div>

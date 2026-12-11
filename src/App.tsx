@@ -62,7 +62,7 @@ function PortfolioApp() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen paper-surface text-[#172542] selection:bg-[#1356C8] selection:text-white font-sans relative">
+      <div className="min-h-screen paper-surface text-[var(--ink-navy)] selection:bg-[var(--accent-cobalt)] selection:text-[var(--bg-sticker)] font-sans relative">
         {/* Subtle tactile paper grain overlay */}
         <div aria-hidden="true" className="fixed inset-0 z-0 paper-grain-overlay" />
 
