@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, Play } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, ChevronUp, Play } from 'lucide-react';
 import type { PortfolioProject } from '../../types/portfolio';
-import { formatDeliverableRoles, isCategoryMatch } from '../../utils/portfolioLogic';
+import { isCategoryMatch } from '../../utils/portfolioLogic';
 import { parseVideoUrl } from '../../utils/videoEmbed';
 import {
   GridSlot,
@@ -16,6 +16,9 @@ interface ProjectArchiveSectionProps {
   subtitle?: string;
   onSelectProject: (project: PortfolioProject) => void;
 }
+
+const LANDSCAPE_STEP = 6;
+const VERTICAL_STEP = 4;
 
 function isVerticalProject(project: PortfolioProject): boolean {
   if (project.aspectRatio === '9:16') return true;
@@ -68,12 +71,13 @@ function ArchiveProjectCard({
   }, []);
 
   const numLabel = `#${String(indexNumber).padStart(3, '0')}`;
-  const clientLabel = project.clientOrAgency?.trim();
   const durationLabel = project.duration?.trim();
-  const rolesLabel = formatDeliverableRoles(project.deliverableRole)?.trim();
+  const metaLine = [project.category?.trim(), project.year?.trim()]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
-    <GridSlot>
+    <GridSlot className="h-full">
       <button
         type="button"
         onClick={() => onSelect(project)}
@@ -84,7 +88,7 @@ function ArchiveProjectCard({
       >
         <StickerSurface
           interactive
-          className="h-full flex flex-col p-3 sm:p-4 gap-3"
+          className="h-full flex flex-col p-2.5 sm:p-3 gap-2.5"
         >
           {/* Media frame: strictly locked aspect-ratio 16/9 or 9/16 + object-cover */}
           <div
@@ -116,13 +120,13 @@ function ArchiveProjectCard({
             )}
 
             {/* Top-left handwritten index sticker */}
-            <span className="dinco-handnote absolute top-2.5 left-2.5 px-2 py-0.5 rounded-[var(--radius-tag)] bg-[var(--bg-paper)]/95 border border-[var(--border-ink)]/30 shadow-xs">
+            <span className="dinco-handnote absolute top-2 left-2 px-2 py-0.5 rounded-[var(--radius-tag)] bg-[var(--bg-paper)]/95 border border-[var(--border-ink)]/30 shadow-xs">
               {numLabel}
             </span>
 
             {/* Top-right duration/ratio pill */}
             {(durationLabel || project.aspectRatio) && (
-              <span className="dinco-meta absolute top-2.5 right-2.5 px-2 py-0.5 rounded-[var(--radius-tag)] bg-[var(--ink-navy)]/85 text-[var(--bg-sticker)] backdrop-blur-xs">
+              <span className="dinco-meta absolute top-2 right-2 px-2 py-0.5 rounded-[var(--radius-tag)] bg-[var(--ink-navy)]/85 text-[var(--bg-sticker)] backdrop-blur-xs">
                 {durationLabel || project.aspectRatio}
               </span>
             )}
@@ -139,34 +143,15 @@ function ArchiveProjectCard({
             </div>
           </div>
 
-          {/* Card Text Content — Law 4: line-clamp-2 title & omit empty fields */}
-          <div className="flex-1 flex flex-col justify-between gap-2 px-0.5">
-            <div className="space-y-1.5">
+          {/* Compact 2-Line Footer: Line 1 Title (Fraunces, line-clamp-2), Line 2 Category · Year (.dinco-meta) */}
+          <div className="flex-1 flex flex-col justify-between gap-1 px-1 pb-0.5">
+            <h3 className="font-display font-bold text-base text-[var(--ink-navy)] leading-snug line-clamp-2 group-hover:text-[var(--accent-cobalt)] transition-colors">
+              {project.title}
+            </h3>
+
+            {metaLine && (
               <div className="flex items-center justify-between gap-2 dinco-meta text-[var(--ink-muted)]">
-                <span className="truncate text-[var(--accent-cobalt)]">
-                  {project.category}
-                </span>
-                {project.year && <span className="shrink-0">{project.year}</span>}
-              </div>
-
-              <h3
-                className="font-display font-bold text-[var(--ink-navy)] leading-snug line-clamp-2 group-hover:text-[var(--accent-cobalt)] transition-colors"
-                style={{
-                  fontSize:
-                    variant === 'vertical'
-                      ? '1.05rem'
-                      : 'var(--text-section)',
-                }}
-              >
-                {project.title}
-              </h3>
-            </div>
-
-            {(clientLabel || rolesLabel) && (
-              <div className="pt-2 border-t border-dashed border-[var(--border-grid)] flex items-center justify-between gap-2 text-xs font-semibold text-[var(--ink-muted)]">
-                <span className="truncate">
-                  {clientLabel || rolesLabel}
-                </span>
+                <span className="truncate">{metaLine}</span>
                 <ArrowUpRight className="w-3.5 h-3.5 shrink-0 text-[var(--accent-cobalt)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </div>
             )}
@@ -200,6 +185,14 @@ export function ProjectArchiveSection({
   }, [categories, visibleProjects]);
 
   const [activeCategory, setActiveCategory] = useState<string>('Tất cả');
+  const [landscapeLimit, setLandscapeLimit] = useState<number>(LANDSCAPE_STEP);
+  const [verticalLimit, setVerticalLimit] = useState<number>(VERTICAL_STEP);
+
+  const handleCategoryChange = (cat: string) => {
+    setActiveCategory(cat);
+    setLandscapeLimit(LANDSCAPE_STEP);
+    setVerticalLimit(VERTICAL_STEP);
+  };
 
   const filteredProjects = useMemo(() => {
     if (activeCategory === 'Tất cả') return visibleProjects;
@@ -218,6 +211,12 @@ export function ProjectArchiveSection({
     () => filteredProjects.filter((p) => isVerticalProject(p)),
     [filteredProjects]
   );
+
+  const displayedLandscape = landscapeProjects.slice(0, landscapeLimit);
+  const remainingLandscape = Math.max(0, landscapeProjects.length - displayedLandscape.length);
+
+  const displayedVertical = verticalProjects.slice(0, verticalLimit);
+  const remainingVertical = Math.max(0, verticalProjects.length - displayedVertical.length);
 
   return (
     <section
@@ -249,7 +248,7 @@ export function ProjectArchiveSection({
               <button
                 key={cat}
                 type="button"
-                onClick={() => setActiveCategory(cat)}
+                onClick={() => handleCategoryChange(cat)}
                 className={`shrink-0 px-4 min-h-[44px] rounded-[var(--radius-pill)] text-xs font-bold transition-all duration-[var(--duration-fast)] cursor-pointer border-2 whitespace-nowrap ${
                   isSelected
                     ? 'bg-[var(--accent-cobalt)] text-[var(--bg-sticker)] border-[var(--border-ink)] shadow-[2px_2px_0px_var(--ink-navy)]'
@@ -268,7 +267,7 @@ export function ProjectArchiveSection({
           </div>
         ) : (
           <div className="space-y-[var(--space-xl)]">
-            {/* ZONE 1: Staggered 2-Column Landscape Grid (16:9) */}
+            {/* ZONE 1: 3-Column Aligned Landscape Grid (16:9) — Default 6 items (2 rows x 3 cols) */}
             {landscapeProjects.length > 0 && (
               <div className="space-y-[var(--space-lg)]">
                 <div className="flex items-center justify-between gap-3">
@@ -279,29 +278,53 @@ export function ProjectArchiveSection({
                     </span>
                   </div>
                   <span className="dinco-meta text-[var(--ink-muted)]">
-                    {String(landscapeProjects.length).padStart(2, '0')} video
+                    {String(displayedLandscape.length).padStart(2, '0')} / {String(landscapeProjects.length).padStart(2, '0')} video
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-[var(--space-lg)] items-start">
-                  {landscapeProjects.map((project, idx) => (
-                    <div
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[var(--space-lg)] items-stretch">
+                  {displayedLandscape.map((project, idx) => (
+                    <ArchiveProjectCard
                       key={project.id}
-                      className={idx % 2 === 1 ? 'md:mt-6' : ''}
-                    >
-                      <ArchiveProjectCard
-                        project={project}
-                        indexNumber={idx + 1}
-                        variant="landscape"
-                        onSelect={onSelectProject}
-                      />
-                    </div>
+                      project={project}
+                      indexNumber={idx + 1}
+                      variant="landscape"
+                      onSelect={onSelectProject}
+                    />
                   ))}
                 </div>
+
+                {landscapeProjects.length > LANDSCAPE_STEP && (
+                  <div className="flex justify-center pt-2">
+                    {remainingLandscape > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setLandscapeLimit((prev) =>
+                            Math.min(prev + LANDSCAPE_STEP, landscapeProjects.length)
+                          )
+                        }
+                        className="inline-flex items-center gap-2 px-6 min-h-[46px] rounded-[var(--radius-pill)] bg-[var(--bg-sticker)] hover:bg-[var(--accent-washi)] text-[var(--ink-navy)] border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker)] text-sm font-bold transition-all duration-[var(--duration-fast)] hover:-translate-y-0.5 cursor-pointer"
+                      >
+                        <span>Xem thêm (+{remainingLandscape} tác phẩm)</span>
+                        <ChevronDown className="w-4 h-4 text-[var(--accent-cobalt)]" />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setLandscapeLimit(LANDSCAPE_STEP)}
+                        className="inline-flex items-center gap-2 px-6 min-h-[46px] rounded-[var(--radius-pill)] bg-[var(--bg-sticker)] hover:bg-[var(--accent-washi)] text-[var(--ink-navy)] border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker)] text-sm font-bold transition-all duration-[var(--duration-fast)] hover:-translate-y-0.5 cursor-pointer"
+                      >
+                        <span>Thu gọn</span>
+                        <ChevronUp className="w-4 h-4 text-[var(--accent-cobalt)]" />
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 
-            {/* ZONE 2: Dedicated 4-Column Vertical Strip (9:16 Reels / TikTok) */}
+            {/* ZONE 2: Dedicated 4-Column Vertical Strip (9:16 Reels / TikTok) — Default 4 items (1 row x 4 cols) */}
             {verticalProjects.length > 0 && (
               <div className="space-y-[var(--space-lg)] pt-2">
                 <div className="flex items-center justify-between gap-3">
@@ -312,12 +335,12 @@ export function ProjectArchiveSection({
                     </span>
                   </div>
                   <span className="dinco-meta text-[var(--ink-muted)]">
-                    {String(verticalProjects.length).padStart(2, '0')} video
+                    {String(displayedVertical.length).padStart(2, '0')} / {String(verticalProjects.length).padStart(2, '0')} video
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-[var(--space-md)] sm:gap-[var(--space-lg)] items-stretch">
-                  {verticalProjects.map((project, idx) => (
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-[var(--space-md)] sm:gap-[var(--space-lg)] items-stretch">
+                  {displayedVertical.map((project, idx) => (
                     <ArchiveProjectCard
                       key={project.id}
                       project={project}
@@ -327,6 +350,34 @@ export function ProjectArchiveSection({
                     />
                   ))}
                 </div>
+
+                {verticalProjects.length > VERTICAL_STEP && (
+                  <div className="flex justify-center pt-2">
+                    {remainingVertical > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setVerticalLimit((prev) =>
+                            Math.min(prev + VERTICAL_STEP, verticalProjects.length)
+                          )
+                        }
+                        className="inline-flex items-center gap-2 px-6 min-h-[46px] rounded-[var(--radius-pill)] bg-[var(--bg-sticker)] hover:bg-[var(--accent-washi)] text-[var(--ink-navy)] border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker)] text-sm font-bold transition-all duration-[var(--duration-fast)] hover:-translate-y-0.5 cursor-pointer"
+                      >
+                        <span>Xem thêm Reels (+{remainingVertical})</span>
+                        <ChevronDown className="w-4 h-4 text-[var(--accent-cobalt)]" />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setVerticalLimit(VERTICAL_STEP)}
+                        className="inline-flex items-center gap-2 px-6 min-h-[46px] rounded-[var(--radius-pill)] bg-[var(--bg-sticker)] hover:bg-[var(--accent-washi)] text-[var(--ink-navy)] border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker)] text-sm font-bold transition-all duration-[var(--duration-fast)] hover:-translate-y-0.5 cursor-pointer"
+                      >
+                        <span>Thu gọn</span>
+                        <ChevronUp className="w-4 h-4 text-[var(--accent-cobalt)]" />
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </div>
