@@ -12,7 +12,7 @@ export function HeroDossier({ profile, onOpenContact }: HeroDossierProps) {
   return (
     <section
       id="top"
-      className="relative overflow-x-clip pt-8 pb-6 sm:pt-12 sm:pb-8 lg:min-h-[55svh] lg:max-h-[62svh] flex items-center"
+      className="relative overflow-x-clip pt-7 pb-3 sm:pt-10 sm:pb-4 lg:min-h-[46svh] lg:max-h-[54svh] flex items-center"
     >
       <div className="relative w-full max-w-5xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)]">
         {/* Decorative floating scrapbook stickers — desktop/tablet only (>=768px) so <768px & 360px stay 100% clean */}

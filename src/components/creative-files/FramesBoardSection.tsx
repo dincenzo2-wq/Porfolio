@@ -5,7 +5,6 @@ import type { StillsItem } from '../../types/portfolio';
 import {
   GridSlot,
   MaskingTape,
-  SectionFileHeader,
   SparkleMark,
   StickerSurface,
   WaveDivider,
@@ -165,21 +164,9 @@ export function FramesBoardSection({ stills }: FramesBoardSectionProps) {
   return (
     <section
       id="khung-hinh"
-      className="pt-4 pb-[var(--space-xl)] sm:pb-[var(--space-2xl)] border-b border-[var(--border-grid)]"
+      className="pt-0 pb-[var(--space-xl)] sm:pb-[var(--space-2xl)] border-b border-[var(--border-grid)]"
     >
-      <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] mb-6 sm:mb-8">
-        <SectionFileHeader
-          fileCode="01"
-          tag="những lát cắt ánh sáng"
-          title="Khung hình"
-          accentWord="highlight."
-          rightSlot={
-            <span className="dinco-meta px-3 py-1.5 rounded-[var(--radius-tag)] bg-[var(--accent-washi)] text-[var(--accent-cobalt)] border border-[var(--accent-cobalt)]/25 whitespace-nowrap">
-              {String(indexedStills.length).padStart(2, '0')} khung hình
-            </span>
-          }
-        />
-      </div>
+      <h2 className="sr-only">Khung hình highlight</h2>
 
       {/* Dual-Row Seamless Opposite-Direction Sticker Marquee (generous py-4 prevents 4px/6px shadow & hover tilt clipping) */}
       <div className="space-y-2 sm:space-y-3">
