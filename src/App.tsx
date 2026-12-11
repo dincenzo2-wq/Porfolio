@@ -74,23 +74,22 @@ function PortfolioApp() {
           />
 
           <main className="w-full [overflow-x:clip]">
-            {/* 00: Editorial Scrapbook Hero + Ambient Crossfade Showreel */}
+            {/* 00: Editorial Poster Hero */}
             <HeroDossier
               profile={content.profile}
-              stills={content.stills}
               onOpenContact={() => setContactOpen(true)}
             />
 
-            {/* 01: Kho Video 16:9 & Dải Reels 9:16 (ưu tiên trải nghiệm video ngay dưới Hero) */}
+            {/* 01: Dual-Row Highlight Frames Marquee */}
+            <FramesBoardSection stills={content.stills} />
+
+            {/* 02: Kho Video 16:9 & Dải Reels 9:16 */}
             <ProjectArchiveSection
               projects={content.projects}
               categories={content.categories}
               subtitle={content.profile.projectsSubtitle}
               onSelectProject={setSelectedProject}
             />
-
-            {/* 02: Bảng Ảnh Tĩnh / Khung Hình Tiêu Biểu */}
-            <FramesBoardSection stills={content.stills} />
 
             {/* Dải Logo Thương Hiệu & Đối Tác */}
             <BrandMarquee

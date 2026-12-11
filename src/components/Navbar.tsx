@@ -12,8 +12,8 @@ interface NavbarProps {
 }
 
 export const SITE_NAV_ITEMS = [
-  { num: '01', label: 'Dự án', id: 'du-an', href: '#du-an' },
-  { num: '02', label: 'Khung hình', id: 'khung-hinh', href: '#khung-hinh' },
+  { num: '01', label: 'Khung hình', id: 'khung-hinh', href: '#khung-hinh' },
+  { num: '02', label: 'Dự án', id: 'du-an', href: '#du-an' },
   { num: '03', label: 'Hồ sơ', id: 'ho-so', href: '#ho-so' },
   { num: '04', label: 'Dịch vụ', id: 'dich-vu', href: '#dich-vu' },
   { num: '05', label: 'Liên hệ', id: 'lien-he', href: '#lien-he' },

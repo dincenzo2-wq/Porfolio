@@ -226,7 +226,7 @@ export function ProjectArchiveSection({
     >
       <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] space-y-10">
         <SectionFileHeader
-          fileCode="01"
+          fileCode="02"
           tag="tuyển tập phim & reels"
           title="Kho lưu trữ"
           accentWord="tác phẩm."

@@ -342,13 +342,56 @@
   animation: rec-blink 1.4s ease-in-out infinite;
 }
 
+/* Dual-Row Highlight Frames Seamless Marquee (Opposite Directions) */
+@keyframes frames-marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes frames-marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-frames-marquee-left {
+  animation: frames-marquee-left 46s linear infinite;
+  will-change: transform;
+}
+
+.animate-frames-marquee-right {
+  animation: frames-marquee-right 50s linear infinite;
+  will-change: transform;
+}
+
+.frames-marquee-row:hover .animate-frames-marquee-left,
+.frames-marquee-row:hover .animate-frames-marquee-right,
+.frames-marquee-row:focus-within .animate-frames-marquee-left,
+.frames-marquee-row:focus-within .animate-frames-marquee-right {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .animate-brand-marquee,
+  .animate-frames-marquee-left,
+  .animate-frames-marquee-right,
   .animate-rec-blink {
     animation: none !important;
+    transform: none !important;
+  }
+  .frames-marquee-row {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
   }
   *,
   *::before,
