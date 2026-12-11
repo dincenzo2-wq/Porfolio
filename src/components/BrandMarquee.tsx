@@ -73,12 +73,12 @@ export function BrandMarquee({
                   key={`${copyIdx}-${logoUrl}-${idx}`}
                   className="inline-flex items-center shrink-0"
                 >
-                  {/* Uniform 40px logo height, normalized monochrome navy ink tone */}
+                  {/* Uniform 40px logo height, normalized to --ink-navy (#152238) */}
                   <span className="inline-flex items-center justify-center h-10 px-1">
                     <img
                       src={logoUrl}
                       alt={`Logo đối tác ${(idx % validLogos.length) + 1}`}
-                      className="h-10 w-auto max-w-[160px] object-contain grayscale contrast-125 opacity-65 hover:opacity-100 transition-opacity duration-[var(--duration-fast)] select-none mix-blend-multiply"
+                      className="h-10 w-auto max-w-[160px] object-contain dinco-brand-logo select-none"
                       loading="lazy"
                       draggable={false}
                     />
