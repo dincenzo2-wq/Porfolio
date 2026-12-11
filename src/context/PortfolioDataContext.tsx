@@ -6,7 +6,8 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { DEFAULT_CONTENT_PAYLOAD, DEFAULT_BRANDING } from '../data/defaultContent';
+import { DEFAULT_CONTENT_PAYLOAD, DEFAULT_BRANDING, DEFAULT_STILLS } from '../data/defaultContent';
+import { ARTIST_PROFILE } from '../data/portfolioData';
 import type {
   EducationItem,
   ExperienceItem,
@@ -21,6 +22,77 @@ import type {
 import { generateFaviconSvg, svgToDataUrl, updateHeadFavicon } from '../utils/brandingLogic';
 
 const STORAGE_KEY = 'portfolio_content_v1';
+
+const LEGACY_ASSET_FALLBACKS: Array<[RegExp, string]> = [
+  [/director_portrait/i, ARTIST_PROFILE.portraitUrl],
+  [/reel_saigon_neon/i, DEFAULT_STILLS[0]?.src || ''],
+  [/reel_highland_mist/i, DEFAULT_STILLS[1]?.src || ''],
+  [/reel_desert_silhouette/i, DEFAULT_STILLS[2]?.src || ''],
+  [/project_atelier_glass/i, DEFAULT_STILLS[3]?.src || ''],
+  [/frame_crimson_stage/i, DEFAULT_STILLS[4]?.src || ''],
+  [/frame_twilight_smile/i, DEFAULT_STILLS[5]?.src || ''],
+  [/frame_amber_profile/i, DEFAULT_STILLS[6]?.src || ''],
+  [/frame_dusk_motion/i, DEFAULT_STILLS[7]?.src || ''],
+  [/reel_monochrome_stage/i, DEFAULT_STILLS[8]?.src || ''],
+  [/frame_doorway_sunbeam/i, DEFAULT_STILLS[9]?.src || ''],
+];
+
+function resolveLegacyAssetUrl(url?: string): string {
+  if (!url) return '';
+  if (url.startsWith('/assets/')) {
+    for (const [pattern, replacement] of LEGACY_ASSET_FALLBACKS) {
+      if (pattern.test(url) && replacement) {
+        return replacement;
+      }
+    }
+  }
+  return url;
+}
+
+function fixKnownCopyTypos(text?: string): string {
+  if (!text) return '';
+  return text
+    .replace(/\bLoutus\b/gi, 'Lotus')
+    .replace(/\bVideo\s+Grapher\b/gi, 'Videographer');
+}
+
+function sanitizePayload(payload: PortfolioContentPayload): PortfolioContentPayload {
+  return {
+    ...payload,
+    profile: {
+      ...payload.profile,
+      portraitUrl: resolveLegacyAssetUrl(payload.profile.portraitUrl) || ARTIST_PROFILE.portraitUrl,
+      brandLogos: (payload.profile.brandLogos || []).filter((u) => typeof u === 'string' && u.trim().length > 0),
+    },
+    projects: (payload.projects || []).map((p) => ({
+      ...p,
+      title: fixKnownCopyTypos(p.title),
+      clientOrAgency: p.clientOrAgency ? fixKnownCopyTypos(p.clientOrAgency) : p.clientOrAgency,
+      coverImage: resolveLegacyAssetUrl(p.coverImage),
+      galleryImages: p.galleryImages
+        ? p.galleryImages.map((img) => resolveLegacyAssetUrl(img)).filter(Boolean)
+        : p.galleryImages,
+    })),
+    stills: (payload.stills || [])
+      .map((s) => ({
+        ...s,
+        src: resolveLegacyAssetUrl(s.src),
+      }))
+      .filter((s) => Boolean(s.src)),
+    experience: (payload.experience || []).map((e) => ({
+      ...e,
+      role: fixKnownCopyTypos(e.role),
+      companyOrClients: fixKnownCopyTypos(e.companyOrClients),
+      scope: fixKnownCopyTypos(e.scope),
+    })),
+    education: (payload.education || []).map((ed) => ({
+      ...ed,
+      institution: ed.institution.includes('[Tên trường')
+        ? 'Chuyên ngành Thiết kế & Truyền thông'
+        : ed.institution,
+    })),
+  };
+}
 
 interface PortfolioDataContextValue {
   content: PortfolioContentPayload;
@@ -62,7 +134,7 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
         if (cached) {
           const parsed = JSON.parse(cached);
           // Merge with default to guarantee all expected fields exist
-          return {
+          return sanitizePayload({
             ...DEFAULT_CONTENT_PAYLOAD,
             ...parsed,
             categories:
@@ -95,7 +167,7 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
               parsed.tools && Array.isArray(parsed.tools) && parsed.tools.length > 0
                 ? parsed.tools
                 : DEFAULT_CONTENT_PAYLOAD.tools,
-          };
+          });
         }
       } catch (e) {
         console.warn('Failed to parse cached portfolio content:', e);
@@ -135,7 +207,7 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
         if (result && result.success && result.data && isMounted) {
           const remoteData = result.data;
           setContent((prev) => {
-            const merged = {
+            const merged = sanitizePayload({
               ...prev,
               ...remoteData,
               categories:
@@ -169,7 +241,7 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
                   ? remoteData.tools
                   : prev.tools,
               updatedAt: result.updated_at || new Date().toISOString(),
-            };
+            });
             try {
               localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
             } catch {}

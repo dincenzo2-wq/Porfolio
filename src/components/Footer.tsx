@@ -1,121 +1,100 @@
-import { ArrowUpRight, Mail, Phone, Send } from 'lucide-react';
-import { ARTIST_PROFILE } from '../data/portfolioData';
+import { Settings } from 'lucide-react';
+import dincoLogo from '../assets/images/dinco-logo.png';
+import { SITE_NAV_ITEMS } from './Navbar';
 import type { SiteProfileData } from '../types/portfolio';
 
 interface FooterProps {
+  profile: SiteProfileData;
   onOpenContact: () => void;
-  profile?: SiteProfileData;
-  onNavigateAdmin?: () => void;
+  onNavigateAdmin: () => void;
 }
 
-export function Footer({ onOpenContact, profile }: FooterProps) {
-  const currentProfile = profile || ARTIST_PROFILE;
-  const footerTitle = profile?.footerTitle || 'Gửi brief dự án của bạn';
-  const footerDescription =
-    profile?.footerDescription ||
-    'Báo giá rõ theo từng hạng mục trong 2 giờ. Hỗ trợ nhận file dựng từ xa (Remote) hoặc đi quay trực tiếp tại TP.HCM.';
-
+export function Footer({ profile, onOpenContact, onNavigateAdmin }: FooterProps) {
   return (
-    <footer className="w-full bg-[#0D0D0F] text-white border-t border-white/10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-16 sm:py-20 md:py-24 space-y-14">
-        {/* Main CTA Section (Stable 100% Opacity) */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 md:gap-8 pb-12 border-b border-white/10">
-          <div className="space-y-3 max-w-2xl lg:max-w-3xl">
-            <h2 className="font-bricolage text-2xl sm:text-3xl md:text-4xl lg:text-[40px] text-white font-extrabold tracking-tight leading-[1.2] uppercase pt-1">
-              {footerTitle === 'Gửi brief dự án của bạn' ? (
-                <>
-                  <span className="whitespace-nowrap">Gửi brief</span>{' '}
-                  <span className="whitespace-nowrap">dự án của bạn</span>
-                </>
-              ) : (
-                footerTitle
-              )}
-            </h2>
-            <p className="text-sm md:text-base text-white/70 leading-relaxed max-w-2xl lg:max-w-3xl">
-              {footerDescription.includes('từ xa (Remote)') ? (
-                <>
-                  Báo giá rõ theo từng hạng mục trong 2 giờ. Hỗ trợ nhận file dựng{' '}
-                  <span className="whitespace-nowrap">từ xa (Remote)</span> hoặc đi quay trực tiếp tại TP.HCM.
-                </>
-              ) : (
-                footerDescription
-              )}
-            </p>
+    <footer className="bg-[#FAF8F3] text-[#172542] pt-12 pb-10">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-[#172542]/10">
+          {/* Brand Column with transparent dinco PNG logo */}
+          <div className="md:col-span-5 flex items-start gap-4">
+            <img
+              src={dincoLogo}
+              alt="dinco — Capturing Every Moment"
+              className="w-16 h-16 object-contain shrink-0"
+            />
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-2 font-bricolage font-extrabold text-lg uppercase text-[#172542]">
+                <span>{profile.fullName}</span>
+                <span aria-hidden="true" className="text-[#0E84F5]">✦</span>
+              </div>
+              <p className="text-sm text-[#4B5B78] max-w-sm">
+                {profile.roleTitle || 'Videographer & Video Editor'} — {profile.location || 'TP. Hồ Chí Minh'}.
+              </p>
+            </div>
           </div>
 
-          <div className="flex items-center shrink-0 self-start md:self-center">
-            <button
-              type="button"
-              onClick={onOpenContact}
-              className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-white text-[#0D0D0F] hover:bg-[#2563EB] hover:text-white text-sm sm:text-base font-bold shadow-md hover:shadow-xl transition-all cursor-pointer hover:scale-[1.02] active:scale-95 whitespace-nowrap"
-            >
-              <span>Gửi brief dự án ngay</span>
-              <ArrowUpRight className="w-4 h-4 sm:w-5 sm:h-5" />
-            </button>
+          {/* Contact Column (44px touch targets on mobile) */}
+          <div className="md:col-span-4 space-y-2">
+            <div className="font-bricolage text-xs font-bold tracking-[0.04em] text-[#4B5B78]">
+              Liên hệ
+            </div>
+            <ul className="space-y-1 text-sm text-[#4B5B78]">
+              <li>
+                <a
+                  href={`mailto:${profile.email}`}
+                  className="inline-flex items-center min-h-[44px] sm:min-h-[32px] hover:text-[#1356C8] transition-colors"
+                >
+                  {profile.email}
+                </a>
+              </li>
+              <li className="py-1">Zalo / SĐT: {profile.zalo || profile.phone}</li>
+              <li>
+                <button
+                  type="button"
+                  onClick={onOpenContact}
+                  className="inline-flex items-center min-h-[44px] sm:min-h-[32px] text-[#1356C8] font-semibold hover:underline cursor-pointer"
+                >
+                  Gửi yêu cầu báo giá →
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          {/* Navigate Column — 100% synced with Navbar numbering */}
+          <div className="md:col-span-3 space-y-2">
+            <div className="font-bricolage text-xs font-bold tracking-[0.04em] text-[#4B5B78]">
+              Điều hướng
+            </div>
+            <ul className="space-y-0.5 text-sm text-[#4B5B78]">
+              {SITE_NAV_ITEMS.map((item) => (
+                <li key={item.href}>
+                  <a
+                    href={item.href}
+                    className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[32px] hover:text-[#172542] transition-colors"
+                  >
+                    <span className="font-bricolage text-xs text-[#1356C8] font-bold tabular-nums">
+                      {item.num}
+                    </span>
+                    <span>· {item.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
-        {/* Contact Grid & Direct Channels (Stable 100% Opacity) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
-          <div className="space-y-2">
-            <span className="text-white/60 uppercase text-xs font-bold tracking-wider">Email công việc</span>
-            <p className="font-medium text-sm md:text-base text-white">
-              <a href={`mailto:${currentProfile.email}`} className="group hover:text-white text-white/90 transition-colors flex items-center gap-2">
-                <Mail className="w-4 h-4 text-white/70 group-hover:text-[#3B82F6] transition-colors shrink-0" />
-                <span className="truncate group-hover:underline underline-offset-4 decoration-[#3B82F6]/60">{currentProfile.email}</span>
-              </a>
-            </p>
+        {/* Bottom Copyright & Admin Link */}
+        <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-[#4B5B78]">
+          <div className="tabular-nums">
+            © {new Date().getFullYear()} dinco · {profile.fullName} — Capturing Every Moment
           </div>
-
-          <div className="space-y-2">
-            <span className="text-white/60 uppercase text-xs font-bold tracking-wider">Hotline / Zalo</span>
-            <p className="font-medium text-sm md:text-base text-white">
-              <a href={`tel:${currentProfile.phone}`} className="group hover:text-white text-white/90 transition-colors flex items-center gap-2">
-                <Phone className="w-4 h-4 text-white/70 group-hover:text-[#3B82F6] transition-colors shrink-0" />
-                <span className="group-hover:underline underline-offset-4 decoration-[#3B82F6]/60">{currentProfile.phone}</span>
-              </a>
-            </p>
-          </div>
-
-          <div className="space-y-2">
-            <span className="text-white/60 uppercase text-xs font-bold tracking-wider">Telegram</span>
-            <p className="font-medium text-sm md:text-base text-white">
-              <a href={`https://t.me/${currentProfile.telegram.replace('@', '')}`} target="_blank" rel="noopener noreferrer" className="group hover:text-white text-white/90 transition-colors flex items-center gap-2">
-                <Send className="w-4 h-4 text-white/70 group-hover:text-[#3B82F6] transition-colors shrink-0" />
-                <span className="group-hover:underline underline-offset-4 decoration-[#3B82F6]/60">{currentProfile.telegram}</span>
-              </a>
-            </p>
-          </div>
-
-          <div className="space-y-2">
-            <span className="text-white/60 uppercase text-xs font-bold tracking-wider">Địa bàn hoạt động</span>
-            <p className="font-medium text-sm md:text-base text-white">
-              {currentProfile.location}
-            </p>
-          </div>
-        </div>
-
-        {/* Bottom Bar: Clean editorial navigation (Admin link hidden for pure client presentation) */}
-        <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-white/60">
-          <div className="flex flex-wrap items-center gap-2 font-medium">
-            <span className="font-bricolage font-extrabold text-white uppercase tracking-[-0.02em]">TRẦN QUỐC VINH</span>
-            <span className="text-white/30">·</span>
-            <span>VIDEOGRAPHER · EDITOR · MOTION</span>
-            <span className="text-white/30">·</span>
-            <span className="tabular-nums">© 2026</span>
-          </div>
-
-          <div className="flex items-center gap-6 font-semibold text-white/80">
-            <a href="#du-an" className="hover:text-white hover:underline underline-offset-4 decoration-[#3B82F6]/60 transition-colors">
-              Dự án
-            </a>
-            <a href="#dich-vu" className="hover:text-white hover:underline underline-offset-4 decoration-[#3B82F6]/60 transition-colors">
-              Dịch vụ Agency
-            </a>
-            <a href="#ho-so" className="hover:text-white hover:underline underline-offset-4 decoration-[#3B82F6]/60 transition-colors">
-              Hồ sơ
-            </a>
-          </div>
+          <button
+            type="button"
+            onClick={onNavigateAdmin}
+            className="inline-flex items-center gap-1.5 px-3 min-h-[44px] sm:min-h-[36px] rounded-lg hover:bg-[#EAF2FE] hover:text-[#1356C8] transition-colors cursor-pointer"
+          >
+            <Settings className="w-4 h-4" />
+            <span>Quản trị (/admin)</span>
+          </button>
         </div>
       </div>
     </footer>

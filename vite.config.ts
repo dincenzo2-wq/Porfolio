@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import os from 'os';
 import path from 'path';
 import { defineConfig, type Plugin } from 'vite';
 
@@ -299,8 +300,10 @@ function cloudflareDevApiPlugin(): Plugin {
 
 export default defineConfig(() => {
   return {
+    cacheDir: path.join(os.tmpdir(), 'vite-cache-vinh-portfolio'),
     plugins: [react(), tailwindcss(), cloudflareDevApiPlugin()],
     resolve: {
+      preserveSymlinks: true,
       dedupe: ['react', 'react-dom'],
       alias: {
         '@': path.resolve(process.cwd(), '.'),

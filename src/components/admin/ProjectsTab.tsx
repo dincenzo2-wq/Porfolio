@@ -2180,6 +2180,26 @@ export function ProjectsTab({
                     className="w-full px-3.5 py-2.5 rounded-lg bg-[#F9F9FB] border border-black/10 text-sm text-[#111111] leading-relaxed focus:bg-white focus:outline-none focus:border-[#111111] focus:ring-2 focus:ring-black/5 transition-all"
                   />
                 </div>
+
+                {/* Row 7: Gallery Still Frames (cho dự án dùng frame hình đẹp) */}
+                <div className="space-y-1.5">
+                  <label className="block font-semibold text-[#111111]">
+                    Bộ ảnh Frame phụ (mỗi dòng 1 link ảnh — dùng trong Hồ sơ dự án)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={(editingProject.galleryImages || []).join('\n')}
+                    onChange={(e) => {
+                      const lines = e.target.value
+                        .split('\n')
+                        .map((s) => s.trim())
+                        .filter(Boolean);
+                      setEditingProject({ ...editingProject, galleryImages: lines });
+                    }}
+                    placeholder="/media/uploads/.../frame-1.webp&#10;/media/uploads/.../frame-2.webp"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#F9F9FB] border border-black/10 text-xs font-mono text-[#111111] leading-relaxed focus:bg-white focus:outline-none focus:border-[#111111] focus:ring-2 focus:ring-black/5 transition-all"
+                  />
+                </div>
               </div>
 
               {/* Footer: Pinned at bottom */}

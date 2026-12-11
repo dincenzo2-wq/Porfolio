@@ -67,16 +67,16 @@ export const DEFAULT_PROFILE: SiteProfileData = {
   zalo: ARTIST_PROFILE.zalo,
   telegram: ARTIST_PROFILE.telegram,
   heroIntro:
-    'Trần Quốc Vinh — Videographer, Film Editor & Motion Designer. Chuyên quay dựng phim quảng cáo, video ngắn 9:16 và Motion Graphics tốc độ cao cho Agency & Thương hiệu.',
-  projectsSubtitle: 'Tuyển tập tác phẩm thương mại, mạng xã hội và phim độc lập — phân loại theo định dạng sản xuất.',
-  agencySubtitle: 'Nhận từng hạng mục lẻ hoặc trọn gói từ ghi hình đến dựng hoàn thiện.',
+    'Trần Quốc Vinh — Videographer & Video Editor tại TP.HCM. Chuyên quay phim và dựng phim thực chiến cho sự kiện, thương hiệu và video ngắn mạng xã hội.',
+  projectsSubtitle: 'Mỗi dự án là một tập hồ sơ ghi lại khung hình đẹp, vai trò thực hiện và sản phẩm hoàn thiện.',
+  agencySubtitle: 'Chọn đúng hạng mục bạn cần: chỉ quay, chỉ dựng từ xa hoặc trọn gói quay dựng.',
   showBrandMarquee: true,
   collaboratorsText: '',
   brandLogos: [],
-  footerTitle: 'Gửi brief dự án của bạn',
+  footerTitle: 'Có ý tưởng cần quay dựng?',
   footerDescription:
-    'Báo giá rõ theo từng hạng mục trong 2 giờ. Hỗ trợ nhận file dựng từ xa (Remote) hoặc đi quay trực tiếp tại TP.HCM.',
-  showreelEnabled: true,
+    'Gửi yêu cầu ngắn gọn qua Zalo hoặc Email — phản hồi & báo giá rõ ràng từng hạng mục trong 2 giờ.',
+  showreelEnabled: false,
   showreelUrl: '/videos/dem-khong-ngu.mp4',
   showreelLabel: 'XEM SHOWREEL 2026 · 01:15',
   heroBgUrl: '/videos/dem-khong-ngu.mp4',
@@ -84,6 +84,14 @@ export const DEFAULT_PROFILE: SiteProfileData = {
   heroPosterUrl: '/media/uploads/2026-11/1795197899439_v8zrah_1794981483388_864rxt_project_frame_22s.webp',
   heroVideoStart: 0,
   heroVideoEnd: 15,
+  availabilityText: 'Đang nhận lịch quay dựng',
+  metrics: [
+    { value: '4+', label: 'Năm quay dựng' },
+    { value: '60+', label: 'Dự án hoàn thành' },
+    { value: '24–48h', label: 'Trả bản dựng nháp' },
+  ],
+  manifestoQuote:
+    'Một video tốt không cần quá cầu kỳ — chỉ cần khung hình rõ ý, nhịp dựng đúng cảm xúc và bàn giao đúng hẹn.',
 };
 
 export const DEFAULT_CATEGORIES: string[] = [
@@ -103,12 +111,10 @@ export const DEFAULT_CATEGORY_SUBTITLES: Record<string, string> = {
 };
 
 export const DEFAULT_ROLES: string[] = [
-  'Quay phim',
-  'Dựng phim',
-  'Color Grading',
-  'Motion / VFX',
-  'Âm thanh',
-  'Đạo diễn hình ảnh',
+  'Quay phim & Dựng phim',
+  'Chỉ Quay phim',
+  'Chỉ Dựng phim',
+  'Dựng phim 9:16',
 ];
 
 export const DEFAULT_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" fill="currentColor">

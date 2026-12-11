@@ -27,20 +27,21 @@ export function BrandMarquee({
   showBrandMarquee = true,
   brandLogos,
 }: BrandMarqueeProps) {
-  const hasLogos = Boolean(brandLogos && brandLogos.length > 0);
+  const validLogos = useMemo(
+    () => (brandLogos || []).filter((u) => typeof u === 'string' && u.trim().length > 0),
+    [brandLogos]
+  );
+  const hasLogos = validLogos.length > 0;
 
-  // When logo images are provided, repeat logos to ensure smooth infinite loop without blank gaps
   const displayLogos = useMemo(() => {
-    if (!brandLogos || brandLogos.length === 0) return [];
-    let result = [...brandLogos];
+    if (validLogos.length === 0) return [];
+    let result = [...validLogos];
     while (result.length < 8) {
-      result = [...result, ...brandLogos];
+      result = [...result, ...validLogos];
     }
     return result;
-  }, [brandLogos]);
+  }, [validLogos]);
 
-  // Only render the marquee when enabled AND at least one logo image has been uploaded.
-  // Do NOT fall back to old collaboratorsText or hardcoded default brand names when empty.
   if (showBrandMarquee === false || !hasLogos) {
     return null;
   }
@@ -48,29 +49,22 @@ export function BrandMarquee({
   return (
     <section
       aria-label="Thương hiệu và Agency đã hợp tác"
-      className="w-full bg-[#0B0B0D] border-y border-white/10 py-10 md:py-14 overflow-hidden select-none"
+      className="w-full bg-[#172542] border-y-2 border-[#172542] py-10 md:py-12 overflow-hidden select-none"
     >
-      {/* Tiêu đề phụ dải băng */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 mb-6 flex items-center justify-center gap-2.5">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 mb-6 flex items-center justify-center gap-2.5">
         <span
-          className="w-2 h-2 rounded-full bg-[#3B82F6] shrink-0"
+          className="w-2 h-2 rounded-full bg-[#0E84F5] shrink-0"
           aria-hidden="true"
         />
-        <span className="text-xs md:text-sm font-medium tracking-[0.25em] text-white/60 uppercase font-sans">
-          THƯƠNG HIỆU &amp; AGENCY ĐÃ HỢP TÁC
+        <span className="font-bricolage text-xs font-bold tracking-[0.06em] text-white/85">
+          Đối tác &amp; thương hiệu đã hợp tác
         </span>
       </div>
 
-      {/* Marquee Track với hiệu ứng mask làm mờ dần tự nhiên ở hai mép 12% - 88% */}
       <div
-        className="brand-marquee-container relative w-full overflow-hidden"
-        style={{
-          maskImage: 'linear-gradient(to right, transparent, black 12%, black 88%, transparent)',
-          WebkitMaskImage: 'linear-gradient(to right, transparent, black 12%, black 88%, transparent)',
-        }}
+        className="brand-marquee-container brand-marquee-mask relative w-full overflow-hidden"
       >
         <div className="flex w-max animate-brand-marquee">
-          {/* Đúng 2 bản sao duy nhất trong DOM để chạy vòng lặp vô tận translateX(-50%) mượt 60fps */}
           {[0, 1].map((copyIdx) => (
             <div
               key={copyIdx}
@@ -82,18 +76,20 @@ export function BrandMarquee({
                   key={`${copyIdx}-${logoUrl}-${idx}`}
                   className="inline-flex items-center shrink-0"
                 >
-                  <img
-                    src={logoUrl}
-                    alt="Logo đối tác"
-                    className="h-10 md:h-12 w-auto max-w-[180px] object-contain opacity-90 hover:opacity-100 transition-opacity filter drop-shadow-sm select-none"
-                    loading="lazy"
-                    draggable={false}
-                  />
+                  <span className="inline-flex items-center justify-center h-12 px-1">
+                    <img
+                      src={logoUrl}
+                      alt={`Logo đối tác ${(idx % validLogos.length) + 1}`}
+                      className="h-9 md:h-10 w-auto max-w-[165px] object-contain opacity-90 hover:opacity-100 brightness-105 transition-opacity duration-200 select-none"
+                      loading="lazy"
+                      draggable={false}
+                    />
+                  </span>
                   <span
-                    className="flex items-center mx-8 md:mx-12 text-[#3B82F6] text-xl md:text-2xl font-bold leading-none select-none shrink-0"
+                    className="flex items-center mx-7 md:mx-10 text-[#60A5FA]/80 text-xs leading-none select-none shrink-0"
                     aria-hidden="true"
                   >
-                    *
+                    ✦
                   </span>
                 </span>
               ))}

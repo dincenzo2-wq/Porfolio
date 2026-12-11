@@ -22,6 +22,7 @@ export interface PortfolioProject {
   videoUrl?: string;
   agencyBrief: string;
   turnaroundTime?: string;
+  galleryImages?: string[];
   hidden?: boolean;
 }
 
@@ -32,6 +33,9 @@ export interface AgencyServiceItem {
   tagline: string;
   description: string;
   deliverables: string[];
+  timeline?: string;
+  startingPrice?: string;
+  sampleImages?: string[];
 }
 
 export interface ExperienceItem {
@@ -138,6 +142,9 @@ export interface SiteProfileData {
   heroPosterUrl?: string; // Instant 0ms poster image frame while video buffers
   heroVideoStart?: number; // In-point in seconds (default: 0)
   heroVideoEnd?: number;   // Out-point in seconds (default: 15)
+  availabilityText?: string;
+  metrics?: { value: string; label: string }[];
+  manifestoQuote?: string;
 }
 
 export type LogoShadowType = 'none' | 'subtle' | 'soft';

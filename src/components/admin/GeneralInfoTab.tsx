@@ -1472,6 +1472,38 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                     Thông điệp giúp đối tác ra quyết định gửi brief ngay lập tức.
                   </p>
                 </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className={labelClass}>Trạng thái nhận lịch (Navbar Badge)</label>
+                    <span className="text-[10px] font-medium text-[#2563EB] bg-[#2563EB]/10 px-2 py-0.5 rounded">
+                      Mới
+                    </span>
+                  </div>
+                  <input
+                    type="text"
+                    value={profile.availabilityText || ''}
+                    onChange={(e) => onChange({ availabilityText: e.target.value })}
+                    className={inputClass}
+                    placeholder="Đang nhận lịch quay dựng"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className={labelClass}>Câu tuyên ngôn làm nghề (Manifesto)</label>
+                    <span className="text-[10px] font-medium text-[#2563EB] bg-[#2563EB]/10 px-2 py-0.5 rounded">
+                      Mới
+                    </span>
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={profile.manifestoQuote || ''}
+                    onChange={(e) => onChange({ manifestoQuote: e.target.value })}
+                    className={textareaClass}
+                    placeholder="Một video tốt không cần quá cầu kỳ — chỉ cần khung hình rõ ý, nhịp dựng đúng cảm xúc và bàn giao đúng hẹn."
+                  />
+                </div>
               </div>
 
               {/* Cột phải: Live Dark Preview mô phỏng chân trang thực tế */}
