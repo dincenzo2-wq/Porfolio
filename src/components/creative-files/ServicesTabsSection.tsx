@@ -39,10 +39,10 @@ export function ServicesTabsSection({
     >
       <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] space-y-10">
         <SectionFileHeader
-          fileCode="FILE 006"
-          tag="DỊCH VỤ QUAY & DỰNG"
+          fileCode="05"
+          tag="hạng mục quay & dựng"
           title="Chọn đúng"
-          accentWord="hạng mục."
+          accentWord="gói phù hợp."
           subtitle={
             subtitle ||
             'Mỗi tab là một gói dịch vụ rõ ràng. Chạm hoặc trượt ngang trên điện thoại để xem đầu ra bàn giao và thời gian dự kiến.'

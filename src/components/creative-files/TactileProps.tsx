@@ -228,12 +228,12 @@ export function SectionFileHeader({
   return (
     <div className="flex flex-col md:flex-row md:items-end justify-between gap-[var(--space-md)] pb-[var(--space-lg)] border-b border-[var(--border-grid)]">
       <div className="space-y-2.5 max-w-[65ch]">
-        <div className="inline-flex flex-wrap items-center gap-2">
-          <span className="px-2.5 py-1 rounded-[var(--radius-tag)] bg-[var(--accent-washi)] text-[var(--accent-cobalt)] border border-[var(--accent-cobalt)]/25 dinco-meta whitespace-nowrap shrink-0">
+        <div className="inline-flex flex-wrap items-center gap-2.5">
+          <span className="dinco-meta text-[var(--accent-cobalt)] whitespace-nowrap shrink-0">
             {fileCode}
           </span>
-          <SparkleMark className="w-3 h-3 text-[var(--accent-cobalt)]" />
-          <span className="dinco-meta text-[var(--ink-muted)]">{tag}</span>
+          <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
+          <span className="dinco-handnote">{tag}</span>
         </div>
         <h2
           className="font-display font-bold tracking-tight text-[var(--ink-navy)] leading-[1.12]"

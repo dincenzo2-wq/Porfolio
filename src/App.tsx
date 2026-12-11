@@ -74,22 +74,22 @@ function PortfolioApp() {
           />
 
           <main className="w-full [overflow-x:clip]">
-            {/* FILE 001: Hero Xếp Lớp + Thẻ ID Production Pass Lật 2 Mặt */}
+            {/* 00: Editorial Scrapbook Hero + Centerpiece Showreel */}
             <HeroDossier
               profile={content.profile}
               onOpenContact={() => setContactOpen(true)}
             />
 
-            {/* FILE 002: Highlight Khung Hình Tiêu Biểu (Showreel Tĩnh ngay sau Hero) */}
-            <FramesBoardSection stills={content.stills} />
-
-            {/* FILE 003: Kho Lưu Trữ Dự Án (Bìa Hồ Sơ Xếp Chồng + Khung Xem Trước Sticky) */}
+            {/* 01: Kho Video 16:9 & Dải Reels 9:16 (ưu tiên trải nghiệm video ngay dưới Hero) */}
             <ProjectArchiveSection
               projects={content.projects}
               categories={content.categories}
               subtitle={content.profile.projectsSubtitle}
               onSelectProject={setSelectedProject}
             />
+
+            {/* 02: Bảng Ảnh Tĩnh / Khung Hình Tiêu Biểu */}
+            <FramesBoardSection stills={content.stills} />
 
             {/* Dải Logo Thương Hiệu & Đối Tác */}
             <BrandMarquee

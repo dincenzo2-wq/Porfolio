@@ -65,19 +65,14 @@ export function ProcessDeskSection() {
     >
       <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] space-y-10">
         <SectionFileHeader
-          fileCode="FILE 005"
-          tag="QUY TRÌNH QUAY DỰNG"
+          fileCode="04"
+          tag="nhịp làm việc thực chiến"
           title="Quy trình"
           accentWord="rõ ràng."
           subtitle={
             canDrag
               ? '4 bước gọn gàng giúp dự án đi từ ý tưởng đến file hoàn thiện. Bạn có thể kéo nhẹ các tờ ghi chú trên bàn.'
               : '4 bước gọn gàng giúp dự án đi từ ý tưởng đến file hoàn thiện nhanh chóng và đúng hẹn.'
-          }
-          rightSlot={
-            <span className="dinco-meta text-[var(--ink-navy)] px-3 py-1.5 rounded-[var(--radius-pill)] bg-[var(--bg-sticker)] border-2 border-[var(--border-ink)]">
-              4 bước thực chiến
-            </span>
           }
         />
 

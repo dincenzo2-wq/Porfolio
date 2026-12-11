@@ -143,8 +143,8 @@ export function MonitorOSSection({ tools, gear }: MonitorOSSectionProps) {
     >
       <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] space-y-10">
         <SectionFileHeader
-          fileCode="FILE 005"
-          tag="THIẾT BỊ & PHẦN MỀM"
+          fileCode="04"
+          tag="thiết bị & phần mềm"
           title="Bàn công cụ"
           accentWord="thực chiến."
           subtitle="Bộ công cụ phần mềm dựng và thiết bị ghi hình gọn nhẹ luôn sẵn sàng cho mọi dự án."

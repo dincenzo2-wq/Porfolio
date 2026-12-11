@@ -63,8 +63,8 @@ export function FramesBoardSection({ stills }: FramesBoardSectionProps) {
     >
       <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] space-y-10">
         <SectionFileHeader
-          fileCode="FILE 002"
-          tag="BẢNG ẢNH TĨNH"
+          fileCode="02"
+          tag="những lát cắt ánh sáng"
           title="Khung hình"
           accentWord="tiêu biểu."
           subtitle="Tuyển chọn những khung hình quay dựng nổi bật nhất — bấm vào từng ảnh để xem rõ ánh sáng, bố cục và màu sắc trong Cinema Mode."
@@ -155,10 +155,10 @@ export function FramesBoardSection({ stills }: FramesBoardSectionProps) {
             </button>
           )}
           <a
-            href="#du-an"
+            href="#ho-so"
             className="inline-flex items-center gap-2 px-6 min-h-[44px] rounded-[var(--radius-pill)] bg-[var(--accent-cobalt)] hover:bg-[var(--accent-cobalt-deep)] border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker)] text-sm font-bold text-[var(--bg-sticker)] transition-colors"
           >
-            <span>Xem kho video dự án</span>
+            <span>Người đứng sau khung hình</span>
             <ArrowDownRight className="w-4 h-4" />
           </a>
         </div>

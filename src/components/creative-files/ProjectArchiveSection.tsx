@@ -226,10 +226,10 @@ export function ProjectArchiveSection({
     >
       <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] space-y-10">
         <SectionFileHeader
-          fileCode="FILE 003"
-          tag="KHO LƯU TRỮ VIDEO"
+          fileCode="01"
+          tag="tuyển tập phim & reels"
           title="Kho lưu trữ"
-          accentWord="dự án."
+          accentWord="tác phẩm."
           subtitle={
             subtitle ||
             'Phân tách riêng biệt video màn ảnh ngang (16:9) và định dạng dọc Reels/TikTok (9:16). Di chuột để xem nhanh hoặc bấm mở phòng chiếu Cinema Mode.'

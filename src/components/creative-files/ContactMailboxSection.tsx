@@ -81,8 +81,8 @@ export function ContactMailboxSection({
         </div>
 
         <SectionFileHeader
-          fileCode="FILE 007"
-          tag="LIÊN HỆ & ĐẶT LỊCH"
+          fileCode="06"
+          tag="nhắn tin & đặt lịch"
           title={useDefaultHeadline ? 'Có ý tưởng cần quay dựng?' : customFooterTitle}
           accentWord={useDefaultHeadline ? 'nhắn ngay.' : undefined}
           subtitle={

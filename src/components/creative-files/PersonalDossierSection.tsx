@@ -92,16 +92,11 @@ export function PersonalDossierSection({
     <section id="ho-so" className="py-[var(--space-xl)] sm:py-[var(--space-2xl)] border-b border-[var(--border-grid)]">
       <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] space-y-10">
         <SectionFileHeader
-          fileCode="FILE 004"
-          tag="HỒ SƠ CÁ NHÂN"
+          fileCode="03"
+          tag="câu chuyện & công cụ"
           title="Người đứng sau"
           accentWord="khung hình."
-          subtitle="Mở từng tab hồ sơ để xem nhanh phong cách làm việc, kinh nghiệm và bộ công cụ quay dựng của tôi."
-          rightSlot={
-            <div className="dinco-meta px-3 py-1.5 rounded-[var(--radius-tag)] bg-[var(--accent-washi)] text-[var(--accent-cobalt)] border border-[var(--accent-cobalt)]/25 whitespace-nowrap">
-              Dossier Nº 004
-            </div>
-          }
+          subtitle="Mở từng trang để xem nhanh phong cách làm việc, kinh nghiệm và bộ công cụ quay dựng của tôi."
         />
 
         {/* Open 2-Page Tactile Dossier */}
