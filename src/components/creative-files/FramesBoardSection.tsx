@@ -133,14 +133,14 @@ export function FramesBoardSection({ stills }: FramesBoardSectionProps) {
         >
           <StickerSurface
             interactive
-            className="relative p-[6px] pb-3 bg-[var(--bg-sticker)]"
+            className="relative p-[6px] bg-[var(--bg-sticker)]"
           >
             <MaskingTape
               className="w-20 h-5 absolute -top-2.5 left-1/2 -translate-x-1/2 z-10"
               rotation={idx % 2 === 0 ? '-3deg' : '3deg'}
             />
 
-            {/* Locked 16/10 aspect-ratio with loading="lazy" -> CLS = 0 */}
+            {/* Locked 16/10 aspect-ratio pure image with loading="lazy" -> CLS = 0 */}
             <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[10px] bg-[var(--ink-navy)]">
               <img
                 src={entry.item.src}
@@ -153,17 +153,6 @@ export function FramesBoardSection({ stills }: FramesBoardSectionProps) {
               <div className="absolute bottom-2.5 right-2.5 w-8 h-8 rounded-full bg-[var(--ink-navy)]/85 text-[var(--bg-sticker)] border border-white/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                 <Maximize2 className="w-3.5 h-3.5" />
               </div>
-            </div>
-
-            <div className="mt-2.5 flex items-baseline justify-between gap-2 px-1.5">
-              <span className="dinco-meta text-[var(--ink-navy)] truncate">
-                {entry.caption}
-              </span>
-              {entry.item.year && (
-                <span className="dinco-meta text-[var(--ink-muted)] shrink-0">
-                  {entry.item.year}
-                </span>
-              )}
             </div>
           </StickerSurface>
         </button>
