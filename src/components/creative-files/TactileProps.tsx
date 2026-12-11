@@ -1,4 +1,89 @@
+import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
+
+/**
+ * Law 2 — GridSlot: Fixed outer container keeping safe breathing room (>= 24px grid gap)
+ * so rotating / lifted StickerSurface never collides or gets clipped.
+ */
+export function GridSlot({
+  children,
+  className = '',
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return <div className={`dinco-grid-slot ${className}`}>{children}</div>;
+}
+
+/**
+ * Law 2 — StickerSurface: Die-cut tactile surface with 2px ink border & hard offset shadow.
+ * When interactive=true, lifts and tilts -1.2deg using --ease-sticker.
+ */
+export function StickerSurface({
+  children,
+  interactive = false,
+  className = '',
+}: {
+  children: ReactNode;
+  interactive?: boolean;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`dinco-sticker-surface ${
+        interactive ? 'dinco-sticker-surface--interactive' : ''
+      } ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+/**
+ * 4-point Dinco Sparkle icon (replaces cliché camera/film icons).
+ */
+export function SparkleMark({
+  className = 'w-4 h-4',
+}: {
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={`shrink-0 ${className}`}
+    >
+      <path d="M12 1.5C13.3 8.1 15.9 10.7 22.5 12C15.9 13.3 13.3 15.9 12 22.5C10.7 15.9 8.1 13.3 1.5 12C8.1 10.7 10.7 8.1 12 1.5Z" />
+    </svg>
+  );
+}
+
+/**
+ * Soft wavy SVG section divider in --accent-cobalt.
+ */
+export function WaveDivider({ className = '' }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`w-full overflow-hidden leading-none select-none ${className}`}
+    >
+      <svg
+        viewBox="0 0 1200 32"
+        fill="none"
+        preserveAspectRatio="none"
+        className="w-full h-5 sm:h-7"
+      >
+        <path
+          d="M0 16C75 4 150 28 225 16C300 4 375 28 450 16C525 4 600 28 675 16C750 4 825 28 900 16C975 4 1050 28 1125 16C1162.5 10 1181.25 13 1200 16"
+          stroke="var(--accent-cobalt)"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+      </svg>
+    </div>
+  );
+}
 
 export function PaperClip({ className = '' }: { className?: string }) {
   return (
@@ -7,20 +92,20 @@ export function PaperClip({ className = '' }: { className?: string }) {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      className={`pointer-events-none select-none drop-shadow-[0_2px_3px_rgba(23,37,66,0.22)] ${className}`}
+      className={`pointer-events-none select-none drop-shadow-[0_2px_3px_rgba(21,34,56,0.22)] ${className}`}
     >
       <path
         d="M25.5 14V58.5C25.5 64.299 20.799 69 15 69C9.20101 69 4.5 64.299 4.5 58.5V17.5C4.5 9.49187 10.9919 3 19 3C27.0081 3 33.5 9.49187 33.5 17.5V63.5C33.5 73.165 25.665 81 16 81C6.33502 81 1 73.5 1 65.5"
-        stroke="#4B5B78"
+        stroke="var(--ink-muted)"
         strokeWidth="3.2"
         strokeLinecap="round"
       />
       <path
         d="M25.5 14V58.5C25.5 64.299 20.799 69 15 69C9.20101 69 4.5 64.299 4.5 58.5V17.5C4.5 9.49187 10.9919 3 19 3C27.0081 3 33.5 9.49187 33.5 17.5V63.5"
-        stroke="#DCEBFF"
+        stroke="var(--accent-washi)"
         strokeWidth="1"
         strokeLinecap="round"
-        opacity="0.75"
+        opacity="0.8"
       />
     </svg>
   );
@@ -34,14 +119,9 @@ export function PushPin({
   className?: string;
 }) {
   const fillMap = {
-    cobalt: '#1356C8',
-    azure: '#0E84F5',
-    navy: '#172542',
-  };
-  const highlightMap = {
-    cobalt: '#93C5FD',
-    azure: '#BAE6FD',
-    navy: '#6E7E9B',
+    cobalt: 'var(--accent-cobalt)',
+    azure: 'var(--accent-cobalt-deep)',
+    navy: 'var(--ink-navy)',
   };
 
   return (
@@ -50,11 +130,11 @@ export function PushPin({
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      className={`pointer-events-none select-none drop-shadow-[0_4px_4px_rgba(23,37,66,0.26)] ${className}`}
+      className={`pointer-events-none select-none drop-shadow-[0_3px_3px_rgba(21,34,56,0.28)] ${className}`}
     >
-      <circle cx="14" cy="14" r="10.5" fill={fillMap[color]} stroke="#172542" strokeWidth="1.5" />
-      <circle cx="11" cy="10.5" r="3" fill={highlightMap[color]} opacity="0.8" />
-      <circle cx="14" cy="14" r="3.5" fill="#172542" opacity="0.2" />
+      <circle cx="14" cy="14" r="10.5" fill={fillMap[color]} stroke="var(--border-ink)" strokeWidth="2" />
+      <circle cx="11" cy="10.5" r="3" fill="var(--accent-washi)" opacity="0.85" />
+      <circle cx="14" cy="14" r="3.5" fill="var(--ink-navy)" opacity="0.2" />
     </svg>
   );
 }
@@ -70,7 +150,7 @@ export function MaskingTape({
     <div
       aria-hidden="true"
       style={{ transform: `rotate(${rotation})` }}
-      className={`pointer-events-none select-none h-6 w-24 bg-[#DCEBFF]/85 backdrop-blur-[1px] border-x border-dashed border-[#172542]/20 shadow-[0_1px_2px_rgba(23,37,66,0.08)] ${className}`}
+      className={`pointer-events-none select-none h-6 w-24 bg-[var(--accent-washi)]/90 backdrop-blur-[1px] border-x border-dashed border-[var(--border-ink)]/25 shadow-[0_1px_2px_rgba(21,34,56,0.1)] ${className}`}
     />
   );
 }
@@ -93,7 +173,7 @@ export function ViewfinderCorners({
 }
 
 export function RecBadge({
-  label = 'REC',
+  label = 'ARCHIVE',
   className = '',
 }: {
   label?: string;
@@ -101,9 +181,9 @@ export function RecBadge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#172542] text-white font-bricolage text-[11px] font-bold tracking-[0.04em] uppercase whitespace-nowrap tabular-nums ${className}`}
+      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-[var(--radius-pill)] bg-[var(--ink-navy)] text-[var(--bg-sticker)] dinco-meta whitespace-nowrap ${className}`}
     >
-      <span className="w-2 h-2 rounded-full bg-[#DC2626] animate-rec-blink" />
+      <span className="w-2 h-2 rounded-full bg-[var(--accent-rec)] animate-rec-blink" />
       {label}
     </span>
   );
@@ -121,10 +201,10 @@ export function BlueStamp({
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none select-none inline-flex flex-col items-center justify-center px-3 py-1.5 border-2 border-[#1356C8]/85 text-[#1356C8] rounded-sm font-bricolage text-[11px] font-extrabold tracking-[0.06em] uppercase leading-tight -rotate-6 bg-white/85 whitespace-nowrap ${className}`}
+      className={`pointer-events-none select-none inline-flex flex-col items-center justify-center px-3 py-1.5 border-2 border-[var(--accent-cobalt)] text-[var(--accent-cobalt)] rounded-[var(--radius-tag)] dinco-meta leading-tight -rotate-6 bg-[var(--bg-sticker)]/95 whitespace-nowrap ${className}`}
     >
       <span>{topText}</span>
-      <span className="w-full h-[1px] bg-[#1356C8]/35 my-0.5" />
+      <span className="w-full h-[1px] bg-[var(--accent-cobalt)]/35 my-0.5" />
       <span>{bottomText}</span>
     </div>
   );
@@ -143,28 +223,31 @@ export function SectionFileHeader({
   title: string;
   accentWord?: string;
   subtitle?: string;
-  rightSlot?: React.ReactNode;
+  rightSlot?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#172542]/12">
-      <div className="space-y-2.5 max-w-2xl">
-        <div className="inline-flex flex-wrap items-center gap-2 text-xs text-[#4B5B78]">
-          <span className="px-2.5 py-0.5 rounded bg-[#EAF2FE] text-[#1356C8] border border-[#1356C8]/15 font-bricolage font-bold tracking-[0.03em] tabular-nums whitespace-nowrap shrink-0">
+    <div className="flex flex-col md:flex-row md:items-end justify-between gap-[var(--space-md)] pb-[var(--space-lg)] border-b border-[var(--border-grid)]">
+      <div className="space-y-2.5 max-w-[65ch]">
+        <div className="inline-flex flex-wrap items-center gap-2.5">
+          <span className="dinco-meta text-[var(--accent-cobalt)] whitespace-nowrap shrink-0">
             {fileCode}
           </span>
-          <span aria-hidden="true" className="text-[#172542]/25">/</span>
-          <span className="text-[#1356C8] font-semibold">{tag}</span>
+          <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
+          <span className="dinco-handnote">{tag}</span>
         </div>
-        <h2 className="font-bricolage text-3xl sm:text-4xl md:text-[42px] font-extrabold tracking-tight text-[#172542] leading-[1.1]">
+        <h2
+          className="font-display font-bold tracking-tight text-[var(--ink-navy)] leading-[1.12]"
+          style={{ fontSize: 'clamp(1.65rem, 3.2vw, 2.5rem)' }}
+        >
           {title}{' '}
           {accentWord && (
-            <span className="font-serif-accent font-normal text-[#1356C8] lowercase">
+            <span className="italic font-semibold text-[var(--accent-cobalt)] lowercase">
               {accentWord}
             </span>
           )}
         </h2>
         {subtitle && (
-          <p className="text-sm sm:text-base text-[#4B5B78] leading-relaxed">
+          <p className="text-[var(--text-body)] text-[var(--ink-muted)] leading-relaxed">
             {subtitle}
           </p>
         )}
@@ -178,31 +261,31 @@ export function MailboxGraphic({ isOpen }: { isOpen: boolean }) {
   return (
     <div className="relative w-56 h-48 sm:w-64 sm:h-52 mx-auto select-none">
       {/* Ground shadow */}
-      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-44 h-5 rounded-full bg-[#172542]/12 blur-md" />
+      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-44 h-5 rounded-full bg-[var(--ink-navy)]/12 blur-md" />
 
-      {/* Azure flag on side of mailbox */}
+      {/* Cobalt flag on side of mailbox */}
       <motion.div
         animate={{ rotate: isOpen ? 0 : -72 }}
         transition={{ type: 'spring', stiffness: 260, damping: 18 }}
         style={{ originX: 0.5, originY: 1 }}
         className="absolute right-8 top-6 z-20 flex flex-col items-center"
       >
-        <div className="w-7 h-4 rounded-r-sm bg-[#0E84F5] border border-[#172542] shadow-xs flex items-center justify-center">
-          <span className="w-1.5 h-1.5 rounded-full bg-white" />
+        <div className="w-7 h-4 rounded-r-sm bg-[var(--accent-washi)] border-2 border-[var(--border-ink)] flex items-center justify-center">
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-cobalt)]" />
         </div>
-        <div className="w-1.5 h-10 bg-[#172542] rounded-b-full -mt-0.5" />
+        <div className="w-1.5 h-10 bg-[var(--ink-navy)] rounded-b-full -mt-0.5" />
       </motion.div>
 
       {/* Main Mailbox Body */}
-      <div className="absolute inset-x-6 bottom-6 h-32 rounded-t-[48px] rounded-b-xl bg-[#1356C8] border-2 border-[#172542] folder-shadow overflow-hidden">
+      <div className="absolute inset-x-6 bottom-6 h-32 rounded-t-[48px] rounded-b-[var(--radius-sticker)] bg-[var(--accent-cobalt)] border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker)] overflow-hidden">
         <div className="absolute top-3 left-4 right-4 h-3 rounded-full bg-white/15" />
-        <div className="absolute bottom-4 right-5 font-bricolage text-[11px] tracking-[0.08em] text-white/90 uppercase font-bold">
+        <div className="absolute bottom-4 right-5 dinco-meta text-white/90">
           DINCO · MAIL
         </div>
       </div>
 
       {/* Mailbox Door / Opening */}
-      <div className="absolute left-6 bottom-6 w-20 h-32 rounded-t-[44px] rounded-b-xl bg-[#172542] border-2 border-[#172542] overflow-visible flex items-end justify-center">
+      <div className="absolute left-6 bottom-6 w-20 h-32 rounded-t-[44px] rounded-b-[var(--radius-sticker)] bg-[var(--ink-navy)] border-2 border-[var(--border-ink)] overflow-visible flex items-end justify-center">
         {/* Letter peeking out when open */}
         <motion.div
           initial={false}
@@ -212,12 +295,12 @@ export function MailboxGraphic({ isOpen }: { isOpen: boolean }) {
             opacity: isOpen ? 1 : 0.4,
           }}
           transition={{ type: 'spring', stiffness: 240, damping: 20 }}
-          className="relative z-10 w-14 h-20 mb-4 rounded-sm bg-white border border-[#172542] shadow-md flex flex-col items-center justify-center p-1.5"
+          className="relative z-10 w-14 h-20 mb-4 rounded-[var(--radius-tag)] bg-[var(--bg-sticker)] border-2 border-[var(--border-ink)] shadow-md flex flex-col items-center justify-center p-1.5"
         >
-          <div className="w-full h-1 bg-[#1356C8]/35 rounded mb-1" />
-          <div className="w-3/4 h-1 bg-[#172542]/15 rounded mb-1" />
-          <div className="w-2/3 h-1 bg-[#172542]/15 rounded" />
-          <span className="mt-2 w-2.5 h-2.5 rounded-full bg-[#0E84F5]" />
+          <div className="w-full h-1 bg-[var(--accent-cobalt)]/40 rounded mb-1" />
+          <div className="w-3/4 h-1 bg-[var(--ink-navy)]/20 rounded mb-1" />
+          <div className="w-2/3 h-1 bg-[var(--ink-navy)]/20 rounded" />
+          <SparkleMark className="mt-2 w-3 h-3 text-[var(--accent-cobalt)]" />
         </motion.div>
 
         {/* Hinged flap */}
@@ -226,7 +309,7 @@ export function MailboxGraphic({ isOpen }: { isOpen: boolean }) {
           animate={{ rotateX: isOpen ? 115 : 0 }}
           transition={{ type: 'spring', stiffness: 220, damping: 18 }}
           style={{ originY: 1 }}
-          className="absolute inset-0 rounded-t-[42px] rounded-b-lg bg-[#0F46A6] border-2 border-[#172542] flex items-center justify-center"
+          className="absolute inset-0 rounded-t-[42px] rounded-b-[var(--radius-sticker)] bg-[var(--accent-cobalt-deep)] border-2 border-[var(--border-ink)] flex items-center justify-center"
         >
           <span className="w-7 h-1.5 rounded-full bg-white/85" />
         </motion.div>

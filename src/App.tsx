@@ -62,7 +62,7 @@ function PortfolioApp() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen paper-surface text-[#172542] selection:bg-[#1356C8] selection:text-white font-sans relative">
+      <div className="min-h-screen paper-surface text-[var(--ink-navy)] selection:bg-[var(--accent-cobalt)] selection:text-[var(--bg-sticker)] font-sans relative">
         {/* Subtle tactile paper grain overlay */}
         <div aria-hidden="true" className="fixed inset-0 z-0 paper-grain-overlay" />
 
@@ -74,16 +74,16 @@ function PortfolioApp() {
           />
 
           <main className="w-full [overflow-x:clip]">
-            {/* FILE 001: Hero Xếp Lớp + Thẻ ID Production Pass Lật 2 Mặt */}
+            {/* 00: Editorial Poster Hero */}
             <HeroDossier
               profile={content.profile}
               onOpenContact={() => setContactOpen(true)}
             />
 
-            {/* FILE 002: Highlight Khung Hình Tiêu Biểu (Showreel Tĩnh ngay sau Hero) */}
+            {/* 01: Dual-Row Highlight Frames Marquee */}
             <FramesBoardSection stills={content.stills} />
 
-            {/* FILE 003: Kho Lưu Trữ Dự Án (Bìa Hồ Sơ Xếp Chồng + Khung Xem Trước Sticky) */}
+            {/* 02: Kho Video 16:9 & Dải Reels 9:16 */}
             <ProjectArchiveSection
               projects={content.projects}
               categories={content.categories}

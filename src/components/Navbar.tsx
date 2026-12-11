@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import dincoLogo from '../assets/images/dinco-logo.png';
 import type { SiteBrandingData, SiteProfileData } from '../types/portfolio';
+import { SparkleMark } from './creative-files/TactileProps';
 
 interface NavbarProps {
   profile?: SiteProfileData;
@@ -51,10 +52,21 @@ export function Navbar({ profile, onOpenContact }: NavbarProps) {
     };
   }, []);
 
+  // Close mobile drawer on Escape
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
+
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#FAF8F3]/95 backdrop-blur-md border-b border-[#172542]/10">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        {/* dinco Brand Mark (transparent PNG — zero beige box) */}
+    <header className="sticky top-0 z-40 w-full bg-[var(--bg-paper)]/95 backdrop-blur-md border-b border-[var(--border-grid)]">
+      {/* Fixed height 64px (mobile) -> 72px (desktop) */}
+      <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] h-16 md:h-[72px] flex items-center justify-between gap-3">
+        {/* Left: dinco Brand Mark */}
         <a
           href="#top"
           className="inline-flex items-center gap-2.5 group shrink-0 whitespace-nowrap"
@@ -62,110 +74,106 @@ export function Navbar({ profile, onOpenContact }: NavbarProps) {
           <img
             src={dincoLogo}
             alt="dinco — Capturing Every Moment"
-            className="h-11 w-11 object-contain shrink-0 transition-transform group-hover:scale-105"
+            className="h-10 w-10 md:h-11 md:w-11 object-contain shrink-0 transition-transform duration-[var(--duration-fast)] group-hover:scale-105"
           />
           <div className="flex items-center gap-1.5 whitespace-nowrap">
-            <span className="font-bricolage font-extrabold text-base tracking-tight text-[#1356C8]">
+            <span className="font-display font-bold text-lg tracking-tight text-[var(--accent-cobalt)]">
               dinco
             </span>
-            <span aria-hidden="true" className="text-[#0E84F5] text-xs leading-none">
-              ✦
-            </span>
-            <span className="hidden sm:inline text-xs font-medium text-[#4B5B78] group-hover:text-[#172542] transition-colors whitespace-nowrap">
-              Quay &amp; Dựng
+            <SparkleMark className="w-3 h-3 text-[var(--accent-cobalt)]" />
+            <span className="hidden lg:inline text-xs font-semibold text-[var(--ink-muted)] group-hover:text-[var(--ink-navy)] transition-colors whitespace-nowrap">
+              Archive
             </span>
           </div>
         </a>
 
-        {/* Desktop Nav Links — strictly single-line with active highlight */}
-        <nav aria-label="Điều hướng chính" className="hidden lg:flex items-center gap-1 shrink-0">
+        {/* Center: Max 5 nav links, strictly single-line, hidden below 768px (md) */}
+        <nav aria-label="Điều hướng chính" className="hidden md:flex items-center gap-1 shrink-0">
           {SITE_NAV_ITEMS.map((item) => {
             const isActive = activeId === item.id;
             return (
               <a
                 key={item.href}
                 href={item.href}
-                className={`px-3 py-2 rounded-lg text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors inline-flex items-center gap-1.5 ${
+                className={`px-2.5 lg:px-3 py-2 rounded-[var(--radius-tag)] text-[13px] font-semibold whitespace-nowrap shrink-0 transition-colors inline-flex items-center gap-1.5 ${
                   isActive
-                    ? 'bg-[#EAF2FE] text-[#1356C8] font-semibold'
-                    : 'text-[#4B5B78] hover:text-[#172542] hover:bg-[#EAF2FE]/60'
+                    ? 'bg-[var(--accent-washi)] text-[var(--accent-cobalt)]'
+                    : 'text-[var(--ink-muted)] hover:text-[var(--ink-navy)] hover:bg-[var(--bg-paper-sunken)]'
                 }`}
               >
-                <span className="font-bricolage text-xs text-[#1356C8] font-bold tabular-nums">
+                <span className="dinco-meta text-[var(--accent-cobalt)]">
                   {item.num}
                 </span>
-                <span>{item.label}</span>
+                <span className="whitespace-nowrap">{item.label}</span>
               </a>
             );
           })}
         </nav>
 
-        {/* Right Status + Contact Pill */}
-        <div className="flex items-center gap-2.5 shrink-0">
-          <div className="hidden xl:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#172542]/12 text-xs text-[#172542] whitespace-nowrap shrink-0">
-            <span className="w-2 h-2 rounded-full bg-[#DC2626] animate-rec-blink shrink-0" />
-            <span className="font-semibold">
-              {location === 'TP. Hồ Chí Minh' ? 'TP.HCM' : location}
-            </span>
-            <span aria-hidden="true" className="text-[#172542]/25">
-              ·
-            </span>
-            <span className="text-[#4B5B78]">{availability}</span>
-          </div>
-
+        {/* Right: 1 Primary CTA + Mobile Drawer Trigger (<768px) */}
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onOpenContact}
-            className="hidden sm:inline-flex items-center gap-1.5 px-4 min-h-[40px] rounded-full bg-[#1356C8] hover:bg-[#0F46A6] text-white text-[13px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer shadow-xs"
+            className="hidden md:inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-[var(--radius-pill)] bg-[var(--accent-cobalt)] hover:bg-[var(--accent-cobalt-deep)] text-[var(--bg-sticker)] border-2 border-[var(--border-ink)] shadow-[2px_2px_0px_var(--ink-navy)] text-[13px] font-bold whitespace-nowrap shrink-0 transition-all duration-[var(--duration-fast)] hover:-translate-y-0.5 cursor-pointer"
           >
             <span>Liên hệ</span>
             <span aria-hidden="true">→</span>
           </button>
 
-          {/* Mobile Hamburger — WCAG 44x44px touch target */}
+          {/* Mobile Drawer Trigger (< 768px) — min 44x44px */}
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={mobileOpen ? 'Đóng menu' : 'Mở menu'}
             aria-expanded={mobileOpen}
-            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl border border-[#172542]/15 bg-white text-[#172542] cursor-pointer"
+            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-[var(--radius-tag)] border-2 border-[var(--border-ink)] bg-[var(--bg-sticker)] text-[var(--ink-navy)] shadow-[2px_2px_0px_var(--ink-navy)] cursor-pointer"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Dropdown */}
+      {/* Mobile Drawer (< 768px) */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-[#172542]/10 bg-white px-4 py-4 space-y-3 shadow-lg">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#EAF2FE] border border-[#1356C8]/15 text-xs font-medium text-[#172542]">
-            <span className="w-2 h-2 rounded-full bg-[#DC2626] animate-rec-blink shrink-0" />
+        <div className="md:hidden border-t-2 border-[var(--border-ink)] bg-[var(--bg-sticker)] px-[var(--space-md)] py-[var(--space-md)] space-y-3 shadow-[var(--shadow-sticker)]">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[var(--radius-pill)] bg-[var(--accent-washi)] border border-[var(--accent-cobalt)]/25 text-xs font-semibold text-[var(--ink-navy)]">
+            <span className="w-2 h-2 rounded-full bg-[var(--accent-rec)] animate-rec-blink shrink-0" />
             <span>
-              {location} · {availability}
+              {location === 'TP. Hồ Chí Minh' ? 'TP.HCM' : location} · {availability}
             </span>
           </div>
+
           <div className="grid grid-cols-2 gap-2">
-            {SITE_NAV_ITEMS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2 px-3.5 min-h-[44px] rounded-xl bg-[#FAF8F3] hover:bg-[#EAF2FE] text-sm font-medium text-[#172542] transition-colors"
-              >
-                <span className="font-bricolage text-xs text-[#1356C8] font-bold tabular-nums">
-                  {item.num}
-                </span>
-                <span>{item.label}</span>
-              </a>
-            ))}
+            {SITE_NAV_ITEMS.map((item) => {
+              const isActive = activeId === item.id;
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={`flex items-center gap-2 px-3.5 min-h-[44px] rounded-[var(--radius-tag)] border text-sm font-semibold whitespace-nowrap transition-colors ${
+                    isActive
+                      ? 'bg-[var(--accent-washi)] border-[var(--accent-cobalt)] text-[var(--accent-cobalt)]'
+                      : 'bg-[var(--bg-paper)] border-[var(--border-grid)] text-[var(--ink-navy)] hover:bg-[var(--accent-washi)]/60'
+                  }`}
+                >
+                  <span className="dinco-meta text-[var(--accent-cobalt)]">
+                    {item.num}
+                  </span>
+                  <span>{item.label}</span>
+                </a>
+              );
+            })}
           </div>
+
           <button
             type="button"
             onClick={() => {
               setMobileOpen(false);
               onOpenContact();
             }}
-            className="w-full min-h-[44px] rounded-xl bg-[#1356C8] hover:bg-[#0F46A6] text-white text-sm font-semibold cursor-pointer"
+            className="w-full min-h-[44px] rounded-[var(--radius-pill)] bg-[var(--accent-cobalt)] hover:bg-[var(--accent-cobalt-deep)] text-[var(--bg-sticker)] border-2 border-[var(--border-ink)] shadow-[3px_3px_0px_var(--ink-navy)] text-sm font-bold cursor-pointer"
           >
             Gửi yêu cầu báo giá →
           </button>

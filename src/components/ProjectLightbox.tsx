@@ -4,17 +4,22 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  Film,
   Image as ImageIcon,
   Maximize2,
   MessageSquarePlus,
+  Play,
   X,
 } from 'lucide-react';
 import type { PortfolioProject } from '../types/portfolio';
 import { parseVideoUrl } from '../utils/videoEmbed';
 import { formatDeliverableRoles } from '../utils/portfolioLogic';
 import { PlyrVideoPlayer } from './PlyrVideoPlayer';
-import { MaskingTape, ViewfinderCorners } from './creative-files/TactileProps';
+import {
+  GridSlot,
+  MaskingTape,
+  SparkleMark,
+  StickerSurface,
+} from './creative-files/TactileProps';
 
 interface ProjectLightboxProps {
   project: PortfolioProject | null;
@@ -70,7 +75,7 @@ export function ProjectLightbox({
     setZoomedFrame(null);
   }, [project?.id, project?.videoUrl]);
 
-  // Lock background scroll
+  // Lock background scroll in Cinema Mode
   useEffect(() => {
     if (!project) return;
     const prevOverflow = document.body.style.overflow;
@@ -113,88 +118,108 @@ export function ProjectLightbox({
   const hasVideo = Boolean(project?.videoUrl && parsedVideo && parsedVideo.type !== 'none');
   const isVertical = project ? isVerticalByMetadata(project) : false;
   const clientLabel = project ? resolveClientLabel(project) : null;
+  const durationLabel = project?.duration?.trim() || null;
+  const rolesLabel = project ? formatDeliverableRoles(project.deliverableRole)?.trim() : null;
   const hasBrief = Boolean(project?.agencyBrief && project.agencyBrief.trim().length > 0);
 
   // Deduplicate stills cleanly so coverImage never duplicates itself
   const allFrames: string[] = project
     ? Array.from(
         new Set(
-          [
-            ...(project.galleryImages || []),
-            project.coverImage,
-          ].filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
+          [...(project.galleryImages || []), project.coverImage].filter(
+            (s): s is string => typeof s === 'string' && s.trim().length > 0
+          )
         )
       )
     : [];
 
   const hasMultipleFrames = allFrames.length > 1;
-  // In Video mode, show frames below video (adapted to 1-col or 2-col).
-  // In Frames mode (or no-video projects), cover is already shown as Key Frame -> only show remaining extra frames below so there's ZERO duplication.
   const galleryToRender =
     hasVideo && viewMode === 'video'
       ? allFrames
       : allFrames.filter((src) => src !== project?.coverImage);
 
+  // Build metadata entries dynamically so empty fields NEVER render to DOM
+  const metadataEntries = project
+    ? [
+        clientLabel ? { label: 'Khách hàng', value: clientLabel, accent: false } : null,
+        rolesLabel ? { label: 'Vai trò', value: rolesLabel, accent: true } : null,
+        project.category?.trim()
+          ? { label: 'Thể loại', value: project.category.trim(), accent: false }
+          : null,
+        project.year || project.aspectRatio
+          ? {
+              label: 'Năm / Tỷ lệ',
+              value: [project.year, project.aspectRatio, durationLabel]
+                .filter(Boolean)
+                .join(' · '),
+              accent: false,
+            }
+          : null,
+      ].filter((item): item is { label: string; value: string; accent: boolean } => Boolean(item))
+    : [];
+
   return (
     <AnimatePresence>
       {project && (
+        /* CINEMA MODE BACKDROP: Deep Navy #152238 */
         <motion.div
-          key="case-file-backdrop"
+          key="cinema-mode-backdrop"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
           onClick={handleClose}
-          className="fixed inset-0 z-50 bg-[#172542]/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
+          className="fixed inset-0 z-50 bg-[var(--ink-navy)]/97 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-5"
         >
           <motion.div
             key={project.id}
             role="dialog"
             aria-modal="true"
-            aria-label={`Hồ sơ dự án ${project.title}`}
+            aria-label={`Phòng chiếu dự án ${project.title}`}
             initial={{ opacity: 0, y: 18, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.98 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden rounded-2xl bg-white text-[#172542] border-2 border-[#172542] shadow-2xl"
+            className="relative w-full max-w-5xl max-h-[94vh] flex flex-col overflow-hidden rounded-[var(--radius-sticker)] bg-[var(--ink-navy)] text-[var(--bg-sticker)] border-2 border-white/20 shadow-2xl"
           >
-            {/* 1. Pinned Top Case File Header */}
-            <div className="shrink-0 flex items-center justify-between gap-3 px-5 sm:px-7 py-3.5 bg-[#EAF2FE] border-b border-[#172542]/12">
-              <div className="flex items-center gap-2 font-mono-file text-xs uppercase tracking-[0.12em] text-[#172542] font-bold min-w-0">
-                <span className="px-2 py-0.5 rounded bg-[#1356C8] text-white shrink-0">
-                  CASE FILE
+            {/* 1. Pinned Top Cinema Mode Header */}
+            <div className="shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-white/15 bg-[var(--ink-navy)]">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="px-2.5 py-1 rounded-[var(--radius-tag)] bg-[var(--accent-cobalt)] text-[var(--bg-sticker)] dinco-meta shrink-0">
+                  CINEMA MODE
                 </span>
-                <span aria-hidden="true" className="hidden sm:inline text-[#4B5B78]">
-                  ·
-                </span>
-                <span className="hidden sm:inline text-[#4B5B78] truncate">
-                  {project.category} · {project.year}
+                <SparkleMark className="hidden sm:block w-3.5 h-3.5 text-[var(--accent-washi)]" />
+                <span className="hidden sm:inline dinco-meta text-white/75 truncate">
+                  {[project.category, project.year, project.aspectRatio]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </span>
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                {/* Only show Video | Frames toggle when project has video AND multiple frames */}
                 {hasVideo && hasMultipleFrames && (
-                  <div className="inline-flex rounded-full bg-white border border-[#172542]/12 p-0.5 text-xs font-mono-file">
+                  <div className="inline-flex rounded-[var(--radius-pill)] bg-white/10 border border-white/20 p-0.5">
                     <button
                       type="button"
                       onClick={() => setViewMode('video')}
-                      className={`px-3 min-h-[34px] rounded-full inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                      className={`px-3 min-h-[36px] rounded-[var(--radius-pill)] inline-flex items-center gap-1.5 dinco-meta cursor-pointer transition-colors ${
                         viewMode === 'video'
-                          ? 'bg-[#1356C8] text-white font-semibold'
-                          : 'text-[#4B5B78] hover:text-[#172542]'
+                          ? 'bg-[var(--accent-cobalt)] text-[var(--bg-sticker)]'
+                          : 'text-white/75 hover:text-white'
                       }`}
                     >
-                      <Film className="w-3.5 h-3.5" />
+                      <Play className="w-3 h-3 fill-current" />
                       <span>Video</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setViewMode('frames')}
-                      className={`px-3 min-h-[34px] rounded-full inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                      className={`px-3 min-h-[36px] rounded-[var(--radius-pill)] inline-flex items-center gap-1.5 dinco-meta cursor-pointer transition-colors ${
                         viewMode === 'frames'
-                          ? 'bg-[#1356C8] text-white font-semibold'
-                          : 'text-[#4B5B78] hover:text-[#172542]'
+                          ? 'bg-[var(--accent-cobalt)] text-[var(--bg-sticker)]'
+                          : 'text-white/75 hover:text-white'
                       }`}
                     >
                       <ImageIcon className="w-3.5 h-3.5" />
@@ -206,70 +231,35 @@ export function ProjectLightbox({
                 <button
                   type="button"
                   onClick={handleClose}
-                  aria-label="Đóng hồ sơ"
-                  className="w-10 h-10 rounded-full bg-white hover:bg-[#172542] hover:text-white border border-[#172542]/15 flex items-center justify-center transition-colors cursor-pointer"
+                  aria-label="Đóng phòng chiếu"
+                  className="w-11 h-11 rounded-full bg-white/12 hover:bg-[var(--accent-cobalt)] text-[var(--bg-sticker)] border border-white/25 flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
             </div>
 
-            {/* 2. Scrollable Case File Body */}
-            <div className="flex-1 overflow-y-auto p-5 sm:p-8 space-y-7">
-              {/* Title & Adaptive 3- or 4-Column Metadata */}
-              <div className="space-y-4">
-                <h2 className="font-bricolage text-2xl sm:text-4xl font-extrabold text-[#172542] leading-tight">
-                  {project.title}
-                </h2>
-                <div
-                  className={`grid gap-3 p-4 rounded-xl bg-[#FAF8F3] border border-[#172542]/10 font-mono-file text-xs ${
-                    clientLabel
-                      ? 'grid-cols-2 sm:grid-cols-4'
-                      : 'grid-cols-1 sm:grid-cols-3'
-                  }`}
-                >
-                  {clientLabel && (
-                    <div>
-                      <div className="text-[11px] text-[#4B5B78] uppercase">KHÁCH HÀNG</div>
-                      <div className="font-semibold text-[#172542] mt-0.5">{clientLabel}</div>
-                    </div>
-                  )}
-                  <div>
-                    <div className="text-[11px] text-[#4B5B78] uppercase">VAI TRÒ</div>
-                    <div className="font-semibold text-[#1356C8] mt-0.5">
-                      {formatDeliverableRoles(project.deliverableRole)}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[11px] text-[#4B5B78] uppercase">THỂ LOẠI</div>
-                    <div className="font-semibold text-[#172542] mt-0.5">
-                      {project.category}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[11px] text-[#4B5B78] uppercase">NĂM / TỶ LỆ</div>
-                    <div className="font-semibold text-[#172542] mt-0.5">
-                      {project.year} · {project.aspectRatio}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Main Visual Stage: Video Player OR Key Visual Frame */}
+            {/* 2. Scrollable Cinema Stage + Cream Paper Behind-the-Scenes Card */}
+            <div className="flex-1 overflow-y-auto p-4 sm:p-7 space-y-7">
+              {/* CENTERED VIDEO PLAYER / KEY FRAME ON #152238 */}
               {hasVideo && viewMode === 'video' && parsedVideo ? (
                 <div className="space-y-3">
                   <div
-                    className={`mx-auto rounded-xl overflow-hidden border-2 border-[#172542] bg-[#131E36] ${
-                      isVertical ? 'max-w-[360px] aspect-[9/16]' : 'w-full aspect-video'
+                    className={`mx-auto rounded-[var(--radius-sticker)] overflow-hidden border-2 border-white/20 bg-black shadow-2xl ${
+                      isVertical
+                        ? 'w-full max-w-[340px] aspect-[9/16]'
+                        : 'w-full aspect-[16/9]'
                     }`}
                   >
                     {parsedVideo.type === 'direct' && parsedVideo.directUrl ? (
                       <PlyrVideoPlayer
+                        key={`${project.id}-${parsedVideo.directUrl}`}
                         src={parsedVideo.directUrl}
                         poster={project.coverImage}
                       />
                     ) : parsedVideo.embedUrl ? (
                       <iframe
+                        key={`${project.id}-${parsedVideo.embedUrl}`}
                         src={parsedVideo.embedUrl}
                         title={project.title}
                         className="w-full h-full border-0"
@@ -279,13 +269,12 @@ export function ProjectLightbox({
                     ) : null}
                   </div>
 
-                  {/* Balanced Utility & Conversion Bar below Video */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#FAF8F3] border border-[#172542]/10">
-                    <div className="inline-flex items-center gap-2 font-mono-file text-xs text-[#4B5B78]">
-                      <span className="w-2 h-2 rounded-full bg-[#1356C8]" />
+                  {/* Subtle Cinema Utility Bar */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+                    <div className="inline-flex items-center gap-2 dinco-meta text-white/75">
+                      <span className="w-2 h-2 rounded-full bg-[var(--accent-washi)]" />
                       <span>
-                        Phát trực tiếp · {project.aspectRatio}
-                        {project.duration ? ` · ${project.duration}` : ''}
+                        {[project.aspectRatio, durationLabel].filter(Boolean).join(' · ')}
                       </span>
                     </div>
                     <div className="flex flex-wrap items-center gap-3">
@@ -294,9 +283,9 @@ export function ProjectLightbox({
                           href={project.videoUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 min-h-[36px] text-xs font-mono-file font-semibold text-[#4B5B78] hover:text-[#1356C8] transition-colors"
+                          className="inline-flex items-center gap-1.5 min-h-[44px] px-3 dinco-meta text-white/80 hover:text-[var(--accent-washi)] transition-colors"
                         >
-                          <span>Mở tab mới</span>
+                          <span>Mở nguồn gốc</span>
                           <ExternalLink className="w-3.5 h-3.5" />
                         </a>
                       )}
@@ -304,7 +293,7 @@ export function ProjectLightbox({
                         <button
                           type="button"
                           onClick={handleRequestQuote}
-                          className="inline-flex items-center gap-1.5 px-3.5 min-h-[36px] rounded-full bg-[#1356C8] hover:bg-[#0F46A6] text-white text-xs font-semibold transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-[var(--radius-pill)] bg-[var(--accent-cobalt)] hover:bg-[var(--accent-cobalt-deep)] text-[var(--bg-sticker)] border border-white/25 text-xs font-bold transition-colors cursor-pointer"
                         >
                           <MessageSquarePlus className="w-3.5 h-3.5" />
                           <span>Báo giá dự án tương tự</span>
@@ -317,124 +306,186 @@ export function ProjectLightbox({
                 <button
                   type="button"
                   onClick={() =>
-                    setZoomedFrame({ src: project.coverImage, label: `${project.title} · Key Frame` })
+                    setZoomedFrame({
+                      src: project.coverImage,
+                      label: `${project.title} · Key Frame`,
+                    })
                   }
-                  className="group relative block w-full rounded-xl overflow-hidden border-2 border-[#172542] bg-[#131E36] aspect-video cursor-pointer text-left"
+                  className={`group relative mx-auto block rounded-[var(--radius-sticker)] overflow-hidden border-2 border-white/20 bg-black cursor-pointer text-left ${
+                    isVertical ? 'w-full max-w-[340px] aspect-[9/16]' : 'w-full aspect-[16/9]'
+                  }`}
                 >
                   <img
                     src={project.coverImage}
                     alt={project.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                    className="w-full h-full object-cover transition-transform duration-[var(--duration-medium)] group-hover:scale-[1.02]"
                   />
-                  <ViewfinderCorners color="border-white/80" />
-                  <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded bg-[#172542]/80 text-white font-mono-file text-[11px] uppercase tracking-wider">
+                  <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-[var(--radius-tag)] bg-[var(--ink-navy)]/85 text-[var(--bg-sticker)] dinco-meta">
                     KEY FRAME · {project.aspectRatio}
                   </div>
-                  <div className="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-[#172542]/85 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-[var(--ink-navy)]/85 text-[var(--bg-sticker)] border border-white/25 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                     <Maximize2 className="w-4 h-4" />
                   </div>
                 </button>
               )}
 
-              {/* Project Brief / Description (only if present) */}
-              {hasBrief && (
-                <div className="space-y-2">
-                  <div className="font-mono-file text-xs uppercase tracking-[0.14em] text-[#1356C8] font-bold">
-                    01 / TỔNG QUAN &amp; YÊU CẦU
-                  </div>
-                  <p className="text-sm sm:text-base text-[#4B5B78] leading-relaxed">
-                    {project.agencyBrief}
-                  </p>
-                </div>
-              )}
-
-              {/* Adaptive Still Frames Gallery (Balanced 1-col or 2-col + generous tape clearance + click-to-zoom) */}
-              {galleryToRender.length > 0 && (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="font-mono-file text-xs uppercase tracking-[0.14em] text-[#1356C8] font-bold">
-                      {hasBrief ? '02' : '01'} /{' '}
-                      {galleryToRender.length === 1
-                        ? 'KHUNG HÌNH ĐẠI DIỆN (KEY FRAME)'
-                        : 'KHUNG HÌNH TIÊU BIỂU (STILL FRAMES)'}
-                    </div>
-                    <span className="font-mono-file text-[11px] text-[#4B5B78]">
-                      Bấm ảnh để phóng to
+              {/* CREAM PAPER BEHIND-THE-SCENES DOSSIER CARD (#FAF8F2) */}
+              <div className="rounded-[var(--radius-sticker)] bg-[var(--bg-paper)] text-[var(--ink-navy)] border-2 border-[var(--border-ink)] p-5 sm:p-7 space-y-6">
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="dinco-handnote">
+                      Ghi chú hậu trường &amp; hồ sơ tác phẩm
                     </span>
+                    <SparkleMark className="w-4 h-4 text-[var(--accent-cobalt)]" />
                   </div>
 
-                  {/* Extra pt-4 so MaskingTape NEVER touches heading text */}
-                  <div
-                    className={`pt-4 grid gap-6 ${
-                      galleryToRender.length === 1
-                        ? 'grid-cols-1 max-w-2xl mx-auto'
-                        : 'grid-cols-1 sm:grid-cols-2'
-                    }`}
+                  <h2
+                    className="font-display font-bold text-[var(--ink-navy)] leading-tight"
+                    style={{ fontSize: 'var(--text-title)' }}
                   >
-                    {galleryToRender.map((imgSrc, idx) => {
-                      const frameLabel =
-                        galleryToRender.length === 1
-                          ? 'KEY FRAME'
-                          : `FRAME ${String(idx + 1).padStart(2, '0')}`;
-                      return (
-                        <button
-                          key={`${imgSrc}-${idx}`}
-                          type="button"
-                          onClick={() =>
-                            setZoomedFrame({
-                              src: imgSrc,
-                              label: `${project.title} — ${frameLabel}`,
-                            })
-                          }
-                          className="group relative text-left bg-white p-2.5 pb-4 border border-[#172542]/14 shadow-sm hover:shadow-md rounded-sm transition-shadow cursor-pointer"
-                        >
-                          <MaskingTape
-                            className="absolute -top-3 left-1/2 -translate-x-1/2 z-10"
-                            rotation={idx % 2 === 0 ? '-2deg' : '2deg'}
-                          />
-                          <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#EAF2FE]">
-                            <img
-                              src={imgSrc}
-                              alt={`${project.title} ${frameLabel}`}
-                              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                            />
-                            <div className="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-[#172542]/85 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                              <Maximize2 className="w-3.5 h-3.5" />
-                            </div>
+                    {project.title}
+                  </h2>
+
+                  {metadataEntries.length > 0 && (
+                    <div
+                      className={`grid gap-3 p-4 rounded-[var(--radius-tag)] bg-[var(--bg-sticker)] border border-[var(--border-grid)] ${
+                        metadataEntries.length >= 4
+                          ? 'grid-cols-2 sm:grid-cols-4'
+                          : metadataEntries.length === 3
+                          ? 'grid-cols-1 sm:grid-cols-3'
+                          : 'grid-cols-1 sm:grid-cols-2'
+                      }`}
+                    >
+                      {metadataEntries.map((meta) => (
+                        <div key={meta.label}>
+                          <div className="dinco-meta text-[var(--ink-muted)]">
+                            {meta.label}
                           </div>
-                          <div className="mt-2.5 flex items-center justify-between font-mono-file text-xs text-[#4B5B78] px-0.5">
-                            <span className="font-semibold text-[#172542]">{frameLabel}</span>
-                            <span>{project.year}</span>
+                          <div
+                            className={`text-sm font-bold mt-0.5 tabular-nums ${
+                              meta.accent
+                                ? 'text-[var(--accent-cobalt)]'
+                                : 'text-[var(--ink-navy)]'
+                            }`}
+                          >
+                            {meta.value}
                           </div>
-                        </button>
-                      );
-                    })}
-                  </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              )}
+
+                {/* Behind-the-scenes brief (omitted cleanly when empty) */}
+                {hasBrief && (
+                  <div className="space-y-2 pt-2 border-t border-dashed border-[var(--border-grid)]">
+                    <div className="dinco-meta text-[var(--accent-cobalt)]">
+                      01 / Ghi chú hậu trường &amp; Yêu cầu
+                    </div>
+                    <p className="text-[var(--text-body)] text-[var(--ink-muted)] leading-relaxed max-w-[65ch]">
+                      {project.agencyBrief}
+                    </p>
+                  </div>
+                )}
+
+                {/* Still Frames Gallery (omitted cleanly when empty) */}
+                {galleryToRender.length > 0 && (
+                  <div className="space-y-3 pt-2 border-t border-dashed border-[var(--border-grid)]">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="dinco-meta text-[var(--accent-cobalt)]">
+                        {hasBrief ? '02' : '01'} /{' '}
+                        {galleryToRender.length === 1
+                          ? 'Khung hình đại diện'
+                          : 'Khung hình tiêu biểu'}
+                      </div>
+                      <span className="dinco-meta text-[var(--ink-muted)]">
+                        Bấm ảnh để phóng to
+                      </span>
+                    </div>
+
+                    <div
+                      className={`pt-3 grid gap-[var(--space-lg)] ${
+                        galleryToRender.length === 1
+                          ? 'grid-cols-1 max-w-2xl mx-auto'
+                          : 'grid-cols-1 sm:grid-cols-2'
+                      }`}
+                    >
+                      {galleryToRender.map((imgSrc, idx) => {
+                        const frameLabel =
+                          galleryToRender.length === 1
+                            ? 'KEY FRAME'
+                            : `FRAME ${String(idx + 1).padStart(2, '0')}`;
+                        return (
+                          <GridSlot key={`${imgSrc}-${idx}`}>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setZoomedFrame({
+                                  src: imgSrc,
+                                  label: `${project.title} — ${frameLabel}`,
+                                })
+                              }
+                              className="group block w-full text-left cursor-pointer"
+                            >
+                              <StickerSurface
+                                interactive
+                                className="relative p-[6px] pb-3"
+                              >
+                                <MaskingTape
+                                  className="absolute -top-3 left-1/2 -translate-x-1/2 z-10"
+                                  rotation={idx % 2 === 0 ? '-2deg' : '2deg'}
+                                />
+                                <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[10px] bg-[var(--ink-navy)]">
+                                  <img
+                                    src={imgSrc}
+                                    alt={`${project.title} ${frameLabel}`}
+                                    loading="lazy"
+                                    className="w-full h-full object-cover transition-transform duration-[var(--duration-medium)] group-hover:scale-[1.03]"
+                                  />
+                                  <div className="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-[var(--ink-navy)]/85 text-[var(--bg-sticker)] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <Maximize2 className="w-3.5 h-3.5" />
+                                  </div>
+                                </div>
+                                <div className="mt-2.5 flex items-center justify-between dinco-meta text-[var(--ink-muted)] px-1.5">
+                                  <span className="text-[var(--ink-navy)]">
+                                    {frameLabel}
+                                  </span>
+                                  {project.year && <span>{project.year}</span>}
+                                </div>
+                              </StickerSurface>
+                            </button>
+                          </GridSlot>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
 
-            {/* 3. Pinned Sticky Bottom Navigation Bar (never clipped!) */}
-            <div className="shrink-0 bg-[#FAF8F3] border-t border-[#172542]/12 px-5 sm:px-7 py-3 flex items-center justify-between gap-3">
+            {/* 3. Pinned Cinema Bottom Navigation Bar */}
+            <div className="shrink-0 bg-[var(--ink-navy)] border-t border-white/15 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={() => handleNavigate('prev')}
-                className="inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-full bg-white hover:bg-[#EAF2FE] border border-[#172542]/16 text-xs font-mono-file font-semibold text-[#172542] cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-[var(--radius-pill)] bg-white/10 hover:bg-white/20 border border-white/25 dinco-meta text-[var(--bg-sticker)] cursor-pointer transition-colors"
               >
                 <ChevronLeft className="w-4 h-4" />
-                <span>Hồ sơ trước</span>
+                <span>Trước</span>
               </button>
 
-              <span className="hidden sm:inline font-mono-file text-xs text-[#4B5B78]">
-                dinco · case file ✦
+              <span className="hidden sm:inline-flex items-center gap-2 dinco-meta text-white/70">
+                <span>dinco · cinema mode</span>
+                <SparkleMark className="w-3 h-3 text-[var(--accent-washi)]" />
+                <span>ESC để đóng</span>
               </span>
 
               <button
                 type="button"
                 onClick={() => handleNavigate('next')}
-                className="inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-full bg-[#1356C8] hover:bg-[#0F46A6] text-xs font-mono-file font-semibold text-white cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-[var(--radius-pill)] bg-[var(--accent-cobalt)] hover:bg-[var(--accent-cobalt-deep)] border border-white/25 dinco-meta text-[var(--bg-sticker)] cursor-pointer transition-colors"
               >
-                <span>Hồ sơ tiếp theo</span>
+                <span>Tiếp</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
@@ -451,33 +502,35 @@ export function ProjectLightbox({
                   e.stopPropagation();
                   setZoomedFrame(null);
                 }}
-                className="fixed inset-0 z-[60] bg-[#131E36]/90 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
+                className="fixed inset-0 z-[60] bg-[var(--ink-navy)]/96 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
               >
                 <motion.div
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                   onClick={(e) => e.stopPropagation()}
-                  className="relative max-w-5xl w-full bg-white p-3 sm:p-4 rounded-xl border-2 border-[#172542] shadow-2xl"
+                  className="relative max-w-5xl w-full bg-[var(--bg-paper)] p-3 sm:p-4 rounded-[var(--radius-sticker)] border-2 border-[var(--border-ink)] shadow-2xl"
                 >
                   <button
                     type="button"
                     onClick={() => setZoomedFrame(null)}
                     aria-label="Đóng ảnh phóng to"
-                    className="absolute -top-4 -right-4 w-11 h-11 rounded-full bg-[#1356C8] text-white border-2 border-[#172542] flex items-center justify-center cursor-pointer shadow-md"
+                    className="absolute -top-4 -right-4 w-11 h-11 rounded-full bg-[var(--accent-cobalt)] hover:bg-[var(--accent-cobalt-deep)] text-[var(--bg-sticker)] border-2 border-[var(--border-ink)] flex items-center justify-center cursor-pointer shadow-md"
                   >
                     <X className="w-5 h-5" />
                   </button>
-                  <div className="rounded-lg overflow-hidden bg-[#131E36] max-h-[78vh] flex items-center justify-center">
+                  <div className="rounded-[10px] overflow-hidden bg-[var(--ink-navy)] max-h-[78vh] flex items-center justify-center">
                     <img
                       src={zoomedFrame.src}
                       alt={zoomedFrame.label}
                       className="max-h-[78vh] w-auto object-contain"
                     />
                   </div>
-                  <div className="mt-2.5 px-1 font-mono-file text-xs text-[#4B5B78] flex items-center justify-between">
-                    <span className="font-semibold text-[#172542] truncate">{zoomedFrame.label}</span>
-                    <span>ESC để đóng</span>
+                  <div className="mt-2.5 px-1 dinco-meta text-[var(--ink-muted)] flex items-center justify-between gap-2">
+                    <span className="text-[var(--ink-navy)] truncate">
+                      {zoomedFrame.label}
+                    </span>
+                    <span className="shrink-0">ESC để đóng</span>
                   </div>
                 </motion.div>
               </motion.div>
