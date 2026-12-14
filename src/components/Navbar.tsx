@@ -63,15 +63,15 @@ export function Navbar({ profile, onOpenContact }: NavbarProps) {
   }, [mobileOpen]);
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[var(--bg-torn-black)] text-white border-b-2 border-[var(--accent-cobalt)] shadow-[0_4px_16px_rgba(15,23,42,0.18)]">
-      {/* Fixed height 64px (mobile) -> 72px (desktop) */}
-      <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] h-16 md:h-[72px] flex items-center justify-between gap-3">
+    <header className="sticky top-0 z-40 w-full bg-[var(--accent-cobalt)] text-white border-b-[3px] border-[var(--border-ink)] shadow-[0_6px_20px_rgba(15,23,42,0.22)]">
+      {/* Bold anchor height: 68px (mobile) -> 84px (desktop) */}
+      <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] h-[68px] md:h-[84px] flex items-center justify-between gap-3">
         {/* Left: dinco Brand Mark */}
         <a
           href="#top"
-          className="inline-flex items-center gap-2.5 group shrink-0 whitespace-nowrap"
+          className="inline-flex items-center gap-3 group shrink-0 whitespace-nowrap"
         >
-          <span className="inline-flex items-center justify-center p-1 rounded-[var(--radius-tag)] bg-white shrink-0 transition-transform duration-[var(--duration-fast)] group-hover:scale-105">
+          <span className="inline-flex items-center justify-center p-1.5 rounded-[var(--radius-tag)] bg-white border-2 border-[var(--border-ink)] shrink-0 transition-transform duration-[var(--duration-fast)] group-hover:scale-105">
             <img
               src={dincoLogo}
               alt="dinco — Capturing Every Moment"
@@ -79,35 +79,31 @@ export function Navbar({ profile, onOpenContact }: NavbarProps) {
             />
           </span>
           <div className="flex items-center gap-1.5 whitespace-nowrap">
-            <span className="font-display font-bold text-lg tracking-tight text-white">
+            <span className="font-display font-bold text-xl md:text-2xl tracking-tight text-white">
               dinco
             </span>
-            <SparkleMark className="w-3 h-3 text-[var(--accent-washi)]" />
-            <span className="hidden lg:inline text-xs font-semibold text-white/70 group-hover:text-white transition-colors whitespace-nowrap">
+            <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-washi)]" />
+            <span className="hidden lg:inline text-xs font-bold uppercase tracking-wider text-white/85 group-hover:text-white transition-colors whitespace-nowrap">
               Archive
             </span>
           </div>
         </a>
 
         {/* Center: Max 5 nav links, strictly single-line, hidden below 768px (md) */}
-        <nav aria-label="Điều hướng chính" className="hidden md:flex items-center gap-1 shrink-0">
+        <nav aria-label="Điều hướng chính" className="hidden md:flex items-center gap-1.5 shrink-0">
           {SITE_NAV_ITEMS.map((item) => {
             const isActive = activeId === item.id;
             return (
               <a
                 key={item.href}
                 href={item.href}
-                className={`px-2.5 lg:px-3 py-2 rounded-[var(--radius-tag)] text-[13px] font-semibold whitespace-nowrap shrink-0 transition-colors inline-flex items-center gap-1.5 ${
+                className={`px-3 lg:px-3.5 py-2 rounded-[var(--radius-tag)] text-sm font-bold whitespace-nowrap shrink-0 transition-colors inline-flex items-center gap-1.5 ${
                   isActive
-                    ? 'bg-[var(--accent-cobalt)] text-white'
-                    : 'text-white/85 hover:text-white hover:bg-white/10'
+                    ? 'bg-[var(--ink-navy)] text-white'
+                    : 'text-white/95 hover:text-white hover:bg-white/15'
                 }`}
               >
-                <span
-                  className={`dinco-meta ${
-                    isActive ? 'text-white/95' : 'text-[var(--accent-washi)]'
-                  }`}
-                >
+                <span className="dinco-meta text-[var(--accent-washi)]">
                   {item.num}
                 </span>
                 <span className="whitespace-nowrap">{item.label}</span>
@@ -116,12 +112,12 @@ export function Navbar({ profile, onOpenContact }: NavbarProps) {
           })}
         </nav>
 
-        {/* Right: 1 Primary CTA + Mobile Drawer Trigger (<768px) */}
+        {/* Right: 1 High-Contrast White Primary CTA + Mobile Drawer Trigger (<768px) */}
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onOpenContact}
-            className="hidden md:inline-flex items-center gap-1.5 px-5 min-h-[44px] rounded-[var(--radius-pill)] bg-[var(--accent-cobalt)] hover:bg-[var(--accent-cobalt-deep)] text-white border-2 border-white/25 text-[13px] font-bold whitespace-nowrap shrink-0 transition-all duration-[var(--duration-fast)] hover:-translate-y-0.5 cursor-pointer"
+            className="hidden md:inline-flex items-center gap-1.5 px-6 min-h-[46px] rounded-[var(--radius-pill)] bg-white hover:bg-[var(--accent-washi)] text-[var(--ink-navy)] border-2 border-[var(--border-ink)] shadow-[3px_3px_0px_var(--ink-navy)] text-sm font-extrabold whitespace-nowrap shrink-0 transition-all duration-[var(--duration-fast)] hover:-translate-y-0.5 cursor-pointer"
           >
             <span>Liên hệ</span>
             <span aria-hidden="true">→</span>
@@ -133,7 +129,7 @@ export function Navbar({ profile, onOpenContact }: NavbarProps) {
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={mobileOpen ? 'Đóng menu' : 'Mở menu'}
             aria-expanded={mobileOpen}
-            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-[var(--radius-tag)] border-2 border-white/25 bg-white text-[var(--ink-navy)] cursor-pointer"
+            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-[var(--radius-tag)] border-2 border-[var(--border-ink)] bg-white text-[var(--ink-navy)] cursor-pointer"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
