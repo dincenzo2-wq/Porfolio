@@ -60,193 +60,29 @@ export function SparkleMark({
 }
 
 /**
- * TornPaperEdge: Asymmetric hand-torn paper edge SVG for Torn Black Paper (#111317) blocks.
- * Includes a ~2px off-white (#F3F4F6) exposed paper-fiber under-edge along the tear line
- * so the torn cardstock looks authentically ripped from paper.
+ * Soft wavy SVG section divider in --accent-cobalt.
  */
-export function TornPaperEdge({
-  position = 'top',
-  fill = 'var(--bg-torn-black)',
-  fiberColor = 'var(--torn-fiber)',
-  className = '',
-}: {
-  position?: 'top' | 'bottom';
-  fill?: string;
-  fiberColor?: string;
-  className?: string;
-}) {
-  const isBottom = position === 'bottom';
-  // High-detail asymmetric jagged hand-torn contour across 1440px width
-  const tearLine =
-    'M0,26 L18,17 L34,24 L52,11 L71,22 L88,16 L109,28 L127,13 L148,21 L166,9 L188,23 L206,15 L228,27 L247,14 L268,20 L289,8 L311,24 L330,17 L352,26 L371,12 L393,22 L414,15 L436,29 L455,13 L477,21 L498,10 L520,25 L541,16 L563,27 L582,11 L604,22 L626,14 L648,26 L669,9 L691,23 L712,15 L734,28 L754,13 L776,20 L798,8 L820,24 L841,16 L863,27 L883,12 L905,22 L927,14 L949,29 L969,13 L991,21 L1013,10 L1035,25 L1056,16 L1078,27 L1098,11 L1120,22 L1142,15 L1164,26 L1185,9 L1207,23 L1228,15 L1250,28 L1270,13 L1292,20 L1314,9 L1336,24 L1357,16 L1379,27 L1399,12 L1421,21 L1440,15';
-
+export function WaveDivider({ className = '' }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={`w-full overflow-hidden leading-none select-none pointer-events-none ${
-        isBottom ? '-mt-px rotate-180' : '-mb-px'
-      } ${className}`}
+      className={`w-full overflow-hidden leading-none select-none ${className}`}
     >
       <svg
-        viewBox="0 0 1440 42"
-        fill="none"
-        preserveAspectRatio="none"
-        className="block w-full h-6 sm:h-8 md:h-10"
-      >
-        {/* Subtle drop shadow behind the torn paper lip */}
-        <path
-          d={`${tearLine} L1440,42 L0,42 Z`}
-          fill="rgba(15, 23, 42, 0.16)"
-          transform="translate(0, -3)"
-        />
-        {/* Exposed off-white (#F3F4F6) torn paper fiber layer (~2.5px peeking out) */}
-        <path
-          d={`${tearLine} L1440,42 L0,42 Z`}
-          fill={fiberColor}
-          transform="translate(0, -2.5)"
-        />
-        {/* Main Torn Black Paper (#111317) body */}
-        <path d={`${tearLine} L1440,42 L0,42 Z`} fill={fill} />
-      </svg>
-    </div>
-  );
-}
-
-/**
- * TornAccentStrip: High-contrast hand-torn paper transition band (Cobalt #1557C0 or Charcoal #0F172A)
- * with jagged top/bottom torn edges + exposed #F3F4F6 paper fibers to break visual rhythm between sections.
- */
-export function TornAccentStrip({
-  label = 'Kho lưu trữ tác phẩm · 16:9 & Reels 9:16',
-  tone = 'cobalt',
-  className = '',
-}: {
-  label?: string;
-  tone?: 'cobalt' | 'navy';
-  className?: string;
-}) {
-  const fillColor = tone === 'navy' ? 'var(--ink-navy)' : 'var(--accent-cobalt)';
-  const bgClass =
-    tone === 'navy' ? 'bg-[var(--ink-navy)]' : 'bg-[var(--accent-cobalt)]';
-
-  return (
-    <div
-      aria-hidden="true"
-      className={`w-full overflow-hidden select-none pointer-events-none ${className}`}
-    >
-      <TornPaperEdge position="top" fill={fillColor} />
-      <div className={`${bgClass} py-3.5 sm:py-4`}>
-        <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] flex items-center justify-center gap-3 text-white">
-          <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-washi)]" />
-          <span className="dinco-meta text-white/95 tracking-[0.12em] text-center">
-            {label}
-          </span>
-          <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-washi)]" />
-        </div>
-      </div>
-      <TornPaperEdge position="bottom" fill={fillColor} />
-    </div>
-  );
-}
-
-/**
- * TornPaperDivider: Subtle torn-paper section separator on the crumpled gray canvas.
- */
-export function TornPaperDivider({ className = '' }: { className?: string }) {
-  return (
-    <div
-      aria-hidden="true"
-      className={`w-full overflow-hidden leading-none select-none pointer-events-none ${className}`}
-    >
-      <svg
-        viewBox="0 0 1200 28"
+        viewBox="0 0 1200 32"
         fill="none"
         preserveAspectRatio="none"
         className="w-full h-5 sm:h-7"
       >
         <path
-          d="M0 14 L24 9 L46 16 L72 8 L98 15 L126 10 L154 17 L184 9 L212 15 L240 8 L272 16 L300 10 L330 15 L360 9 L392 17 L422 10 L452 15 L484 8 L514 16 L544 10 L574 17 L606 9 L636 15 L668 8 L698 16 L728 10 L760 15 L790 9 L822 17 L852 10 L884 15 L916 8 L946 16 L978 10 L1008 17 L1040 9 L1072 15 L1102 8 L1134 16 L1166 10 L1200 14 L1200 28 L0 28 Z"
-          fill="var(--bg-paper-sunken)"
-          opacity="0.55"
-        />
-        <path
-          d="M0 14 L24 9 L46 16 L72 8 L98 15 L126 10 L154 17 L184 9 L212 15 L240 8 L272 16 L300 10 L330 15 L360 9 L392 17 L422 10 L452 15 L484 8 L514 16 L544 10 L574 17 L606 9 L636 15 L668 8 L698 16 L728 10 L760 15 L790 9 L822 17 L852 10 L884 15 L916 8 L946 16 L978 10 L1008 17 L1040 9 L1072 15 L1102 8 L1134 16 L1166 10 L1200 14"
-          stroke="var(--torn-fiber)"
-          strokeWidth="2"
-          strokeLinejoin="round"
+          d="M0 16C75 4 150 28 225 16C300 4 375 28 450 16C525 4 600 28 675 16C750 4 825 28 900 16C975 4 1050 28 1125 16C1162.5 10 1181.25 13 1200 16"
+          stroke="var(--accent-cobalt)"
+          strokeWidth="2.5"
+          strokeLinecap="round"
         />
       </svg>
     </div>
   );
-}
-
-/**
- * TornNote: Hand-torn white paper scrap with real SVG jagged left/right torn end-caps,
- * pinned with translucent light-blue washi tape (#BFDBFE). Uses outer filter: drop-shadow
- * and real SVG geometry (no multi-vertex clip-path polygon).
- */
-export function TornNote({
-  children,
-  tone = 'white',
-  showTape = true,
-  className = '',
-  innerClassName = '',
-}: {
-  children: ReactNode;
-  tone?: 'white' | 'washi' | 'sunken';
-  showTape?: boolean;
-  className?: string;
-  innerClassName?: string;
-}) {
-  const fillHex = tone === 'sunken' ? '#F8FAFC' : '#FFFFFF';
-  const toneClass = tone === 'sunken' ? 'dinco-torn-note--sunken' : '';
-
-  return (
-    <div className={`dinco-torn-note-wrap ${className}`}>
-      {showTape && (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none select-none absolute -top-2 left-1/2 -translate-x-1/2 -rotate-2 z-10 h-3.5 w-11 bg-[#BFDBFE]/85 border-x border-dashed border-[var(--border-ink)]/25"
-        />
-      )}
-      {/* Left jagged torn paper edge */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 8 40"
-        preserveAspectRatio="none"
-        className="w-2 self-stretch shrink-0 -mr-px"
-      >
-        <path
-          d="M8,0 L2,0 L6,5 L1,11 L5,17 L0,23 L6,29 L2,35 L5,40 L8,40 Z"
-          fill={fillHex}
-        />
-      </svg>
-      <div
-        className={`dinco-torn-note ${toneClass} inline-flex items-center gap-1.5 px-3 py-1.5 ${innerClassName}`}
-      >
-        {children}
-      </div>
-      {/* Right jagged torn paper edge */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 8 40"
-        preserveAspectRatio="none"
-        className="w-2 self-stretch shrink-0 -ml-px"
-      >
-        <path
-          d="M0,0 L6,0 L2,6 L7,12 L3,18 L8,24 L2,30 L6,36 L3,40 L0,40 Z"
-          fill={fillHex}
-        />
-      </svg>
-    </div>
-  );
-}
-
-/**
- * Backward-compatible alias for TornPaperDivider.
- */
-export function WaveDivider({ className = '' }: { className?: string }) {
-  return <TornPaperDivider className={className} />;
 }
 
 export function PaperClip({ className = '' }: { className?: string }) {
@@ -381,7 +217,6 @@ export function SectionFileHeader({
   accentWord,
   subtitle,
   rightSlot,
-  dark = false,
 }: {
   fileCode: string;
   tag: string;
@@ -389,55 +224,30 @@ export function SectionFileHeader({
   accentWord?: string;
   subtitle?: string;
   rightSlot?: ReactNode;
-  dark?: boolean;
 }) {
   return (
-    <div
-      className={`flex flex-col md:flex-row md:items-end justify-between gap-[var(--space-md)] pb-[var(--space-lg)] border-b ${
-        dark ? 'border-white/15' : 'border-[var(--border-grid)]'
-      }`}
-    >
+    <div className="flex flex-col md:flex-row md:items-end justify-between gap-[var(--space-md)] pb-[var(--space-lg)] border-b border-[var(--border-grid)]">
       <div className="space-y-2.5 max-w-[65ch]">
         <div className="inline-flex flex-wrap items-center gap-2.5">
-          <span
-            className={`dinco-meta whitespace-nowrap shrink-0 ${
-              dark ? 'text-[var(--accent-washi)]' : 'text-[var(--accent-cobalt)]'
-            }`}
-          >
+          <span className="dinco-meta text-[var(--accent-cobalt)] whitespace-nowrap shrink-0">
             {fileCode}
           </span>
-          <SparkleMark
-            className={`w-3.5 h-3.5 ${
-              dark ? 'text-[var(--accent-washi)]' : 'text-[var(--accent-cobalt)]'
-            }`}
-          />
-          <span className={`dinco-handnote ${dark ? '!text-[var(--accent-washi)]' : ''}`}>
-            {tag}
-          </span>
+          <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
+          <span className="dinco-handnote">{tag}</span>
         </div>
         <h2
-          className={`font-display font-bold tracking-tight leading-[1.12] ${
-            dark ? 'text-white' : 'text-[var(--ink-navy)]'
-          }`}
+          className="font-display font-bold tracking-tight text-[var(--ink-navy)] leading-[1.12]"
           style={{ fontSize: 'clamp(1.65rem, 3.2vw, 2.5rem)' }}
         >
           {title}{' '}
           {accentWord && (
-            <span
-              className={`italic font-semibold lowercase ${
-                dark ? 'text-[var(--accent-washi)]' : 'text-[var(--accent-cobalt)]'
-              }`}
-            >
+            <span className="italic font-semibold text-[var(--accent-cobalt)] lowercase">
               {accentWord}
             </span>
           )}
         </h2>
         {subtitle && (
-          <p
-            className={`text-[length:var(--text-body)] leading-relaxed ${
-              dark ? 'text-white/75' : 'text-[var(--ink-muted)]'
-            }`}
-          >
+          <p className="text-[var(--text-body)] text-[var(--ink-muted)] leading-relaxed">
             {subtitle}
           </p>
         )}

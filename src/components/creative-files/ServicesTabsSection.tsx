@@ -54,7 +54,7 @@ export function ServicesTabsSection({
           <div
             role="tablist"
             aria-label="Danh mục gói dịch vụ"
-            className="flex flex-nowrap overflow-x-auto no-scrollbar items-end gap-2 pb-1 sm:pb-0"
+            className="flex flex-nowrap overflow-x-auto no-scrollbar items-end gap-2 pb-1 sm:pb-0 sm:pl-2"
           >
             {services.map((svc, idx) => {
               const isActive = idx === activeIndex;
@@ -67,7 +67,7 @@ export function ServicesTabsSection({
                   onClick={() => setActiveIndex(idx)}
                   className={`shrink-0 min-h-[44px] px-4 sm:px-5 py-2.5 rounded-[var(--radius-tag)] sm:rounded-b-none sm:rounded-t-[var(--radius-tag)] border-2 transition-all duration-[var(--duration-fast)] cursor-pointer flex items-center gap-2 whitespace-nowrap ${
                     isActive
-                      ? 'bg-[var(--bg-sticker)] border-[var(--border-ink)] text-[var(--accent-cobalt)] sm:border-b-0 sm:relative sm:z-10 sm:-mb-[2px] sm:pb-[14px]'
+                      ? 'bg-[var(--bg-sticker)] border-[var(--border-ink)] text-[var(--accent-cobalt)] sm:border-b-0 sm:relative sm:z-10 sm:-mb-[2px] sm:pb-3'
                       : 'bg-[var(--accent-washi)]/80 border-[var(--border-grid)] text-[var(--ink-muted)] hover:bg-[var(--accent-washi)] hover:text-[var(--ink-navy)]'
                   }`}
                 >
@@ -105,7 +105,7 @@ export function ServicesTabsSection({
                         {activeService.title}
                       </h3>
                       {activeService.description?.trim() && (
-                        <p className="text-[length:var(--text-body)] text-[var(--ink-muted)] leading-relaxed">
+                        <p className="text-[var(--text-body)] text-[var(--ink-muted)] leading-relaxed">
                           {activeService.description}
                         </p>
                       )}

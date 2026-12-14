@@ -15,17 +15,16 @@ const RAW_PRESET_1 = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 
 
 export const DINCO_DESIGN_TOKENS = {
   colors: {
-    bgPaper: '#E6E8EC',
+    bgPaper: '#FAF8F2',
     bgSticker: '#FFFFFF',
-    bgPaperSunken: '#D7DBE2',
-    bgCinema: '#0B1120',
-    inkNavy: '#0F172A',
-    inkMuted: '#4B5563',
+    bgPaperSunken: '#F1EDE2',
+    inkNavy: '#152238',
+    inkMuted: '#475569',
     accentCobalt: '#1557C0',
     accentCobaltDeep: '#0F3F91',
-    accentWashi: '#BFDBFE',
-    borderInk: '#0F172A',
-    borderGrid: '#C5CBD6',
+    accentWashi: '#DBEAFE',
+    borderInk: '#152238',
+    borderGrid: '#E2DDD0',
   },
   fonts: {
     display: "'Fraunces', Georgia, serif",
@@ -47,9 +46,9 @@ export const DINCO_DESIGN_TOKENS = {
 
 const RAW_PRESET_DINCO_SPARKLE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <path fill="white" d="M0 0L1024 0L1024 1024L0 1024L0 0Z"/>
-  <path fill="#0F172A" d="M512 140C538 352 672 486 884 512C672 538 538 672 512 884C486 672 352 538 140 512C352 486 486 352 512 140Z"/>
+  <path fill="#152238" d="M512 140C538 352 672 486 884 512C672 538 538 672 512 884C486 672 352 538 140 512C352 486 486 352 512 140Z"/>
   <path fill="#1557C0" d="M776 212C786 268 820 302 876 312C820 322 786 356 776 412C766 356 732 322 676 312C732 302 766 268 776 212Z"/>
-  <path fill="#0F172A" d="M210 740C295 695 365 785 450 740C535 695 605 785 690 740C745 710 790 735 824 756L800 798C772 780 742 766 710 784C608 838 534 748 450 792C366 836 292 746 232 780L210 740Z"/>
+  <path fill="#152238" d="M210 740C295 695 365 785 450 740C535 695 605 785 690 740C745 710 790 735 824 756L800 798C772 780 742 766 710 784C608 838 534 748 450 792C366 836 292 746 232 780L210 740Z"/>
 </svg>`;
 
 const RAW_PRESET_3 = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">

@@ -1,20 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  /* 1. Color Tokens (DINCO ARCHIVE SYSTEM — Crumpled Gray Paper & Torn Black Paper) */
-  --bg-paper: #DCDCDC;
+  /* 1. Color Tokens (DINCO ARCHIVE SYSTEM v1.0) */
+  --bg-paper: #FAF8F2;
   --bg-sticker: #FFFFFF;
-  --bg-paper-sunken: #CECFD4;
-  --bg-torn-black: #111317;
-  --torn-fiber: #F3F4F6;
-  --bg-cinema: #0B1120;
-  --ink-navy: #0F172A;
-  --ink-muted: #4B5563;
+  --bg-paper-sunken: #F1EDE2;
+  --ink-navy: #152238;
+  --ink-muted: #475569;
   --accent-cobalt: #1557C0;
   --accent-cobalt-deep: #0F3F91;
-  --accent-washi: #BFDBFE;
-  --border-ink: #0F172A;
-  --border-grid: #C5CBD6;
+  --accent-washi: #DBEAFE;
+  --border-ink: #152238;
+  --border-grid: #E2DDD0;
   --accent-rec: #DC2626;
 
   /* 2. Typography Tokens (Bộ 3 Font Dinco Scrapbook) */
@@ -66,36 +63,36 @@
   --font-sans: 'Quicksand', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-note: 'Patrick Hand', cursive;
 
-  /* Semantic Color Tokens mapped to Dinco Crumpled Gray Paper & Torn Note */
-  --color-paper-base: #E6E8EC;
+  /* Semantic Color Tokens mapped to Dinco Archive v1.0 */
+  --color-paper-base: #FAF8F2;
   --color-paper-card: #FFFFFF;
-  --color-paper-sunken: #D7DBE2;
-  --color-folder-tint: #BFDBFE;
-  --color-folder-tint-dark: #93C5FD;
-  --color-surface-base: #E6E8EC;
-  --color-surface-dark: #0B1120;
+  --color-paper-sunken: #F1EDE2;
+  --color-folder-tint: #DBEAFE;
+  --color-folder-tint-dark: #BFDBFE;
+  --color-surface-base: #FAF8F2;
+  --color-surface-dark: #152238;
   --color-surface-white: #FFFFFF;
   --color-surface-card: #FFFFFF;
 
-  --color-ink-primary: #0F172A;
-  --color-ink-secondary: #4B5563;
-  --color-ink-muted: #4B5563;
-  --color-text-primary: #0F172A;
-  --color-text-secondary: #4B5563;
-  --color-text-muted: #4B5563;
+  --color-ink-primary: #152238;
+  --color-ink-secondary: #475569;
+  --color-ink-muted: #475569;
+  --color-text-primary: #152238;
+  --color-text-secondary: #475569;
+  --color-text-muted: #475569;
 
   --color-accent-cobalt: #1557C0;
   --color-accent-cobalt-deep: #0F3F91;
-  --color-accent-washi: #BFDBFE;
+  --color-accent-washi: #DBEAFE;
   --color-accent-azure: #1557C0;
   --color-accent-hover: #0F3F91;
   --color-accent-rec: #DC2626;
 
   /* Border Tokens */
-  --color-border-ink: #0F172A;
-  --color-border-grid: #C5CBD6;
-  --color-border-subtle: rgba(15, 23, 42, 0.12);
-  --color-border-strong: rgba(15, 23, 42, 0.25);
+  --color-border-ink: #152238;
+  --color-border-grid: #E2DDD0;
+  --color-border-subtle: rgba(21, 34, 56, 0.12);
+  --color-border-strong: rgba(21, 34, 56, 0.25);
 
   /* Radius Tokens */
   --radius-tag: 6px;
@@ -283,43 +280,17 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Realistic Crumpled Gray Paper Canvas: loads /textures/crumpled-gray-paper.webp over light gray #E2E4E8 */
+/* Tactile Paper Grain + Subtle Navy Studio Dot Grid */
 .paper-surface {
-  background-color: #E2E4E8;
-  background-image: url('/textures/crumpled-gray-paper.webp');
-  background-repeat: repeat;
-  background-size: 640px auto;
+  background-color: var(--bg-paper);
+  background-image:
+    radial-gradient(rgba(21, 34, 56, 0.055) 1px, transparent 0);
+  background-size: var(--space-lg) var(--space-lg);
 }
 
-/* High-definition SVG crumpled paper creases & fiber grain (pointer-events: none, multiply blend) */
 .paper-grain-overlay {
   pointer-events: none;
-  opacity: 0.26;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 420 420' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='crumple-real' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.016 0.021' numOctaves='5' seed='14' stitchTiles='stitch' result='creases'/%3E%3CfeDiffuseLighting in='creases' lighting-color='%23ffffff' surfaceScale='5.6' diffuseConstant='1.12' result='lit'%3E%3CfeDistantLight azimuth='48' elevation='42'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix in='lit' type='saturate' values='0' result='grayLit'/%3E%3CfeComponentTransfer in='grayLit' result='crispFolds'%3E%3CfeFuncR type='linear' slope='1.28' intercept='-0.12'/%3E%3CfeFuncG type='linear' slope='1.28' intercept='-0.12'/%3E%3CfeFuncB type='linear' slope='1.28' intercept='-0.12'/%3E%3C/feComponentTransfer%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='3' stitchTiles='stitch' result='fiber'/%3E%3CfeBlend in='crispFolds' in2='fiber' mode='multiply'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23crumple-real)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 460px 460px;
-}
-
-/* Torn Paper Note — outer wrapper casts drop-shadow around real SVG torn end-caps + paper strip */
-.dinco-torn-note-wrap {
-  position: relative;
-  display: inline-flex;
-  align-items: stretch;
-  filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.22));
-}
-
-.dinco-torn-note {
-  background-color: var(--bg-sticker);
-  color: var(--ink-navy);
-}
-
-.dinco-torn-note--washi {
-  background-color: var(--bg-sticker);
-}
-
-.dinco-torn-note--sunken {
-  background-color: #F8FAFC;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
 }
 
 .paper-card-shadow {
@@ -380,7 +351,7 @@
   mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
 }
 
-/* Normalize any transparent partner logo (white or color) into --ink-navy (#0F172A) */
+/* Normalize any transparent partner logo (white or color) into --ink-navy (#152238) */
 .dinco-brand-logo {
   filter: brightness(0) saturate(100%) invert(11%) sepia(27%) saturate(1655%) hue-rotate(185deg) brightness(93%) contrast(94%);
   opacity: 0.82;
@@ -388,17 +359,6 @@
 }
 
 .dinco-brand-logo:hover {
-  opacity: 1;
-}
-
-/* Bright crisp white partner logo for Torn Black Paper (#111317) BrandMarquee */
-.dinco-brand-logo--light {
-  filter: brightness(0) invert(1);
-  opacity: 0.88;
-  transition: opacity var(--duration-fast) ease;
-}
-
-.dinco-brand-logo--light:hover {
   opacity: 1;
 }
 
@@ -415,7 +375,7 @@
   animation: rec-blink 1.4s ease-in-out infinite;
 }
 
-/* Highlight Frames Seamless Marquee */
+/* Dual-Row Highlight Frames Seamless Marquee (Opposite Directions) */
 @keyframes frames-marquee-left {
   0% {
     transform: translate3d(0, 0, 0);
@@ -425,13 +385,29 @@
   }
 }
 
+@keyframes frames-marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 .animate-frames-marquee-left {
-  animation: frames-marquee-left 70s linear infinite;
+  animation: frames-marquee-left 46s linear infinite;
+  will-change: transform;
+}
+
+.animate-frames-marquee-right {
+  animation: frames-marquee-right 50s linear infinite;
   will-change: transform;
 }
 
 .frames-marquee-row:hover .animate-frames-marquee-left,
-.frames-marquee-row:focus-within .animate-frames-marquee-left {
+.frames-marquee-row:hover .animate-frames-marquee-right,
+.frames-marquee-row:focus-within .animate-frames-marquee-left,
+.frames-marquee-row:focus-within .animate-frames-marquee-right {
   animation-play-state: paused;
 }
 
@@ -441,6 +417,7 @@
   }
   .animate-brand-marquee,
   .animate-frames-marquee-left,
+  .animate-frames-marquee-right,
   .animate-rec-blink {
     animation: none !important;
     transform: none !important;

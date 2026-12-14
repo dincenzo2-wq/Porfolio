@@ -138,8 +138,8 @@ function ArchiveProjectCard({
             )}
           </div>
 
-          {/* Compact 2-Line Footer: flush-aligned with media frame across 16:9 and 9:16 cards */}
-          <div className="flex-1 flex flex-col justify-between gap-1.5 pb-1">
+          {/* Compact 2-Line Footer: optically aligned across 1-line and 2-line titles */}
+          <div className="flex-1 flex flex-col justify-between gap-1.5 px-1.5 pb-1">
             <h3 className="font-display font-bold text-[15px] sm:text-base text-[var(--ink-navy)] leading-snug line-clamp-2 group-hover:text-[var(--accent-cobalt)] transition-colors">
               {project.title}
             </h3>

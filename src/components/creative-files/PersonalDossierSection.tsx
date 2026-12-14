@@ -15,7 +15,6 @@ import {
   SectionFileHeader,
   SparkleMark,
   StickerSurface,
-  TornNote,
 } from './TactileProps';
 
 interface PersonalDossierSectionProps {
@@ -111,9 +110,9 @@ export function PersonalDossierSection({
           subtitle="Mở từng trang để xem nhanh phong cách làm việc, kinh nghiệm và bộ công cụ quay dựng của tôi."
         />
 
-        {/* Open Scrapbook Spread: Polaroid Sticker + Single Crisp White Sheet directly on crumpled paper */}
-        <div className="relative">
-          <div className="hidden sm:flex items-center gap-2 mb-5 dinco-meta text-[var(--ink-muted)]">
+        {/* Open Scrapbook Spread: Unboxed Left Polaroid on Washi + Single Crisp White Sheet on Right */}
+        <div className="relative rounded-[var(--radius-sticker)] bg-[var(--accent-washi)]/65 border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker)] p-4 sm:p-6 lg:p-7">
+          <div className="hidden sm:flex items-center gap-2 mb-5 px-1 dinco-meta text-[var(--ink-muted)]">
             <span>Edition 01: {profile.fullName}</span>
             <SparkleMark className="w-3 h-3 text-[var(--accent-cobalt)]" />
             <span>Quay phim &amp; Dựng phim</span>
@@ -141,11 +140,9 @@ export function PersonalDossierSection({
                     )}
                   </div>
                   <div className="mt-3 flex items-center justify-between gap-2 px-0.5">
-                    <TornNote tone="washi" innerClassName="!px-2.5 !py-0.5">
-                      <span className="dinco-handnote text-[var(--ink-navy)] truncate text-[0.95rem]">
-                        Trên set, {profile.location === 'TP. Hồ Chí Minh' ? 'TP.HCM' : profile.location || 'TP.HCM'}
-                      </span>
-                    </TornNote>
+                    <span className="dinco-handnote truncate">
+                      Trên set, {profile.location === 'TP. Hồ Chí Minh' ? 'TP.HCM' : profile.location || 'TP.HCM'}
+                    </span>
                     <span className="dinco-meta text-[var(--ink-muted)] shrink-0">
                       2026
                     </span>
@@ -213,6 +210,9 @@ export function PersonalDossierSection({
                       className="space-y-5"
                     >
                       <div className="space-y-2.5 max-w-[65ch]">
+                        <div className="dinco-meta text-[var(--ink-muted)]">
+                          Trang 01 — Tiểu sử &amp; Thế mạnh
+                        </div>
                         <h3
                           className="font-display font-bold text-[var(--ink-navy)]"
                           style={{ fontSize: 'var(--text-title)' }}
@@ -220,7 +220,7 @@ export function PersonalDossierSection({
                           {profile.fullName}
                         </h3>
                         {profile.positioning?.trim() && (
-                          <p className="text-[length:var(--text-body)] text-[var(--ink-navy)] font-semibold leading-relaxed">
+                          <p className="text-[var(--text-body)] text-[var(--ink-navy)] font-semibold leading-relaxed">
                             {profile.positioning}
                           </p>
                         )}
@@ -231,11 +231,11 @@ export function PersonalDossierSection({
                         )}
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-5 border-t border-dashed border-[var(--border-grid)]">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-[var(--space-md)] pt-4 border-t border-dashed border-[var(--border-grid)]">
                         {coreSkills.map((col) => (
                           <div
                             key={col.group}
-                            className="space-y-2.5"
+                            className="p-4 rounded-[var(--radius-tag)] bg-[var(--bg-paper)] border border-[var(--border-grid)] space-y-2.5"
                           >
                             <div className="dinco-meta text-[var(--accent-cobalt)]">
                               {col.group}
