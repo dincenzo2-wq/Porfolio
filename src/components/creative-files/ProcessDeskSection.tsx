@@ -78,7 +78,7 @@ export function ProcessDeskSection() {
 
         <div
           ref={deskRef}
-          className="relative rounded-[var(--radius-sticker)] bg-[var(--accent-washi)]/60 border-2 border-[var(--border-ink)] p-4 sm:p-7 md:p-9"
+          className="relative py-2"
         >
           {/* Equal height cards (items-stretch) wrapped in GridSlot + StickerSurface */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[var(--space-lg)] items-stretch">

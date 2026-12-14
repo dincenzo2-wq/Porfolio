@@ -213,9 +213,6 @@ export function PersonalDossierSection({
                       className="space-y-5"
                     >
                       <div className="space-y-2.5 max-w-[65ch]">
-                        <div className="dinco-meta text-[var(--ink-muted)]">
-                          Trang 01 — Tiểu sử &amp; Thế mạnh
-                        </div>
                         <h3
                           className="font-display font-bold text-[var(--ink-navy)]"
                           style={{ fontSize: 'var(--text-title)' }}
@@ -234,11 +231,11 @@ export function PersonalDossierSection({
                         )}
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-[var(--space-md)] pt-4 border-t border-dashed border-[var(--border-grid)]">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-5 border-t border-dashed border-[var(--border-grid)]">
                         {coreSkills.map((col) => (
                           <div
                             key={col.group}
-                            className="p-4 rounded-[var(--radius-tag)] bg-[var(--bg-paper)] border border-[var(--border-grid)] space-y-2.5"
+                            className="space-y-2.5"
                           >
                             <div className="dinco-meta text-[var(--accent-cobalt)]">
                               {col.group}

@@ -283,54 +283,35 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Realistic Crumpled Gray Paper Canvas: loads /textures/crumpled-gray-paper.webp over #DCDCDC */
+/* Realistic Crumpled Gray Paper Canvas: loads /textures/crumpled-gray-paper.webp over light gray #E2E4E8 */
 .paper-surface {
-  background-color: #DCDCDC;
+  background-color: #E2E4E8;
   background-image: url('/textures/crumpled-gray-paper.webp');
   background-repeat: repeat;
   background-size: 640px auto;
 }
 
-/* Crisp SVG crumpled paper facet creases & fiber grain (pointer-events: none, multiply blend) */
+/* High-definition SVG crumpled paper creases & fiber grain (pointer-events: none, multiply blend) */
 .paper-grain-overlay {
   pointer-events: none;
-  opacity: 0.18;
+  opacity: 0.26;
   mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 420 420' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='crumple-real' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.018 0.022' numOctaves='5' seed='11' stitchTiles='stitch' result='creases'/%3E%3CfeDiffuseLighting in='creases' lighting-color='%23ffffff' surfaceScale='4.2' diffuseConstant='1.05' result='lit'%3E%3CfeDistantLight azimuth='52' elevation='46'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix in='lit' type='saturate' values='0' result='grayLit'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch' result='fiber'/%3E%3CfeBlend in='grayLit' in2='fiber' mode='multiply'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23crumple-real)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 420 420' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='crumple-real' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.016 0.021' numOctaves='5' seed='14' stitchTiles='stitch' result='creases'/%3E%3CfeDiffuseLighting in='creases' lighting-color='%23ffffff' surfaceScale='5.6' diffuseConstant='1.12' result='lit'%3E%3CfeDistantLight azimuth='48' elevation='42'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix in='lit' type='saturate' values='0' result='grayLit'/%3E%3CfeComponentTransfer in='grayLit' result='crispFolds'%3E%3CfeFuncR type='linear' slope='1.28' intercept='-0.12'/%3E%3CfeFuncG type='linear' slope='1.28' intercept='-0.12'/%3E%3CfeFuncB type='linear' slope='1.28' intercept='-0.12'/%3E%3C/feComponentTransfer%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='3' stitchTiles='stitch' result='fiber'/%3E%3CfeBlend in='crispFolds' in2='fiber' mode='multiply'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23crumple-real)'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 460px 460px;
 }
 
-/* Torn Paper Note — outer wrapper casts drop-shadow, inner surface holds sharp left/right hand-torn clip-path (NEVER box-shadow + clip-path on same node) */
+/* Torn Paper Note — outer wrapper casts drop-shadow around real SVG torn end-caps + paper strip */
 .dinco-torn-note-wrap {
   position: relative;
   display: inline-flex;
+  align-items: stretch;
   filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.22));
 }
 
 .dinco-torn-note {
   background-color: var(--bg-sticker);
   color: var(--ink-navy);
-  clip-path: polygon(
-    4% 0%,
-    96% 0%,
-    100% 12%,
-    96% 24%,
-    100% 37%,
-    95% 50%,
-    100% 63%,
-    96% 76%,
-    100% 89%,
-    95% 100%,
-    5% 100%,
-    0% 88%,
-    4% 75%,
-    0% 62%,
-    5% 49%,
-    0% 36%,
-    4% 23%,
-    0% 11%
-  );
 }
 
 .dinco-torn-note--washi {
@@ -434,7 +415,7 @@
   animation: rec-blink 1.4s ease-in-out infinite;
 }
 
-/* Dual-Row Highlight Frames Seamless Marquee (Opposite Directions) */
+/* Highlight Frames Seamless Marquee */
 @keyframes frames-marquee-left {
   0% {
     transform: translate3d(0, 0, 0);
@@ -444,29 +425,13 @@
   }
 }
 
-@keyframes frames-marquee-right {
-  0% {
-    transform: translate3d(-50%, 0, 0);
-  }
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
 .animate-frames-marquee-left {
-  animation: frames-marquee-left 46s linear infinite;
-  will-change: transform;
-}
-
-.animate-frames-marquee-right {
-  animation: frames-marquee-right 50s linear infinite;
+  animation: frames-marquee-left 70s linear infinite;
   will-change: transform;
 }
 
 .frames-marquee-row:hover .animate-frames-marquee-left,
-.frames-marquee-row:hover .animate-frames-marquee-right,
-.frames-marquee-row:focus-within .animate-frames-marquee-left,
-.frames-marquee-row:focus-within .animate-frames-marquee-right {
+.frames-marquee-row:focus-within .animate-frames-marquee-left {
   animation-play-state: paused;
 }
 
@@ -476,7 +441,6 @@
   }
   .animate-brand-marquee,
   .animate-frames-marquee-left,
-  .animate-frames-marquee-right,
   .animate-rec-blink {
     animation: none !important;
     transform: none !important;

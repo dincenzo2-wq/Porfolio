@@ -72,7 +72,7 @@ export function ContactMailboxSection({
               <span>Ghi chú cá nhân · Manifesto</span>
               <SparkleMark className="w-3.5 h-3.5" />
             </div>
-            <blockquote className="font-display italic text-xl sm:text-2xl md:text-3xl text-[var(--ink-navy)] max-w-3xl mx-auto leading-relaxed">
+            <blockquote className="font-display italic text-xl sm:text-2xl md:text-3xl text-[var(--ink-navy)] max-w-3xl mx-auto leading-relaxed text-balance">
               “{profile.manifestoQuote ||
                 'Một video tốt không cần quá cầu kỳ — chỉ cần khung hình rõ ý, nhịp dựng đúng cảm xúc và bàn giao đúng hẹn.'}”
             </blockquote>

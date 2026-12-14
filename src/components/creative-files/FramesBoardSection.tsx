@@ -7,7 +7,7 @@ import {
   MaskingTape,
   SparkleMark,
   StickerSurface,
-  TornPaperDivider,
+  TornAccentStrip,
 } from './TactileProps';
 
 interface FramesBoardSectionProps {
@@ -42,7 +42,7 @@ interface IndexedStill {
 function buildSeamlessRow(items: IndexedStill[]): IndexedStill[] {
   if (items.length === 0) return [];
   let expanded = [...items];
-  while (expanded.length < 5) {
+  while (expanded.length < 6) {
     expanded = [...expanded, ...items];
   }
   return expanded;
@@ -64,22 +64,11 @@ export function FramesBoardSection({ stills }: FramesBoardSectionProps) {
     [stills]
   );
 
-  // Split evenly into 2 opposite-direction rows (top -> left, bottom -> right)
-  const { topRow, bottomRow } = useMemo(() => {
-    const top: IndexedStill[] = [];
-    const bottom: IndexedStill[] = [];
-    indexedStills.forEach((entry, idx) => {
-      if (idx % 2 === 0) {
-        top.push(entry);
-      } else {
-        bottom.push(entry);
-      }
-    });
-    return {
-      topRow: buildSeamlessRow(top.length > 0 ? top : indexedStills),
-      bottomRow: buildSeamlessRow(bottom.length > 0 ? bottom : indexedStills),
-    };
-  }, [indexedStills]);
+  // Single airy horizontal marquee containing ALL stills
+  const singleRow = useMemo(
+    () => buildSeamlessRow(indexedStills),
+    [indexedStills]
+  );
 
   // Cinema Mode Lightbox keyboard & scroll lock
   useEffect(() => {
@@ -121,7 +110,7 @@ export function FramesBoardSection({ stills }: FramesBoardSectionProps) {
   const renderCard = (entry: IndexedStill, keyPrefix: string, idx: number) => (
     <div
       key={`${keyPrefix}-${entry.item.id}-${idx}`}
-      className="w-[260px] sm:w-[320px] lg:w-[356px] shrink-0"
+      className="w-[290px] sm:w-[360px] lg:w-[410px] shrink-0"
     >
       <GridSlot>
         <button
@@ -147,7 +136,7 @@ export function FramesBoardSection({ stills }: FramesBoardSectionProps) {
                 loading="lazy"
                 decoding="async"
                 draggable={false}
-                className="w-full h-full object-cover transition-transform duration-[var(--duration-medium)] ease-[var(--ease-cinema)] group-hover:scale-105"
+                className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-all duration-[var(--duration-medium)] ease-[var(--ease-cinema)] group-hover:scale-105"
               />
               <div className="absolute bottom-2.5 right-2.5 w-8 h-8 rounded-full bg-[var(--ink-navy)]/85 text-[var(--bg-sticker)] border border-white/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                 <Maximize2 className="w-3.5 h-3.5" />
@@ -164,61 +153,44 @@ export function FramesBoardSection({ stills }: FramesBoardSectionProps) {
   return (
     <section
       id="khung-hinh"
-      className="pt-0 pb-[var(--space-xl)] sm:pb-[var(--space-2xl)] border-b border-[var(--border-grid)]"
+      className="pt-8 sm:pt-10 pb-4"
     >
       <h2 className="sr-only">Khung hình highlight</h2>
 
-      {/* Dual-Row Seamless Opposite-Direction Sticker Marquee (generous py-4 prevents 4px/6px shadow & hover tilt clipping) */}
-      <div className="space-y-2 sm:space-y-3">
-        {/* ROW 1: Drifts Left (pauses on hover/focus) */}
-        <div className="frames-marquee-row relative w-full [overflow-x:clip] py-4">
-          <div
-            className={`flex w-max ${
-              prefersReducedMotion ? 'px-4 gap-[20px]' : 'animate-frames-marquee-left'
-            }`}
-          >
-            {copies.map((copyIdx) => (
-              <div
-                key={`top-copy-${copyIdx}`}
-                aria-hidden={copyIdx > 0}
-                className="flex shrink-0 items-stretch gap-[20px] pr-[20px]"
-              >
-                {topRow.map((entry, idx) => renderCard(entry, `top-${copyIdx}`, idx))}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* ROW 2: Drifts Right (pauses on hover/focus) */}
-        <div className="frames-marquee-row relative w-full [overflow-x:clip] py-4">
-          <div
-            className={`flex w-max ${
-              prefersReducedMotion ? 'px-4 gap-[20px]' : 'animate-frames-marquee-right'
-            }`}
-          >
-            {copies.map((copyIdx) => (
-              <div
-                key={`bottom-copy-${copyIdx}`}
-                aria-hidden={copyIdx > 0}
-                className="flex shrink-0 items-stretch gap-[20px] pr-[20px]"
-              >
-                {bottomRow.map((entry, idx) => renderCard(entry, `bottom-${copyIdx}`, idx))}
-              </div>
-            ))}
-          </div>
+      {/* Single Airy Horizontal Sticker Marquee (generous py-5 prevents 4px/6px shadow & hover tilt clipping) */}
+      <div className="frames-marquee-row relative w-full [overflow-x:clip] py-5">
+        <div
+          className={`flex w-max ${
+            prefersReducedMotion ? 'px-5 gap-7 sm:gap-8' : 'animate-frames-marquee-left'
+          }`}
+        >
+          {copies.map((copyIdx) => (
+            <div
+              key={`frames-copy-${copyIdx}`}
+              aria-hidden={copyIdx > 0}
+              className="flex shrink-0 items-stretch gap-7 sm:gap-8 pr-7 sm:pr-8"
+            >
+              {singleRow.map((entry, idx) => renderCard(entry, `frame-${copyIdx}`, idx))}
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Handwritten Interaction Cue (replaces "Xem toàn bộ" button) */}
-      <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] mt-5 flex items-center justify-center gap-2 text-center">
+      {/* Handwritten Interaction Cue */}
+      <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] mt-4 flex items-center justify-center gap-2 text-center">
         <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
         <span className="dinco-handnote">
-          Rê chuột vào từng hàng để dừng · Bấm vào ảnh để phóng to trong Cinema Mode
+          Rê chuột để dừng · Bấm vào ảnh để phóng to trong Cinema Mode
         </span>
         <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
       </div>
 
-      <TornPaperDivider className="mt-10 sm:mt-14" />
+      {/* High-contrast Torn Cobalt Paper Band breaking into Project Archive */}
+      <TornAccentStrip
+        tone="cobalt"
+        label="Kho lưu trữ tác phẩm · 16:9 & Reels 9:16"
+        className="mt-10 sm:mt-14"
+      />
 
       {/* Cinema Mode Fullscreen Frame Lightbox (#0B1120) with Prev / Next across ALL stills */}
       <AnimatePresence>

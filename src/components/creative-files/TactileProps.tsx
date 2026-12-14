@@ -113,6 +113,43 @@ export function TornPaperEdge({
 }
 
 /**
+ * TornAccentStrip: High-contrast hand-torn paper transition band (Cobalt #1557C0 or Charcoal #0F172A)
+ * with jagged top/bottom torn edges + exposed #F3F4F6 paper fibers to break visual rhythm between sections.
+ */
+export function TornAccentStrip({
+  label = 'Kho lưu trữ tác phẩm · 16:9 & Reels 9:16',
+  tone = 'cobalt',
+  className = '',
+}: {
+  label?: string;
+  tone?: 'cobalt' | 'navy';
+  className?: string;
+}) {
+  const fillColor = tone === 'navy' ? 'var(--ink-navy)' : 'var(--accent-cobalt)';
+  const bgClass =
+    tone === 'navy' ? 'bg-[var(--ink-navy)]' : 'bg-[var(--accent-cobalt)]';
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`w-full overflow-hidden select-none pointer-events-none ${className}`}
+    >
+      <TornPaperEdge position="top" fill={fillColor} />
+      <div className={`${bgClass} py-3.5 sm:py-4`}>
+        <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] flex items-center justify-center gap-3 text-white">
+          <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-washi)]" />
+          <span className="dinco-meta text-white/95 tracking-[0.12em] text-center">
+            {label}
+          </span>
+          <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-washi)]" />
+        </div>
+      </div>
+      <TornPaperEdge position="bottom" fill={fillColor} />
+    </div>
+  );
+}
+
+/**
  * TornPaperDivider: Subtle torn-paper section separator on the crumpled gray canvas.
  */
 export function TornPaperDivider({ className = '' }: { className?: string }) {
@@ -144,9 +181,9 @@ export function TornPaperDivider({ className = '' }: { className?: string }) {
 }
 
 /**
- * TornNote: Hand-torn white paper scrap with jagged left/right edges, pinned with
- * translucent light-blue washi tape (#BFDBFE). Separates filter: drop-shadow
- * (outer .dinco-torn-note-wrap) from clip-path (inner .dinco-torn-note).
+ * TornNote: Hand-torn white paper scrap with real SVG jagged left/right torn end-caps,
+ * pinned with translucent light-blue washi tape (#BFDBFE). Uses outer filter: drop-shadow
+ * and real SVG geometry (no multi-vertex clip-path polygon).
  */
 export function TornNote({
   children,
@@ -161,8 +198,8 @@ export function TornNote({
   className?: string;
   innerClassName?: string;
 }) {
-  const toneClass =
-    tone === 'sunken' ? 'dinco-torn-note--sunken' : '';
+  const fillHex = tone === 'sunken' ? '#F8FAFC' : '#FFFFFF';
+  const toneClass = tone === 'sunken' ? 'dinco-torn-note--sunken' : '';
 
   return (
     <div className={`dinco-torn-note-wrap ${className}`}>
@@ -172,11 +209,35 @@ export function TornNote({
           className="pointer-events-none select-none absolute -top-2 left-1/2 -translate-x-1/2 -rotate-2 z-10 h-3.5 w-11 bg-[#BFDBFE]/85 border-x border-dashed border-[var(--border-ink)]/25"
         />
       )}
+      {/* Left jagged torn paper edge */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 8 40"
+        preserveAspectRatio="none"
+        className="w-2 self-stretch shrink-0 -mr-px"
+      >
+        <path
+          d="M8,0 L2,0 L6,5 L1,11 L5,17 L0,23 L6,29 L2,35 L5,40 L8,40 Z"
+          fill={fillHex}
+        />
+      </svg>
       <div
-        className={`dinco-torn-note ${toneClass} inline-flex items-center gap-1.5 px-5 py-1.5 ${innerClassName}`}
+        className={`dinco-torn-note ${toneClass} inline-flex items-center gap-1.5 px-3 py-1.5 ${innerClassName}`}
       >
         {children}
       </div>
+      {/* Right jagged torn paper edge */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 8 40"
+        preserveAspectRatio="none"
+        className="w-2 self-stretch shrink-0 -ml-px"
+      >
+        <path
+          d="M0,0 L6,0 L2,6 L7,12 L3,18 L8,24 L2,30 L6,36 L3,40 L0,40 Z"
+          fill={fillHex}
+        />
+      </svg>
     </div>
   );
 }

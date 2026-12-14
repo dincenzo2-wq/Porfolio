@@ -78,7 +78,7 @@ export function Footer({ profile, onOpenContact, onNavigateAdmin }: FooterProps)
                     href={item.href}
                     className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] hover:text-white transition-colors"
                   >
-                    <span className="dinco-meta text-[var(--accent-washi)]">
+                    <span className="dinco-meta text-[var(--accent-washi)] inline-block w-5 shrink-0">
                       {item.num}
                     </span>
                     <span>· {item.label}</span>

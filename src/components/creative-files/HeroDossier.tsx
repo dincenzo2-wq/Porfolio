@@ -12,13 +12,13 @@ export function HeroDossier({ profile, onOpenContact }: HeroDossierProps) {
   return (
     <section
       id="top"
-      className="relative overflow-x-clip pt-7 pb-3 sm:pt-10 sm:pb-4 lg:min-h-[46svh] lg:max-h-[54svh] flex items-center"
+      className="relative overflow-x-clip pt-10 pb-6 sm:pt-14 sm:pb-8 lg:min-h-[54svh] lg:max-h-[64svh] flex items-center"
     >
-      <div className="relative w-full max-w-5xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)]">
-        {/* Decorative floating torn-paper notes & Dinco logo sticker — desktop/tablet only (>=768px) */}
+      <div className="relative w-full max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)]">
+        {/* Decorative floating torn-paper notes & Dinco logo sticker — softly toned down so the headline commands focus */}
         <div
           aria-hidden="true"
-          className="pointer-events-none hidden md:block absolute -top-2 left-4 lg:left-8 -rotate-4"
+          className="pointer-events-none hidden md:block absolute -top-3 left-4 lg:left-6 -rotate-4 opacity-70"
         >
           <TornNote tone="washi">
             <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
@@ -30,18 +30,18 @@ export function HeroDossier({ profile, onOpenContact }: HeroDossierProps) {
 
         <div
           aria-hidden="true"
-          className="pointer-events-none hidden md:flex items-center gap-2 absolute top-0 right-4 lg:right-8 rotate-3 p-2 rounded-[var(--radius-sticker)] bg-[var(--bg-sticker)] border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker)]"
+          className="pointer-events-none hidden md:flex items-center gap-2 absolute -top-1 right-4 lg:right-6 rotate-3 p-1.5 rounded-[var(--radius-sticker)] bg-[var(--bg-sticker)]/90 border-2 border-[var(--border-ink)]/80 shadow-[3px_3px_0px_var(--ink-navy)] opacity-85"
         >
           <img
             src={dincoLogo}
             alt=""
-            className="w-10 h-10 object-contain"
+            className="w-9 h-9 object-contain"
           />
         </div>
 
         <div
           aria-hidden="true"
-          className="pointer-events-none hidden lg:block absolute bottom-2 left-10 rotate-3"
+          className="pointer-events-none hidden lg:block absolute bottom-1 left-8 rotate-3 opacity-65"
         >
           <TornNote tone="white">
             <span className="dinco-handnote">quay &amp; dựng bằng cảm xúc</span>
@@ -50,7 +50,7 @@ export function HeroDossier({ profile, onOpenContact }: HeroDossierProps) {
 
         <div
           aria-hidden="true"
-          className="pointer-events-none hidden lg:block absolute bottom-3 right-10 -rotate-3"
+          className="pointer-events-none hidden lg:block absolute bottom-2 right-8 -rotate-3 opacity-65"
         >
           <TornNote tone="sunken">
             <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
@@ -60,24 +60,24 @@ export function HeroDossier({ profile, onOpenContact }: HeroDossierProps) {
           </TornNote>
         </div>
 
-        {/* Center Editorial Poster Typography */}
-        <div className="text-center space-y-5 max-w-3xl mx-auto py-2 sm:py-4">
-          {/* Compact inline handnote + SparkleMark (always visible, tidy on mobile) */}
-          <div className="inline-flex flex-wrap items-center justify-center gap-2">
-            <SparkleMark className="w-4 h-4 text-[var(--accent-cobalt)]" />
+        {/* Center Editorial Poster Typography — Primary Visual Focal Point */}
+        <div className="text-center space-y-6 max-w-4xl mx-auto py-3 sm:py-6">
+          {/* Compact inline handnote + SparkleMark */}
+          <div className="inline-flex flex-wrap items-center justify-center gap-2 opacity-85">
+            <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
             <span className="dinco-handnote">
               {profile.fullName || 'Trần Quốc Vinh'} — capturing every moment
             </span>
             <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
           </div>
 
-          {/* Oversized Fraunces Editorial Poster Headline */}
+          {/* Commanding Oversized Fraunces Editorial Poster Headline */}
           <h1
-            className="font-display font-bold text-[var(--ink-navy)] leading-[1.03] tracking-tight break-words"
-            style={{ fontSize: 'clamp(2.5rem, 6.2vw, 5.15rem)' }}
+            className="font-display font-bold text-[var(--ink-navy)] leading-[0.98] tracking-[-0.03em] break-words"
+            style={{ fontSize: 'clamp(2.85rem, 7.6vw, 6.5rem)' }}
           >
             Kể chuyện bằng{' '}
-            <span className="italic text-[var(--accent-cobalt)]">
+            <span className="font-bold text-[var(--accent-cobalt)]">
               nhịp khung hình.
             </span>
           </h1>
@@ -88,11 +88,11 @@ export function HeroDossier({ profile, onOpenContact }: HeroDossierProps) {
             </p>
           )}
 
-          {/* 1 Primary CTA (scrolls to ProjectArchiveSection) + 1 Minimal Secondary Link */}
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-1">
+          {/* 1 Strong Primary CTA + 1 Quieter Secondary Link */}
+          <div className="flex flex-wrap items-center justify-center gap-5 pt-2">
             <a
               href="#du-an"
-              className="inline-flex items-center gap-2 px-6 min-h-[46px] rounded-[var(--radius-pill)] bg-[var(--accent-cobalt)] hover:bg-[var(--accent-cobalt-deep)] text-[var(--bg-sticker)] border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker)] text-sm font-bold transition-all duration-[var(--duration-fast)] hover:-translate-y-0.5 whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-7 min-h-[50px] rounded-[var(--radius-pill)] bg-[var(--accent-cobalt)] hover:bg-[var(--accent-cobalt-deep)] text-[var(--bg-sticker)] border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker)] text-[15px] font-bold transition-all duration-[var(--duration-fast)] hover:-translate-y-0.5 whitespace-nowrap"
             >
               <span>Khám phá kho phim</span>
               <ArrowDownRight className="w-4 h-4" />
@@ -101,7 +101,7 @@ export function HeroDossier({ profile, onOpenContact }: HeroDossierProps) {
             <button
               type="button"
               onClick={onOpenContact}
-              className="inline-flex items-center gap-1.5 px-2 min-h-[44px] text-sm font-bold text-[var(--ink-navy)] hover:text-[var(--accent-cobalt)] underline underline-offset-4 decoration-[var(--accent-cobalt)]/50 hover:decoration-[var(--accent-cobalt)] transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-2 min-h-[44px] text-sm font-semibold text-[var(--ink-muted)] hover:text-[var(--accent-cobalt)] underline underline-offset-4 decoration-[var(--ink-muted)]/40 hover:decoration-[var(--accent-cobalt)] transition-colors cursor-pointer whitespace-nowrap"
             >
               <span>Trao đổi dự án mới →</span>
             </button>
