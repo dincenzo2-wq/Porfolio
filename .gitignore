@@ -12,7 +12,8 @@ coverage/
 .aistudio/
 .impeccable/
 .vscode/
-.agents/
+.agents/*
+!.agents/skills/
 .codex/
 .taste-skill/
 skills-lock.json
