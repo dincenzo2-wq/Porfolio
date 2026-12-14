@@ -15,6 +15,7 @@ import {
   SectionFileHeader,
   SparkleMark,
   StickerSurface,
+  TornNote,
 } from './TactileProps';
 
 interface PersonalDossierSectionProps {
@@ -140,9 +141,11 @@ export function PersonalDossierSection({
                     )}
                   </div>
                   <div className="mt-3 flex items-center justify-between gap-2 px-0.5">
-                    <span className="dinco-handnote truncate">
-                      Trên set, {profile.location === 'TP. Hồ Chí Minh' ? 'TP.HCM' : profile.location || 'TP.HCM'}
-                    </span>
+                    <TornNote tone="washi" innerClassName="!px-2.5 !py-0.5">
+                      <span className="dinco-handnote text-[var(--ink-navy)] truncate text-[0.95rem]">
+                        Trên set, {profile.location === 'TP. Hồ Chí Minh' ? 'TP.HCM' : profile.location || 'TP.HCM'}
+                      </span>
+                    </TornNote>
                     <span className="dinco-meta text-[var(--ink-muted)] shrink-0">
                       2026
                     </span>

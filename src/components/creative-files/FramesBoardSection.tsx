@@ -7,7 +7,7 @@ import {
   MaskingTape,
   SparkleMark,
   StickerSurface,
-  WaveDivider,
+  TornPaperDivider,
 } from './TactileProps';
 
 interface FramesBoardSectionProps {
@@ -218,9 +218,9 @@ export function FramesBoardSection({ stills }: FramesBoardSectionProps) {
         <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
       </div>
 
-      <WaveDivider className="mt-10 sm:mt-14" />
+      <TornPaperDivider className="mt-10 sm:mt-14" />
 
-      {/* Cinema Mode Fullscreen Frame Lightbox (#152238) with Prev / Next across ALL stills */}
+      {/* Cinema Mode Fullscreen Frame Lightbox (#0B1120) with Prev / Next across ALL stills */}
       <AnimatePresence>
         {activeEntry && (
           <motion.div
@@ -229,7 +229,7 @@ export function FramesBoardSection({ stills }: FramesBoardSectionProps) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.35, ease: CINEMA_EASE }}
             onClick={() => setLightboxIndex(null)}
-            className="fixed inset-0 z-50 bg-neutral-950/45 backdrop-blur-xl flex items-center justify-center p-4 sm:p-8"
+            className="fixed inset-0 z-50 bg-neutral-950/55 backdrop-blur-xl flex items-center justify-center p-4 sm:p-8"
           >
             <motion.div
               role="dialog"
@@ -251,7 +251,7 @@ export function FramesBoardSection({ stills }: FramesBoardSectionProps) {
                 <X className="w-5 h-5" />
               </button>
 
-              <div className="relative rounded-[10px] overflow-hidden bg-[var(--ink-navy)] max-h-[75vh] flex items-center justify-center">
+              <div className="relative rounded-[10px] overflow-hidden bg-[var(--bg-cinema)] max-h-[75vh] flex items-center justify-center">
                 <img
                   src={activeEntry.item.src}
                   alt={activeEntry.caption}

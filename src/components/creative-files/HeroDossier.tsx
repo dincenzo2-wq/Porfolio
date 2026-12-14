@@ -1,7 +1,7 @@
 import { ArrowDownRight } from 'lucide-react';
 import dincoLogo from '../../assets/images/dinco-logo.png';
 import type { SiteProfileData } from '../../types/portfolio';
-import { SparkleMark } from './TactileProps';
+import { SparkleMark, TornNote } from './TactileProps';
 
 interface HeroDossierProps {
   profile: SiteProfileData;
@@ -15,15 +15,17 @@ export function HeroDossier({ profile, onOpenContact }: HeroDossierProps) {
       className="relative overflow-x-clip pt-7 pb-3 sm:pt-10 sm:pb-4 lg:min-h-[46svh] lg:max-h-[54svh] flex items-center"
     >
       <div className="relative w-full max-w-5xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)]">
-        {/* Decorative floating scrapbook stickers — desktop/tablet only (>=768px) so <768px & 360px stay 100% clean */}
+        {/* Decorative floating torn-paper notes & Dinco logo sticker — desktop/tablet only (>=768px) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none hidden md:flex items-center gap-2 absolute -top-2 left-4 lg:left-8 -rotate-4 px-3 py-1.5 rounded-[var(--radius-tag)] bg-[var(--accent-washi)] border-2 border-[var(--border-ink)] shadow-[3px_3px_0px_var(--ink-navy)]"
+          className="pointer-events-none hidden md:block absolute -top-2 left-4 lg:left-8 -rotate-4"
         >
-          <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
-          <span className="dinco-handnote text-[var(--ink-navy)]">
-            nhật ký thủ công · 2026
-          </span>
+          <TornNote tone="washi">
+            <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
+            <span className="dinco-handnote text-[var(--ink-navy)]">
+              nhật ký thủ công · 2026
+            </span>
+          </TornNote>
         </div>
 
         <div
@@ -39,19 +41,23 @@ export function HeroDossier({ profile, onOpenContact }: HeroDossierProps) {
 
         <div
           aria-hidden="true"
-          className="pointer-events-none hidden lg:inline-flex items-center gap-1.5 absolute bottom-2 left-10 rotate-3 px-3 py-1 rounded-[var(--radius-pill)] bg-[var(--bg-sticker)] border-2 border-[var(--border-ink)] shadow-[2px_2px_0px_var(--ink-navy)]"
+          className="pointer-events-none hidden lg:block absolute bottom-2 left-10 rotate-3"
         >
-          <span className="dinco-handnote">quay &amp; dựng bằng cảm xúc</span>
+          <TornNote tone="white">
+            <span className="dinco-handnote">quay &amp; dựng bằng cảm xúc</span>
+          </TornNote>
         </div>
 
         <div
           aria-hidden="true"
-          className="pointer-events-none hidden lg:inline-flex items-center gap-1.5 absolute bottom-3 right-10 -rotate-3 px-3 py-1 rounded-[var(--radius-pill)] bg-[var(--bg-paper-sunken)] border-2 border-[var(--border-ink)] shadow-[2px_2px_0px_var(--ink-navy)]"
+          className="pointer-events-none hidden lg:block absolute bottom-3 right-10 -rotate-3"
         >
-          <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
-          <span className="dinco-handnote">
-            {profile.location === 'TP. Hồ Chí Minh' ? 'Sài Gòn, VN' : profile.location || 'Sài Gòn, VN'}
-          </span>
+          <TornNote tone="sunken">
+            <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
+            <span className="dinco-handnote">
+              {profile.location === 'TP. Hồ Chí Minh' ? 'Sài Gòn, VN' : profile.location || 'Sài Gòn, VN'}
+            </span>
+          </TornNote>
         </div>
 
         {/* Center Editorial Poster Typography */}

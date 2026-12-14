@@ -1,17 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  /* 1. Color Tokens (DINCO ARCHIVE SYSTEM v1.0) */
-  --bg-paper: #FAF8F2;
+  /* 1. Color Tokens (DINCO ARCHIVE SYSTEM — Crumpled Gray Paper & Torn Note) */
+  --bg-paper: #E6E8EC;
   --bg-sticker: #FFFFFF;
-  --bg-paper-sunken: #F1EDE2;
-  --ink-navy: #152238;
-  --ink-muted: #475569;
+  --bg-paper-sunken: #D7DBE2;
+  --bg-cinema: #0B1120;
+  --ink-navy: #0F172A;
+  --ink-muted: #4B5563;
   --accent-cobalt: #1557C0;
   --accent-cobalt-deep: #0F3F91;
-  --accent-washi: #DBEAFE;
-  --border-ink: #152238;
-  --border-grid: #E2DDD0;
+  --accent-washi: #BFDBFE;
+  --border-ink: #0F172A;
+  --border-grid: #C5CBD6;
   --accent-rec: #DC2626;
 
   /* 2. Typography Tokens (Bộ 3 Font Dinco Scrapbook) */
@@ -63,36 +64,36 @@
   --font-sans: 'Quicksand', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-note: 'Patrick Hand', cursive;
 
-  /* Semantic Color Tokens mapped to Dinco Archive v1.0 */
-  --color-paper-base: #FAF8F2;
+  /* Semantic Color Tokens mapped to Dinco Crumpled Gray Paper & Torn Note */
+  --color-paper-base: #E6E8EC;
   --color-paper-card: #FFFFFF;
-  --color-paper-sunken: #F1EDE2;
-  --color-folder-tint: #DBEAFE;
-  --color-folder-tint-dark: #BFDBFE;
-  --color-surface-base: #FAF8F2;
-  --color-surface-dark: #152238;
+  --color-paper-sunken: #D7DBE2;
+  --color-folder-tint: #BFDBFE;
+  --color-folder-tint-dark: #93C5FD;
+  --color-surface-base: #E6E8EC;
+  --color-surface-dark: #0B1120;
   --color-surface-white: #FFFFFF;
   --color-surface-card: #FFFFFF;
 
-  --color-ink-primary: #152238;
-  --color-ink-secondary: #475569;
-  --color-ink-muted: #475569;
-  --color-text-primary: #152238;
-  --color-text-secondary: #475569;
-  --color-text-muted: #475569;
+  --color-ink-primary: #0F172A;
+  --color-ink-secondary: #4B5563;
+  --color-ink-muted: #4B5563;
+  --color-text-primary: #0F172A;
+  --color-text-secondary: #4B5563;
+  --color-text-muted: #4B5563;
 
   --color-accent-cobalt: #1557C0;
   --color-accent-cobalt-deep: #0F3F91;
-  --color-accent-washi: #DBEAFE;
+  --color-accent-washi: #BFDBFE;
   --color-accent-azure: #1557C0;
   --color-accent-hover: #0F3F91;
   --color-accent-rec: #DC2626;
 
   /* Border Tokens */
-  --color-border-ink: #152238;
-  --color-border-grid: #E2DDD0;
-  --color-border-subtle: rgba(21, 34, 56, 0.12);
-  --color-border-strong: rgba(21, 34, 56, 0.25);
+  --color-border-ink: #0F172A;
+  --color-border-grid: #C5CBD6;
+  --color-border-subtle: rgba(15, 23, 42, 0.12);
+  --color-border-strong: rgba(15, 23, 42, 0.25);
 
   /* Radius Tokens */
   --radius-tag: 6px;
@@ -280,17 +281,86 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Tactile Paper Grain + Subtle Navy Studio Dot Grid */
+/* Crumpled Gray Paper Canvas: subtle multi-angle fold creases + dot studio grid */
 .paper-surface {
   background-color: var(--bg-paper);
   background-image:
-    radial-gradient(rgba(21, 34, 56, 0.055) 1px, transparent 0);
-  background-size: var(--space-lg) var(--space-lg);
+    radial-gradient(ellipse 55% 42% at 16% 18%, rgba(255, 255, 255, 0.42) 0%, transparent 65%),
+    radial-gradient(ellipse 48% 36% at 84% 26%, rgba(15, 23, 42, 0.05) 0%, transparent 62%),
+    radial-gradient(ellipse 60% 45% at 62% 72%, rgba(255, 255, 255, 0.34) 0%, transparent 64%),
+    radial-gradient(ellipse 52% 40% at 22% 84%, rgba(15, 23, 42, 0.045) 0%, transparent 62%),
+    linear-gradient(128deg, transparent 34%, rgba(255, 255, 255, 0.22) 48%, rgba(15, 23, 42, 0.035) 50%, transparent 64%),
+    linear-gradient(38deg, transparent 42%, rgba(15, 23, 42, 0.03) 50%, rgba(255, 255, 255, 0.18) 53%, transparent 66%),
+    radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 0);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    780px 780px,
+    920px 920px,
+    var(--space-lg) var(--space-lg);
 }
 
+/* Fine crumpled paper fiber texture (pointer-events: none, low opacity 0.10 so text stays razor-sharp) */
 .paper-grain-overlay {
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+  opacity: 0.10;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 280 280' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='crumple'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035 0.045' numOctaves='4' seed='7' stitchTiles='stitch' result='folds'/%3E%3CfeDiffuseLighting in='folds' lighting-color='%23ffffff' surfaceScale='1.6' result='lit'%3E%3CfeDistantLight azimuth='48' elevation='58'/%3E%3C/feDiffuseLighting%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='3' stitchTiles='stitch' result='grain'/%3E%3CfeBlend in='lit' in2='grain' mode='multiply'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23crumple)'/%3E%3C/svg%3E");
+  background-size: 360px 360px;
+}
+
+/* Torn Paper Note — outer wrapper casts drop-shadow, inner surface holds clip-path (NEVER box-shadow + clip-path on same node) */
+.dinco-torn-note-wrap {
+  display: inline-flex;
+  filter: drop-shadow(2px 3px 0px var(--ink-navy));
+}
+
+.dinco-torn-note {
+  background-color: var(--bg-sticker);
+  color: var(--ink-navy);
+  clip-path: polygon(
+    0% 6%,
+    3% 1%,
+    7% 5%,
+    12% 0%,
+    18% 4%,
+    24% 1%,
+    31% 5%,
+    38% 0%,
+    46% 4%,
+    53% 1%,
+    61% 5%,
+    68% 0%,
+    76% 4%,
+    84% 1%,
+    91% 5%,
+    96% 1%,
+    100% 6%,
+    99% 94%,
+    95% 99%,
+    89% 95%,
+    82% 100%,
+    74% 96%,
+    66% 99%,
+    58% 95%,
+    50% 100%,
+    42% 96%,
+    34% 99%,
+    26% 95%,
+    18% 100%,
+    11% 96%,
+    5% 99%,
+    0% 94%
+  );
+}
+
+.dinco-torn-note--washi {
+  background-color: var(--accent-washi);
+}
+
+.dinco-torn-note--sunken {
+  background-color: var(--bg-paper-sunken);
 }
 
 .paper-card-shadow {

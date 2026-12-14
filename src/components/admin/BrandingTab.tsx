@@ -102,9 +102,9 @@ export function BrandingTab({ branding, onChange, onMarkUnsaved }: BrandingTabPr
     svg = autoCropSvgViewBox(svg);
 
     if (previewStageDark && currentBranding.invertNavbarColor) {
-      svg = invertSvgColors(svg, '#FAF8F2');
+      svg = invertSvgColors(svg, '#FFFFFF');
     } else if (!previewStageDark && currentBranding.invertNavbarColor) {
-      svg = invertSvgColors(svg, '#152238');
+      svg = invertSvgColors(svg, '#0F172A');
     }
 
     const height = currentBranding.logoHeight || 24;
@@ -126,12 +126,12 @@ export function BrandingTab({ branding, onChange, onMarkUnsaved }: BrandingTabPr
 
   // Live WCAG 4.5:1 Contrast evaluation for Navbar stage
   const contrastReport = useMemo(() => {
-    const bgHex = previewStageDark ? '#152238' : '#FAF8F2';
+    const bgHex = previewStageDark ? '#0B1120' : '#E6E8EC';
     const fgHex = currentBranding.invertNavbarColor
       ? previewStageDark
-        ? '#FAF8F2'
-        : '#152238'
-      : extractPrimarySvgColor(processedNavbarSvg, '#152238');
+        ? '#FFFFFF'
+        : '#0F172A'
+      : extractPrimarySvgColor(processedNavbarSvg, '#0F172A');
     const ratio = getContrastRatio(fgHex, bgHex);
     return {
       fgHex,
@@ -771,13 +771,13 @@ export function BrandingTab({ branding, onChange, onMarkUnsaved }: BrandingTabPr
                 Mô phỏng Navbar &amp; Tương phản
               </span>
 
-              {/* Toggle Dinco Paper / Cinema stage preview */}
+              {/* Toggle Crumpled Gray Paper / Cinema stage preview */}
               <button
                 type="button"
                 onClick={() => setPreviewStageDark(!previewStageDark)}
                 className="text-[10px] font-semibold px-2.5 py-1 rounded-md border border-[var(--border-grid)] bg-[var(--bg-sticker)] text-[var(--ink-navy)] hover:bg-[var(--bg-paper)] cursor-pointer transition-colors"
               >
-                {previewStageDark ? 'Nền giấy kem (#FAF8F2)' : 'Nền Cinema (#152238)'}
+                {previewStageDark ? 'Nền giấy xám (#E6E8EC)' : 'Nền Cinema (#0B1120)'}
               </button>
             </div>
 
@@ -785,8 +785,8 @@ export function BrandingTab({ branding, onChange, onMarkUnsaved }: BrandingTabPr
             <div
               className={`p-5 transition-colors ${
                 previewStageDark
-                  ? 'bg-[#152238] text-[#FAF8F2] border-b border-white/10'
-                  : 'bg-[#FAF8F2] text-[#152238] border-b border-[var(--border-grid)]'
+                  ? 'bg-[#0B1120] text-[#FFFFFF] border-b border-white/10'
+                  : 'bg-[#E6E8EC] text-[#0F172A] border-b border-[var(--border-grid)]'
               }`}
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -806,7 +806,7 @@ export function BrandingTab({ branding, onChange, onMarkUnsaved }: BrandingTabPr
                   {currentBranding.showBrandName && (
                     <span
                       className={`font-display text-base sm:text-lg tracking-[-0.02em] font-extrabold uppercase ${
-                        previewStageDark ? 'text-[#FAF8F2]' : 'text-[#152238]'
+                        previewStageDark ? 'text-[#FFFFFF]' : 'text-[#0F172A]'
                       } ${getLogoShadowClass(currentBranding.logoShadow)}`}
                     >
                       {currentBranding.brandName || 'VINH TRẦN'}
@@ -817,7 +817,7 @@ export function BrandingTab({ branding, onChange, onMarkUnsaved }: BrandingTabPr
                 {/* Clock / Location pill preview */}
                 <div
                   className={`hidden sm:flex items-center gap-1.5 text-xs font-medium ${
-                    previewStageDark ? 'text-[#FAF8F2]/75' : 'text-[#152238]/70'
+                    previewStageDark ? 'text-white/75' : 'text-[#0F172A]/70'
                   }`}
                 >
                   <span>TP.HCM</span>

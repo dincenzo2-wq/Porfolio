@@ -60,29 +60,77 @@ export function SparkleMark({
 }
 
 /**
- * Soft wavy SVG section divider in --accent-cobalt.
+ * Torn Paper Edge SVG section divider (Crumpled Gray Paper & Torn Note theme).
+ * Renders a crisp hand-torn paper strip separating major sections.
  */
-export function WaveDivider({ className = '' }: { className?: string }) {
+export function TornPaperDivider({ className = '' }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={`w-full overflow-hidden leading-none select-none ${className}`}
+      className={`w-full overflow-hidden leading-none select-none pointer-events-none ${className}`}
     >
       <svg
-        viewBox="0 0 1200 32"
+        viewBox="0 0 1200 28"
         fill="none"
         preserveAspectRatio="none"
         className="w-full h-5 sm:h-7"
       >
         <path
-          d="M0 16C75 4 150 28 225 16C300 4 375 28 450 16C525 4 600 28 675 16C750 4 825 28 900 16C975 4 1050 28 1125 16C1162.5 10 1181.25 13 1200 16"
-          stroke="var(--accent-cobalt)"
-          strokeWidth="2.5"
-          strokeLinecap="round"
+          d="M0 14 L24 9 L46 16 L72 8 L98 15 L126 10 L154 17 L184 9 L212 15 L240 8 L272 16 L300 10 L330 15 L360 9 L392 17 L422 10 L452 15 L484 8 L514 16 L544 10 L574 17 L606 9 L636 15 L668 8 L698 16 L728 10 L760 15 L790 9 L822 17 L852 10 L884 15 L916 8 L946 16 L978 10 L1008 17 L1040 9 L1072 15 L1102 8 L1134 16 L1166 10 L1200 14 L1200 28 L0 28 Z"
+          fill="var(--bg-paper-sunken)"
+          opacity="0.65"
+        />
+        <path
+          d="M0 14 L24 9 L46 16 L72 8 L98 15 L126 10 L154 17 L184 9 L212 15 L240 8 L272 16 L300 10 L330 15 L360 9 L392 17 L422 10 L452 15 L484 8 L514 16 L544 10 L574 17 L606 9 L636 15 L668 8 L698 16 L728 10 L760 15 L790 9 L822 17 L852 10 L884 15 L916 8 L946 16 L978 10 L1008 17 L1040 9 L1072 15 L1102 8 L1134 16 L1166 10 L1200 14"
+          stroke="var(--border-ink)"
+          strokeOpacity="0.28"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
         />
       </svg>
     </div>
   );
+}
+
+/**
+ * TornNote: Hand-torn paper scrap for handwritten notes & Hero/Dossier tags.
+ * Separates filter: drop-shadow (outer .dinco-torn-note-wrap) from clip-path
+ * (inner .dinco-torn-note) so shadow is never clipped by clip-path.
+ */
+export function TornNote({
+  children,
+  tone = 'white',
+  className = '',
+  innerClassName = '',
+}: {
+  children: ReactNode;
+  tone?: 'white' | 'washi' | 'sunken';
+  className?: string;
+  innerClassName?: string;
+}) {
+  const toneClass =
+    tone === 'washi'
+      ? 'dinco-torn-note--washi'
+      : tone === 'sunken'
+        ? 'dinco-torn-note--sunken'
+        : '';
+
+  return (
+    <div className={`dinco-torn-note-wrap ${className}`}>
+      <div
+        className={`dinco-torn-note ${toneClass} inline-flex items-center gap-1.5 px-3.5 py-1.5 ${innerClassName}`}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Soft wavy SVG section divider (kept for backward compatibility; prefer TornPaperDivider).
+ */
+export function WaveDivider({ className = '' }: { className?: string }) {
+  return <TornPaperDivider className={className} />;
 }
 
 export function PaperClip({ className = '' }: { className?: string }) {

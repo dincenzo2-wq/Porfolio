@@ -409,12 +409,12 @@ export function ProjectLightbox({
             exit={{ opacity: 0, y: 12, scale: 0.98 }}
             transition={{ duration: 0.35, ease: CINEMA_EASE }}
             onClick={(e) => e.stopPropagation()}
-            className={`relative w-full max-h-[92vh] flex flex-col overflow-hidden rounded-[var(--radius-sticker)] bg-[var(--ink-navy)] text-[var(--bg-sticker)] border-2 border-white/18 shadow-2xl ${
+            className={`relative w-full max-h-[92vh] flex flex-col overflow-hidden rounded-[var(--radius-sticker)] bg-[var(--bg-cinema)] text-[var(--bg-sticker)] border-2 border-white/18 shadow-2xl ${
               isVertical ? 'max-w-4xl' : 'max-w-5xl'
             }`}
           >
             {/* 1. Pinned Top Cinema Header */}
-            <div className="shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-white/14 bg-[var(--ink-navy)]">
+            <div className="shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-white/14 bg-[var(--bg-cinema)]">
               <div className="flex items-center gap-2.5 min-w-0">
                 <span className="px-2.5 py-1 rounded-[var(--radius-tag)] bg-[var(--accent-cobalt)] text-[var(--bg-sticker)] dinco-meta shrink-0">
                   CINEMA MODE

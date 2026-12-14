@@ -7,7 +7,7 @@ import {
   MailboxGraphic,
   SectionFileHeader,
   SparkleMark,
-  WaveDivider,
+  TornPaperDivider,
 } from './TactileProps';
 
 interface ContactMailboxSectionProps {
@@ -60,8 +60,8 @@ export function ContactMailboxSection({
 
   return (
     <section id="lien-he" className="relative pt-4 pb-[var(--space-xl)] sm:pb-[var(--space-2xl)]">
-      {/* Top Cobalt Wavy Divider */}
-      <WaveDivider className="mb-10 sm:mb-14" />
+      {/* Top Torn Paper Divider */}
+      <TornPaperDivider className="mb-10 sm:mb-14" />
 
       <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] space-y-12">
         {/* Manifesto Quote Banner */}
