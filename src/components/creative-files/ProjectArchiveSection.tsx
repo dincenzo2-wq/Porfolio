@@ -83,13 +83,14 @@ function ArchiveProjectCard({
         aria-label={`Mở hồ sơ dự án ${project.title}`}
         className="group block w-full h-full text-left cursor-pointer"
       >
+        {/* Concentric geometry: outer 16px radius + 8px padding (p-2) -> inner 8px radius, zero double border */}
         <StickerSurface
           interactive
-          className="h-full flex flex-col p-2.5 gap-2.5"
+          className="h-full flex flex-col p-2 gap-2.5"
         >
           {/* Media frame: strictly locked aspect-ratio 16/9 or 9/16 + object-cover */}
           <div
-            className={`relative w-full overflow-hidden rounded-[10px] border border-[var(--border-ink)]/15 bg-[var(--ink-navy)] ${
+            className={`relative w-full overflow-hidden rounded-[8px] bg-[var(--ink-navy)] ${
               variant === 'vertical' ? 'aspect-[9/16]' : 'aspect-[16/9]'
             }`}
           >
@@ -116,27 +117,29 @@ function ArchiveProjectCard({
               />
             )}
 
-            {/* Minimal duration badge tucked at bottom-right so top video artwork stays unobstructed */}
+            {/* Minimal duration badge tucked at bottom-right so video artwork stays unobstructed */}
             {durationLabel && (
               <span className="dinco-meta absolute bottom-2 right-2 px-2 py-0.5 rounded-[var(--radius-tag)] bg-[var(--ink-navy)]/82 text-[var(--bg-sticker)] backdrop-blur-xs">
                 {durationLabel}
               </span>
             )}
 
-            {/* Center play indicator on hover */}
-            <div className="absolute inset-0 bg-[var(--ink-navy)]/0 group-hover:bg-[var(--ink-navy)]/25 transition-colors flex items-center justify-center">
-              <span className="w-11 h-11 rounded-full bg-[var(--accent-cobalt)] text-[var(--bg-sticker)] border-2 border-[var(--border-ink)] shadow-md opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100 transition-all duration-[var(--duration-fast)] flex items-center justify-center">
-                {project.videoUrl ? (
-                  <Play className="w-4 h-4 fill-current ml-0.5" />
-                ) : (
-                  <ArrowUpRight className="w-4 h-4" />
-                )}
-              </span>
-            </div>
+            {/* Center play indicator on hover — auto-hides once 200ms preview video starts playing */}
+            {!previewActive && (
+              <div className="absolute inset-0 bg-[var(--ink-navy)]/0 group-hover:bg-[var(--ink-navy)]/22 transition-colors flex items-center justify-center">
+                <span className="w-11 h-11 rounded-full bg-[var(--accent-cobalt)] text-[var(--bg-sticker)] border-2 border-[var(--border-ink)] shadow-md opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100 transition-all duration-[var(--duration-fast)] flex items-center justify-center">
+                  {project.videoUrl ? (
+                    <Play className="w-4 h-4 fill-current ml-0.5" />
+                  ) : (
+                    <ArrowUpRight className="w-4 h-4" />
+                  )}
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Compact 2-Line Footer: optically aligned across 1-line and 2-line titles */}
-          <div className="flex-1 flex flex-col justify-between gap-1.5 px-1 pb-0.5">
+          <div className="flex-1 flex flex-col justify-between gap-1.5 px-1.5 pb-1">
             <h3 className="font-display font-bold text-[15px] sm:text-base text-[var(--ink-navy)] leading-snug line-clamp-2 group-hover:text-[var(--accent-cobalt)] transition-colors">
               {project.title}
             </h3>
@@ -173,7 +176,14 @@ export function ProjectArchiveSection({
     const used = base.filter((c) =>
       visibleProjects.some((p) => isCategoryMatch(p.category, c))
     );
-    return ['Tất cả', ...(used.length > 0 ? used : base)];
+    const names = ['Tất cả', ...(used.length > 0 ? used : base)];
+    return names.map((name) => ({
+      name,
+      count:
+        name === 'Tất cả'
+          ? visibleProjects.length
+          : visibleProjects.filter((p) => isCategoryMatch(p.category, name)).length,
+    }));
   }, [categories, visibleProjects]);
 
   const [activeCategory, setActiveCategory] = useState<string>('Tất cả');
@@ -193,7 +203,7 @@ export function ProjectArchiveSection({
     );
   }, [visibleProjects, activeCategory]);
 
-  // Strict Aspect-Ratio Separation: 16:9 landscape grid vs 9:16 vertical strip
+  // Strict Aspect-Ratio Separation: 16:9 landscape grid vs 9:16 vertical tray
   const landscapeProjects = useMemo(
     () => filteredProjects.filter((p) => !isVerticalProject(p)),
     [filteredProjects]
@@ -215,7 +225,8 @@ export function ProjectArchiveSection({
       id="du-an"
       className="py-[var(--space-xl)] sm:py-[var(--space-2xl)] border-b border-[var(--border-grid)]"
     >
-      <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] space-y-10">
+      <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] space-y-8 sm:space-y-10">
+        {/* Clean header without duplicate right-slot total badge (counts live inside filter pills) */}
         <SectionFileHeader
           fileCode="02"
           tag="tuyển tập phim & reels"
@@ -225,29 +236,31 @@ export function ProjectArchiveSection({
             subtitle ||
             'Phân tách riêng biệt video màn ảnh ngang (16:9) và định dạng dọc Reels/TikTok (9:16). Di chuột để xem nhanh hoặc bấm mở phòng chiếu Cinema Mode.'
           }
-          rightSlot={
-            <div className="dinco-meta px-3 py-1.5 rounded-[var(--radius-tag)] bg-[var(--accent-washi)] text-[var(--accent-cobalt)] border border-[var(--accent-cobalt)]/25 whitespace-nowrap">
-              {String(filteredProjects.length).padStart(2, '0')} tác phẩm
-            </div>
-          }
         />
 
-        {/* Category Filter Tabs — smooth horizontal scroll on mobile, 44px touch height */}
-        <div className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-2 pb-1 sm:pb-0">
-          {filterTabs.map((cat) => {
-            const isSelected = activeCategory === cat;
+        {/* Category Filter Pills — live item counts + crisp tactile sticker borders */}
+        <div className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-2.5 pb-1 sm:pb-0">
+          {filterTabs.map((tab) => {
+            const isSelected = activeCategory === tab.name;
             return (
               <button
-                key={cat}
+                key={tab.name}
                 type="button"
-                onClick={() => handleCategoryChange(cat)}
-                className={`shrink-0 px-4 min-h-[44px] rounded-[var(--radius-pill)] text-xs font-bold transition-all duration-[var(--duration-fast)] cursor-pointer border-2 whitespace-nowrap ${
+                onClick={() => handleCategoryChange(tab.name)}
+                className={`shrink-0 inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-[var(--radius-pill)] text-xs font-bold transition-all duration-[var(--duration-fast)] cursor-pointer border-2 whitespace-nowrap ${
                   isSelected
                     ? 'bg-[var(--accent-cobalt)] text-[var(--bg-sticker)] border-[var(--border-ink)] shadow-[2px_2px_0px_var(--ink-navy)]'
-                    : 'bg-[var(--bg-sticker)] text-[var(--ink-muted)] border-[var(--border-grid)] hover:border-[var(--border-ink)] hover:text-[var(--ink-navy)]'
+                    : 'bg-[var(--bg-sticker)] text-[var(--ink-navy)] border-[var(--border-ink)]/35 hover:border-[var(--border-ink)] hover:-translate-y-0.5 hover:shadow-[2px_2px_0px_var(--ink-navy)]'
                 }`}
               >
-                {cat}
+                <span>{tab.name}</span>
+                <span
+                  className={`tabular-nums text-[11px] font-bold ${
+                    isSelected ? 'text-[var(--accent-washi)]' : 'text-[var(--ink-muted)]'
+                  }`}
+                >
+                  · {tab.count}
+                </span>
               </button>
             );
           })}
@@ -315,9 +328,9 @@ export function ProjectArchiveSection({
               </div>
             )}
 
-            {/* ZONE 2: Dedicated 4-Column Vertical Strip (9:16 Reels / TikTok) — Default 4 items (1 row x 4 cols) */}
+            {/* ZONE 2: Dedicated 4-Column Vertical Reels Shelf inside Sunken Paper Tray (--bg-paper-sunken) */}
             {verticalProjects.length > 0 && (
-              <div className="space-y-[var(--space-lg)] pt-2">
+              <div className="rounded-[var(--radius-sticker)] bg-[var(--bg-paper-sunken)] border border-[var(--border-grid)] p-4 sm:p-6 space-y-[var(--space-lg)]">
                 <div className="flex items-center justify-between gap-3">
                   <div className="inline-flex items-center gap-2">
                     <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
@@ -342,7 +355,7 @@ export function ProjectArchiveSection({
                 </div>
 
                 {verticalProjects.length > VERTICAL_STEP && (
-                  <div className="flex justify-center pt-2">
+                  <div className="flex justify-center pt-1">
                     {remainingVertical > 0 ? (
                       <button
                         type="button"
