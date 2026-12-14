@@ -73,7 +73,7 @@ export function PersonalDossierSection({
           : ['Sony ZV-E1 (4K 10-bit)', 'Ống kính zoom đa dụng'],
     },
     {
-      label: 'Chống rung & Chuyển động',
+      label: 'Chống rung',
       icon: Move,
       items:
         gear?.stabilizer && gear.stabilizer.length > 0
@@ -97,7 +97,10 @@ export function PersonalDossierSection({
   ];
 
   return (
-    <section id="ho-so" className="py-[var(--space-xl)] sm:py-[var(--space-2xl)] border-b border-[var(--border-grid)]">
+    <section
+      id="ho-so"
+      className="py-[var(--space-xl)] sm:py-[var(--space-2xl)] border-b border-[var(--border-grid)]"
+    >
       <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] space-y-10">
         <SectionFileHeader
           fileCode="03"
@@ -107,22 +110,22 @@ export function PersonalDossierSection({
           subtitle="Mở từng trang để xem nhanh phong cách làm việc, kinh nghiệm và bộ công cụ quay dựng của tôi."
         />
 
-        {/* Open 2-Page Tactile Dossier */}
-        <div className="relative rounded-[var(--radius-sticker)] bg-[var(--accent-washi)]/60 border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker)] p-3 sm:p-5">
-          <div className="hidden sm:flex items-center gap-2 mb-3 px-2 dinco-meta text-[var(--ink-muted)]">
+        {/* Open Scrapbook Spread: Unboxed Left Polaroid on Washi + Single Crisp White Sheet on Right */}
+        <div className="relative rounded-[var(--radius-sticker)] bg-[var(--accent-washi)]/65 border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker)] p-4 sm:p-6 lg:p-7">
+          <div className="hidden sm:flex items-center gap-2 mb-5 px-1 dinco-meta text-[var(--ink-muted)]">
             <span>Edition 01: {profile.fullName}</span>
             <SparkleMark className="w-3 h-3 text-[var(--accent-cobalt)]" />
             <span>Quay phim &amp; Dựng phim</span>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-[var(--space-md)] sm:gap-[var(--space-lg)] items-stretch">
-            {/* LEFT SPREAD: 3:4 Portrait Sticker Card */}
-            <div className="lg:col-span-5 rounded-[var(--radius-sticker)] bg-[var(--bg-sticker)] border-2 border-[var(--border-ink)] p-5 sm:p-6 flex flex-col justify-start gap-6 relative">
-              <GridSlot className="mx-auto w-full max-w-[260px] mt-2">
-                <StickerSurface interactive className="relative p-3 pb-5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-[var(--space-lg)] lg:gap-8 items-start">
+            {/* LEFT SPREAD: Polaroid Sticker floats directly on Washi paper (zero nested white box) */}
+            <div className="lg:col-span-5 flex flex-col items-center justify-start gap-5 pt-2">
+              <GridSlot className="w-full max-w-[272px]">
+                <StickerSurface interactive className="relative p-3 pb-4 bg-[var(--bg-sticker)]">
                   <PaperClip className="w-7 h-16 absolute -top-5 right-4 z-10" />
-                  {/* Locked 3:4 aspect ratio */}
-                  <div className="aspect-[3/4] w-full overflow-hidden rounded-[var(--radius-tag)] border border-[var(--border-grid)] bg-[var(--accent-washi)]">
+                  {/* Locked 3:4 aspect ratio, concentric inner radius */}
+                  <div className="aspect-[3/4] w-full overflow-hidden rounded-[8px] bg-[var(--accent-washi)]">
                     {profile.portraitUrl ? (
                       <img
                         src={profile.portraitUrl}
@@ -136,7 +139,7 @@ export function PersonalDossierSection({
                       </div>
                     )}
                   </div>
-                  <div className="mt-3 flex items-center justify-between gap-2">
+                  <div className="mt-3 flex items-center justify-between gap-2 px-0.5">
                     <span className="dinco-handnote truncate">
                       Trên set, {profile.location === 'TP. Hồ Chí Minh' ? 'TP.HCM' : profile.location || 'TP.HCM'}
                     </span>
@@ -147,15 +150,16 @@ export function PersonalDossierSection({
                 </StickerSurface>
               </GridSlot>
 
-              <div className="mt-6 pt-4 border-t border-dashed border-[var(--border-grid)] space-y-2">
-                <div className="flex items-center justify-between text-xs">
+              {/* Compact ledger directly under Polaroid */}
+              <div className="w-full max-w-[272px] pt-4 border-t border-dashed border-[var(--border-ink)]/25 space-y-2">
+                <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-semibold text-[var(--ink-muted)]">Khu vực</span>
                   <span className="inline-flex items-center gap-1 font-bold text-[var(--ink-navy)]">
-                    <MapPin className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
-                    {profile.location || 'TP. Hồ Chí Minh'}
+                    <MapPin className="w-3.5 h-3.5 text-[var(--accent-cobalt)] shrink-0" />
+                    <span>{profile.location || 'TP. Hồ Chí Minh'}</span>
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-semibold text-[var(--ink-muted)]">Hình thức</span>
                   <span className="font-bold text-[var(--ink-navy)]">
                     Quay trực tiếp · Dựng Remote
@@ -164,20 +168,27 @@ export function PersonalDossierSection({
               </div>
             </div>
 
-            {/* RIGHT SPREAD — 3 Smooth Horizontal-Scroll Folder Tabs on Mobile */}
+            {/* RIGHT SPREAD: Segmented Pill Bar + Uniform 4-Corner Rounded White Sheet */}
             <div className="lg:col-span-7 flex flex-col min-w-0">
-              <div className="flex flex-nowrap overflow-x-auto no-scrollbar items-end gap-2 pb-1 sm:pb-0 sm:pl-2">
+              {/* Segmented Pill Bar — synced with Archive filter pills, horizontal scroll on mobile */}
+              <div
+                role="tablist"
+                aria-label="Mục hồ sơ cá nhân"
+                className="flex flex-nowrap overflow-x-auto no-scrollbar items-center gap-2 mb-3 pb-0.5"
+              >
                 {tabs.map((tab) => {
                   const isActive = activeTab === tab.id;
                   return (
                     <button
                       key={tab.id}
                       type="button"
+                      role="tab"
+                      aria-selected={isActive}
                       onClick={() => setActiveTab(tab.id)}
-                      className={`shrink-0 px-4 min-h-[44px] rounded-t-[var(--radius-tag)] border-x-2 border-t-2 dinco-meta transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`shrink-0 px-4 min-h-[44px] rounded-[var(--radius-pill)] border-2 dinco-meta transition-all duration-[var(--duration-fast)] cursor-pointer whitespace-nowrap ${
                         isActive
-                          ? 'bg-[var(--bg-sticker)] border-[var(--border-ink)] text-[var(--accent-cobalt)] relative z-10 sm:-mb-[2px]'
-                          : 'bg-[var(--bg-paper-sunken)] border-[var(--border-grid)] text-[var(--ink-muted)] hover:bg-[var(--bg-sticker)]/80 hover:text-[var(--ink-navy)]'
+                          ? 'bg-[var(--accent-cobalt)] border-[var(--border-ink)] text-[var(--bg-sticker)] shadow-[2px_2px_0px_var(--ink-navy)]'
+                          : 'bg-[var(--bg-sticker)]/90 border-[var(--border-ink)]/30 text-[var(--ink-navy)] hover:border-[var(--border-ink)] hover:-translate-y-0.5'
                       }`}
                     >
                       {tab.label}
@@ -186,16 +197,17 @@ export function PersonalDossierSection({
                 })}
               </div>
 
-              <div className="flex-1 lg:min-h-[540px] rounded-[var(--radius-sticker)] sm:rounded-tl-none bg-[var(--bg-sticker)] border-2 border-[var(--border-ink)] p-5 sm:p-7">
+              {/* Single Crisp White Sheet — 4 balanced corners, stable lg:min-h-[480px] */}
+              <div className="flex-1 lg:min-h-[480px] rounded-[var(--radius-sticker)] bg-[var(--bg-sticker)] border-2 border-[var(--border-ink)] p-5 sm:p-7">
                 <AnimatePresence mode="wait">
                   {activeTab === 'bio' && (
                     <motion.div
                       key="bio"
-                      initial={{ opacity: 0, y: 8 }}
+                      initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -8 }}
-                      transition={{ duration: 0.2 }}
-                      className="space-y-6"
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.18 }}
+                      className="space-y-5"
                     >
                       <div className="space-y-2.5 max-w-[65ch]">
                         <div className="dinco-meta text-[var(--ink-muted)]">
@@ -219,7 +231,7 @@ export function PersonalDossierSection({
                         )}
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-[var(--space-md)] pt-4 border-t border-[var(--border-grid)]">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-[var(--space-md)] pt-4 border-t border-dashed border-[var(--border-grid)]">
                         {coreSkills.map((col) => (
                           <div
                             key={col.group}
@@ -248,11 +260,11 @@ export function PersonalDossierSection({
                   {activeTab === 'experience' && (
                     <motion.div
                       key="experience"
-                      initial={{ opacity: 0, y: 8 }}
+                      initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -8 }}
-                      transition={{ duration: 0.2 }}
-                      className="space-y-6"
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.18 }}
+                      className="space-y-5"
                     >
                       {experience.length > 0 && (
                         <div>
@@ -260,11 +272,11 @@ export function PersonalDossierSection({
                             <Briefcase className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
                             <span>Quá trình làm việc</span>
                           </div>
-                          <div className="space-y-4">
+                          <div className="space-y-3">
                             {experience.map((exp) => (
                               <div
                                 key={exp.id}
-                                className="pb-4 border-b border-dashed border-[var(--border-grid)] last:border-b-0 last:pb-0"
+                                className="pb-3 border-b border-dashed border-[var(--border-grid)] last:border-b-0 last:pb-0"
                               >
                                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                                   <h4 className="font-display font-bold text-base text-[var(--ink-navy)]">
@@ -280,7 +292,7 @@ export function PersonalDossierSection({
                                   </div>
                                 )}
                                 {exp.scope?.trim() && (
-                                  <p className="text-xs sm:text-sm text-[var(--ink-muted)] mt-1.5 leading-relaxed max-w-[65ch]">
+                                  <p className="text-xs sm:text-sm text-[var(--ink-muted)] mt-1 leading-relaxed max-w-[65ch]">
                                     {exp.scope}
                                   </p>
                                 )}
@@ -292,11 +304,11 @@ export function PersonalDossierSection({
 
                       {education.length > 0 && (
                         <div className="pt-4 border-t border-[var(--border-grid)]">
-                          <div className="dinco-meta text-[var(--ink-muted)] mb-3 flex items-center gap-1.5">
+                          <div className="dinco-meta text-[var(--ink-muted)] mb-2.5 flex items-center gap-1.5">
                             <GraduationCap className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
                             <span>Học vấn &amp; Đào tạo</span>
                           </div>
-                          <div className="space-y-3">
+                          <div className="space-y-2.5">
                             {education.map((edu) => (
                               <div key={edu.id} className="flex flex-wrap items-baseline justify-between gap-2">
                                 <div>
@@ -325,13 +337,13 @@ export function PersonalDossierSection({
                   {activeTab === 'gear' && (
                     <motion.div
                       key="gear"
-                      initial={{ opacity: 0, y: 8 }}
+                      initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -8 }}
-                      transition={{ duration: 0.2 }}
-                      className="space-y-6"
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.18 }}
+                      className="space-y-5"
                     >
-                      {/* Compact Gear Checklist */}
+                      {/* Compact Gear Checklist — strictly single-line group headings */}
                       {gearGroups.length > 0 && (
                         <div className="space-y-3">
                           <div className="dinco-meta text-[var(--ink-muted)] flex items-center gap-1.5">
@@ -346,9 +358,9 @@ export function PersonalDossierSection({
                                   key={group.label}
                                   className="p-3.5 rounded-[var(--radius-tag)] bg-[var(--bg-paper)] border border-[var(--border-grid)] space-y-2 flex flex-col"
                                 >
-                                  <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--accent-cobalt)]">
+                                  <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--accent-cobalt)] whitespace-nowrap">
                                     <Icon className="w-3.5 h-3.5 shrink-0" />
-                                    <span>{group.label}</span>
+                                    <span className="truncate">{group.label}</span>
                                   </div>
                                   <ul className="space-y-1">
                                     {group.items.map((item, i) => (
