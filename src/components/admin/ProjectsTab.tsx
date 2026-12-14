@@ -1004,8 +1004,8 @@ export function ProjectsTab({
 
   return (
     <div className="space-y-6">
-      {/* 1. Top Action Bar: Flat row with thin bottom border */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/[0.07] pb-4">
+      {/* 1. Top Action Bar: Flat row with Dinco grid border */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-grid)] pb-4">
         {/* Category Filters */}
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -1013,8 +1013,8 @@ export function ProjectsTab({
             onClick={() => setSelectedCategory('Tất cả')}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
               selectedCategory === 'Tất cả'
-                ? 'bg-[#111111] text-white shadow-xs'
-                : 'bg-white hover:bg-black/5 text-black/70 hover:text-[#111111] border border-black/[0.07] shadow-2xs'
+                ? 'bg-[var(--ink-navy)] text-[var(--bg-sticker)]'
+                : 'bg-[var(--bg-sticker)] hover:bg-[var(--bg-paper-sunken)] text-[var(--ink-muted)] hover:text-[var(--ink-navy)] border border-[var(--border-grid)]'
             }`}
           >
             Tất cả ({projects.length})
@@ -1028,8 +1028,8 @@ export function ProjectsTab({
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                   selectedCategory === cat
-                    ? 'bg-[#111111] text-white shadow-xs'
-                    : 'bg-white hover:bg-black/5 text-black/70 hover:text-[#111111] border border-black/[0.07] shadow-2xs'
+                    ? 'bg-[var(--ink-navy)] text-[var(--bg-sticker)]'
+                    : 'bg-[var(--bg-sticker)] hover:bg-[var(--bg-paper-sunken)] text-[var(--ink-muted)] hover:text-[var(--ink-navy)] border border-[var(--border-grid)]'
                 }`}
               >
                 {cat} ({count})
@@ -1045,7 +1045,7 @@ export function ProjectsTab({
               setCategoryActionSuccess(null);
               setIsCategoryModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-black/60 hover:text-[#111111] bg-black/5 hover:bg-black/10 transition-all cursor-pointer ml-1"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--ink-navy)] bg-[var(--bg-paper-sunken)] hover:bg-[var(--border-grid)]/60 transition-all cursor-pointer ml-1"
             title="Quản lý & Chỉnh sửa phân loại danh mục"
           >
             <Edit3 className="w-3.5 h-3.5" />
@@ -1053,11 +1053,11 @@ export function ProjectsTab({
           </button>
         </div>
 
-        {/* Add Project Button in Midnight Black */}
+        {/* Add Project Button in Dinco Cobalt */}
         <button
           type="button"
           onClick={handleOpenCreate}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#111111] text-white hover:bg-black/85 text-xs font-semibold transition-all shadow-xs shrink-0 cursor-pointer active:scale-98"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[var(--accent-cobalt)] text-white hover:bg-[var(--accent-cobalt-deep)] text-xs font-semibold transition-all shrink-0 cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>Thêm dự án mới</span>
@@ -1621,34 +1621,50 @@ export function ProjectsTab({
                     </div>
                   </div>
 
-                  {/* 3 Technical Meta Columns: Aspect Ratio, Year, Duration */}
+                  {/* 3 Technical Meta Columns: Aspect Ratio (Mandatory), Year, Duration */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
-                    <div className="space-y-1.5 p-3 rounded-xl bg-white border border-black/[0.06]">
-                      <div className="flex items-center justify-between">
-                        <label className="block text-xs font-semibold text-[#111111]">Tỷ lệ khung hình</label>
-                        <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded">
-                          {editingProject.aspectRatio === '9:16' ? 'Dọc Social' : 'Ngang TVC'}
+                    <div className="space-y-2 p-3 rounded-xl bg-[var(--bg-sticker)] border border-[var(--accent-cobalt)]/35">
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="block text-xs font-bold text-[var(--ink-navy)]">
+                          Tỷ lệ khung hình <span className="text-red-600">*</span>
+                        </label>
+                        <span className="text-[10px] font-bold text-[var(--accent-cobalt)] bg-[var(--accent-washi)] px-1.5 py-0.5 rounded">
+                          {editingProject.aspectRatio === '9:16' ? 'Khay 4 cột dọc' : 'Lưới 3 cột ngang'}
                         </span>
                       </div>
-                      <select
-                        value={editingProject.aspectRatio}
-                        onChange={(e) =>
-                          setEditingProject({
-                            ...editingProject,
-                            aspectRatio: e.target.value as AspectRatioType,
-                          })
-                        }
-                        className="w-full px-3 py-2 rounded-lg bg-[#FAFAFC] border border-black/10 text-xs sm:text-sm text-[#111111] focus:bg-white focus:outline-none focus:border-[#111111] focus:ring-2 focus:ring-black/5 transition-all font-medium"
-                      >
-                        <option value="16:9">16:9 (Ngang TVC)</option>
-                        <option value="9:16">9:16 (Dọc Social)</option>
-                      </select>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {(['16:9', '9:16'] as AspectRatioType[]).map((ratio) => {
+                          const active = editingProject.aspectRatio === ratio;
+                          return (
+                            <button
+                              key={ratio}
+                              type="button"
+                              onClick={() =>
+                                setEditingProject({
+                                  ...editingProject,
+                                  aspectRatio: ratio,
+                                })
+                              }
+                              className={`px-2.5 py-2 rounded-lg text-xs font-bold border transition-all cursor-pointer text-center ${
+                                active
+                                  ? 'bg-[var(--ink-navy)] text-[var(--bg-sticker)] border-[var(--ink-navy)]'
+                                  : 'bg-[var(--bg-paper)] text-[var(--ink-muted)] border-[var(--border-grid)] hover:text-[var(--ink-navy)]'
+                              }`}
+                            >
+                              {ratio} {ratio === '16:9' ? 'Ngang' : 'Reels'}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <p className="text-[10px] text-[var(--ink-muted)] leading-snug">
+                        Bắt buộc chọn đúng để phân tuyến chuẩn giữa lưới 16:9 và dải Reels 9:16.
+                      </p>
                     </div>
 
-                    <div className="space-y-1.5 p-3 rounded-xl bg-white border border-black/[0.06]">
+                    <div className="space-y-1.5 p-3 rounded-xl bg-[var(--bg-sticker)] border border-[var(--border-grid)]">
                       <div className="flex items-center justify-between">
-                        <label className="block text-xs font-semibold text-[#111111]">Năm thực hiện</label>
-                        <Calendar className="w-3.5 h-3.5 text-black/40" />
+                        <label className="block text-xs font-semibold text-[var(--ink-navy)]">Năm thực hiện</label>
+                        <Calendar className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
                       </div>
                       <input
                         type="text"
@@ -1657,14 +1673,14 @@ export function ProjectsTab({
                           setEditingProject({ ...editingProject, year: e.target.value })
                         }
                         placeholder="2025"
-                        className="w-full px-3 py-2 rounded-lg bg-[#FAFAFC] border border-black/10 text-xs sm:text-sm text-[#111111] focus:bg-white focus:outline-none focus:border-[#111111] focus:ring-2 focus:ring-black/5 transition-all font-medium"
+                        className="w-full px-3 py-2 rounded-lg bg-[var(--bg-paper)] border border-[var(--border-grid)] text-xs sm:text-sm text-[var(--ink-navy)] focus:bg-[var(--bg-sticker)] focus:outline-none focus:border-[var(--accent-cobalt)] focus:ring-2 focus:ring-[var(--accent-cobalt)]/15 transition-all font-medium"
                       />
                     </div>
 
-                    <div className="space-y-1.5 p-3 rounded-xl bg-white border border-black/[0.06]">
+                    <div className="space-y-1.5 p-3 rounded-xl bg-[var(--bg-sticker)] border border-[var(--border-grid)]">
                       <div className="flex items-center justify-between">
-                        <label className="block text-xs font-semibold text-[#111111]">Thời lượng video</label>
-                        <Clock className="w-3.5 h-3.5 text-black/40" />
+                        <label className="block text-xs font-semibold text-[var(--ink-navy)]">Thời lượng video</label>
+                        <Clock className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
                       </div>
                       <input
                         type="text"
@@ -1673,32 +1689,71 @@ export function ProjectsTab({
                           setEditingProject({ ...editingProject, duration: e.target.value })
                         }
                         placeholder="00:30, 04:14..."
-                        className="w-full px-3 py-2 rounded-lg bg-[#FAFAFC] border border-black/10 text-xs sm:text-sm text-[#111111] focus:bg-white focus:outline-none focus:border-[#111111] focus:ring-2 focus:ring-black/5 transition-all font-medium font-mono"
+                        className="w-full px-3 py-2 rounded-lg bg-[var(--bg-paper)] border border-[var(--border-grid)] text-xs sm:text-sm text-[var(--ink-navy)] focus:bg-[var(--bg-sticker)] focus:outline-none focus:border-[var(--accent-cobalt)] focus:ring-2 focus:ring-[var(--accent-cobalt)]/15 transition-all font-medium font-mono"
                       />
                     </div>
                   </div>
                 </div>
 
                 {/* KHỐI 2: ĐƯỜNG LINK VIDEO (YOUTUBE / DROPBOX / MP4) */}
-                <div className="rounded-2xl border border-black/[0.08] bg-[#F9F9FB] p-5 sm:p-6 space-y-4">
-                  <div className="flex items-center justify-between pb-3 border-b border-black/[0.06]">
+                <div className="rounded-2xl border border-[var(--border-grid)] bg-[var(--bg-paper)] p-5 sm:p-6 space-y-4">
+                  <div className="flex items-center justify-between pb-3 border-b border-[var(--border-grid)]">
                     <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-black/5 flex items-center justify-center text-[#111111]">
+                      <span className="w-6 h-6 rounded-lg bg-[var(--accent-washi)] flex items-center justify-center text-[var(--accent-cobalt)]">
                         <Film className="w-3.5 h-3.5" />
                       </span>
-                      <h3 className="font-semibold text-sm text-[#111111] tracking-tight">
+                      <h3 className="font-semibold text-sm text-[var(--ink-navy)] tracking-tight">
                         Đường link Video &amp; Trình phát
                       </h3>
                     </div>
-                    <span className="bg-black/5 text-black/65 px-2.5 py-0.5 rounded-md text-[11px] font-medium shrink-0">
+                    <span className="bg-[var(--bg-sticker)] text-[var(--ink-muted)] border border-[var(--border-grid)] px-2.5 py-0.5 rounded-md text-[11px] font-medium shrink-0">
                       Hỗ trợ YouTube / Drive / Dropbox / MP4
                     </span>
                   </div>
 
                   <div className="space-y-2">
-                    <label className="block text-xs font-semibold text-[#111111]">
-                      Đường link Video (YouTube / Vimeo / Google Drive / Dropbox / MP4)
-                    </label>
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <label className="block text-xs font-semibold text-[var(--ink-navy)]">
+                        Đường link Video (YouTube / Vimeo / Google Drive / Dropbox / MP4)
+                      </label>
+                      {(() => {
+                        const rawUrl = (editingProject.videoUrl || '').trim();
+                        if (!rawUrl) {
+                          return (
+                            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[var(--bg-paper-sunken)] text-[var(--ink-muted)]">
+                              Chưa có URL video
+                            </span>
+                          );
+                        }
+                        const parsed = parseVideoUrl(rawUrl);
+                        if (parsed.type === 'none') {
+                          return (
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300">
+                              URL chưa nhận diện được
+                            </span>
+                          );
+                        }
+                        const sourceLabel =
+                          parsed.type === 'youtube'
+                            ? parsed.isShorts
+                              ? 'Hợp lệ · YouTube Shorts'
+                              : 'Hợp lệ · YouTube'
+                            : parsed.type === 'vimeo'
+                              ? 'Hợp lệ · Vimeo'
+                              : parsed.type === 'gdrive'
+                                ? 'Hợp lệ · Google Drive'
+                                : parsed.type === 'vk'
+                                  ? 'Hợp lệ · VK Video'
+                                  : parsed.isDropbox
+                                    ? 'Hợp lệ · Dropbox MP4'
+                                    : 'Hợp lệ · Direct MP4 / R2';
+                        return (
+                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                            {sourceLabel}
+                          </span>
+                        );
+                      })()}
+                    </div>
                     <input
                       type="text"
                       inputMode="url"
@@ -1706,9 +1761,9 @@ export function ProjectsTab({
                       onChange={(e) => handleVideoUrlChange(e.target.value)}
                       onBlur={(e) => handleVideoUrlChange(e.target.value)}
                       placeholder="https://youtu.be/... hoặc Dropbox MP4 / link file MP4 từ Cloudflare R2"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-black/10 text-xs sm:text-sm text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-2 focus:ring-black/5 transition-all font-mono"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-sticker)] border border-[var(--border-grid)] text-xs sm:text-sm text-[var(--ink-navy)] focus:outline-none focus:border-[var(--accent-cobalt)] focus:ring-2 focus:ring-[var(--accent-cobalt)]/15 transition-all font-mono"
                     />
-                    <p className="text-[11px] text-black/50 leading-relaxed">
+                    <p className="text-[11px] text-[var(--ink-muted)] leading-relaxed">
                       Hỗ trợ <strong>YouTube</strong> (tự nhận diện 9:16 Shorts &amp; tự lấy ảnh bìa HD 0MB dung lượng), <strong>Dropbox MP4</strong> (trình phát Plyr), <strong>Vimeo</strong>, <strong>Google Drive</strong> và file <strong>.mp4 / .webm</strong> trực tiếp.
                     </p>
                   </div>

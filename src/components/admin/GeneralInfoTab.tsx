@@ -23,6 +23,7 @@ import {
   Clapperboard,
   Layers,
   ArrowUpRight,
+  ChevronDown,
 } from 'lucide-react';
 import type { SiteProfileData } from '../../types/portfolio';
 import { parseVideoUrl, formatVideoDuration } from '../../utils/videoEmbed';
@@ -36,13 +37,41 @@ interface GeneralInfoTabProps {
 
 const NAV_SECTIONS = [
   { id: 'section-identity', num: '01', label: 'Định danh & Bio' },
-  { id: 'section-hero-media', num: '02', label: 'Nền Hero & Media' },
-  { id: 'section-contact', num: '03', label: 'Kênh liên hệ' },
-  { id: 'section-copy-footer', num: '04', label: 'Dòng dẫn & Footer' },
-  { id: 'section-marquee', num: '05', label: 'Logo Đối tác' },
+  { id: 'section-contact', num: '02', label: 'Kênh liên hệ' },
+  { id: 'section-copy-footer', num: '03', label: 'Dòng dẫn & Footer' },
+  { id: 'section-marquee', num: '04', label: 'Logo Đối tác' },
+  { id: 'section-hero-media', num: '05', label: 'Showreel dự phòng' },
 ];
 
+function CharCounterBadge({
+  current,
+  recommendedMax,
+}: {
+  current: number;
+  recommendedMax: number;
+}) {
+  const isOver = current > recommendedMax;
+  return (
+    <span
+      className={`dinco-meta px-2 py-0.5 rounded-[var(--radius-tag)] transition-colors ${
+        isOver
+          ? 'bg-amber-100 text-amber-900 border border-amber-300'
+          : 'bg-[var(--bg-paper-sunken)] text-[var(--ink-muted)]'
+      }`}
+      title={
+        isOver
+          ? `Vượt mức khuyến nghị ${recommendedMax} ký tự theo DESIGN.md (cảnh báo mềm, vẫn lưu bình thường)`
+          : `Mức khuyến nghị ≤ ${recommendedMax} ký tự`
+      }
+    >
+      {current}/{recommendedMax}
+      {isOver ? ' · Hơi dài' : ''}
+    </span>
+  );
+}
+
 export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
+  const [showAdvancedHeroMedia, setShowAdvancedHeroMedia] = useState(false);
   const currentVideoUrl = profile.showreelUrl || profile.heroBgUrl || '/videos/dem-khong-ngu.mp4';
   const startSec = Math.max(0, profile.heroVideoStart ?? 0);
   const endSec = Math.max(startSec + 1, profile.heroVideoEnd ?? (startSec + 15));
@@ -642,63 +671,61 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
   };
 
   const inputClass =
-    'w-full bg-[#F9F9FB] border border-black/10 rounded-xl px-4 py-2.5 text-sm text-[#111111] focus:bg-white focus:border-[#111111] focus:ring-2 focus:ring-black/5 focus:outline-none transition-all placeholder:text-black/35';
+    'w-full bg-[var(--bg-paper)] border border-[var(--border-grid)] rounded-[var(--radius-tag)] px-4 py-2.5 text-sm text-[var(--ink-navy)] focus:bg-[var(--bg-sticker)] focus:border-[var(--accent-cobalt)] focus:outline-none transition-all placeholder:text-[var(--ink-muted)]/50';
   const textareaClass =
-    'w-full bg-[#F9F9FB] border border-black/10 rounded-xl px-4 py-3 text-sm text-[#111111] leading-relaxed min-h-[110px] resize-y focus:bg-white focus:border-[#111111] focus:ring-2 focus:ring-black/5 focus:outline-none transition-all placeholder:text-black/35';
-  const labelClass = 'text-xs font-bold uppercase tracking-wider text-[#111111]';
-  const helperClass = 'text-[11px] text-black/55 mt-1.5';
+    'w-full bg-[var(--bg-paper)] border border-[var(--border-grid)] rounded-[var(--radius-tag)] px-4 py-3 text-sm text-[var(--ink-navy)] leading-relaxed min-h-[110px] resize-y focus:bg-[var(--bg-sticker)] focus:border-[var(--accent-cobalt)] focus:outline-none transition-all placeholder:text-[var(--ink-muted)]/50';
+  const labelClass = 'dinco-meta text-[var(--ink-navy)]';
+  const helperClass = 'text-xs text-[var(--ink-muted)] mt-1.5';
 
   return (
-    <div className="w-full py-4 space-y-7">
+    <div className="w-full py-2 space-y-6">
       {/* Quick Jump Anchor Pill Bar */}
-      <div className="sticky top-[68px] z-20 -mx-2 px-2 py-2.5 bg-white/90 backdrop-blur-md border-b border-black/[0.06] flex items-center justify-between gap-3 shadow-xs">
-        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5">
-          <span className="text-[11px] font-bold text-black/40 uppercase tracking-wider mr-1 hidden sm:inline">
-            Chuyển nhanh:
+      <div className="flex flex-wrap items-center justify-between gap-3 py-2 border-b border-[var(--border-grid)]">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <span className="dinco-meta text-[var(--ink-muted)] mr-1 hidden sm:inline">
+            Đi nhanh:
           </span>
           {NAV_SECTIONS.map((sec) => (
             <button
               key={sec.id}
               type="button"
-              onClick={() => scrollToSection(sec.id)}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold text-black/70 bg-[#F4F4F6] hover:bg-black/10 hover:text-black shrink-0 transition-all cursor-pointer flex items-center gap-1.5 active:scale-98"
+              onClick={() => {
+                if (sec.id === 'section-hero-media') setShowAdvancedHeroMedia(true);
+                scrollToSection(sec.id);
+              }}
+              className="px-3 py-1.5 rounded-[var(--radius-pill)] text-xs font-bold text-[var(--ink-muted)] bg-[var(--bg-sticker)] border border-[var(--border-grid)] hover:border-[var(--accent-cobalt)] hover:text-[var(--accent-cobalt)] shrink-0 transition-colors cursor-pointer flex items-center gap-1.5"
             >
-              <span className="font-mono text-[10px] text-black/45">{sec.num}</span>
+              <span className="dinco-meta text-[var(--accent-cobalt)]">{sec.num}</span>
               <span>{sec.label}</span>
             </button>
           ))}
-        </div>
-        <div className="hidden lg:flex items-center gap-2 shrink-0">
-          <span className="text-[11px] font-medium text-black/50 bg-black/[0.04] px-2.5 py-1 rounded-full">
-            Tab 1 · Cấu hình thương hiệu
-          </span>
         </div>
       </div>
 
       {/* 01. ĐỊNH DANH & HỒ SƠ NĂNG LỰC */}
       <section
         id="section-identity"
-        className="scroll-mt-36 bg-white rounded-2xl border border-black/[0.07] p-6 sm:p-8 shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-6"
+        className="scroll-mt-24 bg-[var(--bg-sticker)] rounded-[var(--radius-sticker)] border border-[var(--border-grid)] p-6 sm:p-7 space-y-6"
       >
         {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-5 border-b border-black/[0.07]">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-[var(--border-grid)]">
           <div className="space-y-1">
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#111111] text-white font-mono text-xs font-bold shrink-0">
+              <span className="inline-flex items-center justify-center w-7 h-7 rounded-[var(--radius-tag)] bg-[var(--accent-washi)] text-[var(--accent-cobalt)] dinco-meta shrink-0">
                 01
               </span>
-              <h2 className="font-bricolage text-base sm:text-lg font-bold text-[#111111] uppercase tracking-tight">
+              <h2 className="font-display text-lg font-bold text-[var(--ink-navy)]">
                 Định danh &amp; Hồ sơ Năng lực
               </h2>
             </div>
-            <p className="text-xs text-black/60 leading-relaxed pl-9.5">
+            <p className="text-xs text-[var(--ink-muted)] leading-relaxed pl-9.5">
               Tên nghệ danh chính, định danh chuyên môn và lời tựa năng lực xuất hiện tại thanh điều hướng &amp; mở đầu Hero.
             </p>
           </div>
           <div className="pl-9.5 sm:pl-0 shrink-0">
-            <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-black/[0.04] text-black/70 border border-black/[0.06] flex items-center gap-1">
-              <User className="w-3 h-3 text-[#2563EB]" />
-              Hiển thị: Header &amp; Hero
+            <span className="dinco-meta px-2.5 py-1 rounded-[var(--radius-pill)] bg-[var(--bg-paper-sunken)] text-[var(--ink-navy)] border border-[var(--border-grid)] inline-flex items-center gap-1.5">
+              <User className="w-3 h-3 text-[var(--accent-cobalt)]" />
+              Header &amp; Hero
             </span>
           </div>
         </div>
@@ -707,14 +734,12 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
         <div className="space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
-              <div className="flex items-center justify-between mb-1.5">
+              <div className="flex items-center justify-between gap-2 mb-1.5">
                 <label className={labelClass}>Tên nghệ danh chính (Headline)</label>
-                <span className="text-[10px] font-medium text-black/45 bg-black/[0.04] px-2 py-0.5 rounded">
-                  Header &amp; Title
-                </span>
+                <CharCounterBadge current={(profile.fullName || '').length} recommendedMax={60} />
               </div>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-black/40">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--ink-muted)]">
                   <User className="w-4 h-4" />
                 </div>
                 <input
@@ -722,21 +747,19 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                   value={profile.fullName}
                   onChange={(e) => onChange({ fullName: e.target.value })}
                   className={`${inputClass} pl-10 font-bold`}
-                  placeholder="QUỐC VINH®"
+                  placeholder="Trần Quốc Vinh"
                 />
               </div>
-              <p className={helperClass}>Chữ hoa nhận diện nổi bật tại đỉnh trang chủ và thanh menu.</p>
+              <p className={helperClass}>Tên nhận diện xuất hiện tại đỉnh trang chủ và thanh điều hướng.</p>
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1.5">
+              <div className="flex items-center justify-between gap-2 mb-1.5">
                 <label className={labelClass}>Định danh chuyên môn (Role Title)</label>
-                <span className="text-[10px] font-medium text-black/45 bg-black/[0.04] px-2 py-0.5 rounded">
-                  Hero Subtitle
-                </span>
+                <CharCounterBadge current={(profile.roleTitle || '').length} recommendedMax={60} />
               </div>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-black/40">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--ink-muted)]">
                   <Briefcase className="w-4 h-4" />
                 </div>
                 <input
@@ -753,11 +776,9 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1">
             <div>
-              <div className="flex items-center justify-between mb-1.5">
+              <div className="flex items-center justify-between gap-2 mb-1.5">
                 <label className={labelClass}>Định vị năng lực (Positioning)</label>
-                <span className="text-[10px] font-medium text-black/45 bg-black/[0.04] px-2 py-0.5 rounded">
-                  Hero Intro
-                </span>
+                <CharCounterBadge current={(profile.positioning || '').length} recommendedMax={120} />
               </div>
               <textarea
                 rows={4}
@@ -770,11 +791,9 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1.5">
+              <div className="flex items-center justify-between gap-2 mb-1.5">
                 <label className={labelClass}>Cam kết tiến độ (Bio Detail)</label>
-                <span className="text-[10px] font-medium text-black/45 bg-black/[0.04] px-2 py-0.5 rounded">
-                  Hero Detail
-                </span>
+                <CharCounterBadge current={(profile.bioDetail || '').length} recommendedMax={280} />
               </div>
               <textarea
                 rows={4}
@@ -783,36 +802,59 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                 className={textareaClass}
                 placeholder="Quy trình làm việc thực chiến, đáp ứng brief chuẩn xác. Nhận brief và xuất bản nháp nhanh trong 24–48h."
               />
-              <p className={helperClass}>Cam kết về quy trình làm việc, tốc độ trả bản nháp và nghiệm thu.</p>
+              <p className={helperClass}>Khuyến nghị ≤ 280 ký tự theo DESIGN.md để hiển thị gọn trên Hồ sơ cá nhân.</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 02. CHẾ ĐỘ NỀN HERO TRANG CHỦ & MEDIA */}
+      {/* 05 (Collapsed Accordion by default): CÀI ĐẶT NÂNG CAO / NỀN HERO & SHOWREEL DỰ PHÒNG */}
       <section
         id="section-hero-media"
-        className="scroll-mt-36 bg-white rounded-2xl border border-black/[0.07] p-6 sm:p-8 shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-6"
+        className="scroll-mt-24 bg-[var(--bg-sticker)] rounded-[var(--radius-sticker)] border border-[var(--border-grid)] overflow-hidden"
       >
-        {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-5 border-b border-black/[0.07]">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2.5">
-              <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#111111] text-white font-mono text-xs font-bold shrink-0">
-                02
-              </span>
-              <h2 className="font-bricolage text-base sm:text-lg font-bold text-[#111111] uppercase tracking-tight">
-                Chế độ Nền Hero trang chủ
-              </h2>
+        <button
+          type="button"
+          onClick={() => setShowAdvancedHeroMedia((v) => !v)}
+          aria-expanded={showAdvancedHeroMedia}
+          className="w-full px-6 py-4 flex items-center justify-between gap-4 text-left hover:bg-[var(--bg-paper)]/70 transition-colors cursor-pointer"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="inline-flex items-center justify-center w-7 h-7 rounded-[var(--radius-tag)] bg-[var(--bg-paper-sunken)] text-[var(--ink-muted)] dinco-meta shrink-0">
+              05
+            </span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-display text-base font-bold text-[var(--ink-navy)]">
+                  Cài đặt nâng cao · Nền Hero &amp; Showreel dự phòng
+                </h2>
+                <span className="dinco-meta px-2 py-0.5 rounded-[var(--radius-pill)] bg-[var(--bg-paper-sunken)] text-[var(--ink-muted)]">
+                  Dự phòng (D1/R2)
+                </span>
+              </div>
+              <p className="text-xs text-[var(--ink-muted)] mt-0.5 truncate">
+                Trang chủ hiện dùng Editorial Poster + Dải ảnh trượt; bấm để mở chỉnh sửa video/poster dự phòng.
+              </p>
             </div>
-            <p className="text-xs text-black/60 leading-relaxed pl-9.5">
-              Lựa chọn 1 trong 2: Ảnh bìa tĩnh nghệ thuật HOẶC Video loop showreel (16:9). Tự động nén WebP &amp; tối ưu 0ms.
-            </p>
           </div>
-          <div className="flex items-center gap-2 flex-wrap pl-9.5 sm:pl-0 shrink-0">
-            <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 border border-emerald-500/20 flex items-center gap-1">
-              <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-              Upload Cloudflare R2
+          <ChevronDown
+            className={`w-5 h-5 text-[var(--ink-muted)] shrink-0 transition-transform duration-200 ${
+              showAdvancedHeroMedia ? 'rotate-180' : ''
+            }`}
+          />
+        </button>
+
+        {showAdvancedHeroMedia && (
+          <div className="px-6 sm:px-7 pb-7 pt-4 border-t border-[var(--border-grid)] space-y-6">
+            {/* Section Header */}
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-[var(--border-grid)]">
+              <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
+                Lựa chọn 1 trong 2: Ảnh bìa tĩnh nghệ thuật HOẶC Video loop showreel (16:9). Tự động nén WebP &amp; tối ưu 0ms.
+              </p>
+              <div className="flex items-center gap-2 flex-wrap shrink-0">
+                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 border border-emerald-500/20 flex items-center gap-1">
+                  <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                  Upload Cloudflare R2
             </span>
             <span
               className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${
@@ -1236,31 +1278,33 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
             <span className="font-medium">{posterCaptureError}</span>
           </div>
         )}
+          </div>
+        )}
       </section>
 
-      {/* 03. THÔNG TIN LIÊN HỆ & ĐỊA BÀN HOẠT ĐỘNG */}
+      {/* 02. THÔNG TIN LIÊN HỆ & ĐỊA BÀN HOẠT ĐỘNG */}
       <section
         id="section-contact"
-        className="scroll-mt-36 bg-white rounded-2xl border border-black/[0.07] p-6 sm:p-8 shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-6"
+        className="scroll-mt-32 bg-[var(--bg-sticker)] rounded-2xl border border-[var(--border-grid)] p-6 sm:p-8 space-y-6"
       >
         {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-5 border-b border-black/[0.07]">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-5 border-b border-[var(--border-grid)]">
           <div className="space-y-1">
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#111111] text-white font-mono text-xs font-bold shrink-0">
-                03
+              <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[var(--ink-navy)] text-[var(--bg-sticker)] font-mono text-xs font-bold shrink-0">
+                02
               </span>
-              <h2 className="font-bricolage text-base sm:text-lg font-bold text-[#111111] uppercase tracking-tight">
+              <h2 className="font-display text-lg font-bold text-[var(--ink-navy)] tracking-tight">
                 Kênh liên hệ &amp; Địa bàn hoạt động
               </h2>
             </div>
-            <p className="text-xs text-black/60 leading-relaxed pl-9.5">
+            <p className="text-xs text-[var(--ink-muted)] leading-relaxed pl-9.5">
               Xuất hiện tại thanh điều hướng Navbar, khối chân trang Footer và hộp thoại gửi brief nhanh khi đối tác bấm nút liên hệ.
             </p>
           </div>
           <div className="pl-9.5 sm:pl-0 shrink-0">
-            <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-black/[0.04] text-black/70 border border-black/[0.06] flex items-center gap-1">
-              <Mail className="w-3 h-3 text-[#2563EB]" />
+            <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[var(--bg-paper-sunken)] text-[var(--ink-navy)] border border-[var(--border-grid)] flex items-center gap-1">
+              <Mail className="w-3 h-3 text-[var(--accent-cobalt)]" />
               Navbar · Footer · Modal
             </span>
           </div>
@@ -1358,30 +1402,30 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
         </div>
       </section>
 
-      {/* 04. DÒNG DẪN & KHỐI CHỐT FOOTER */}
+      {/* 03. DÒNG DẪN & KHỐI CHỐT FOOTER */}
       <section
         id="section-copy-footer"
-        className="scroll-mt-36 bg-white rounded-2xl border border-black/[0.07] p-6 sm:p-8 shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-6"
+        className="scroll-mt-32 bg-[var(--bg-sticker)] rounded-2xl border border-[var(--border-grid)] p-6 sm:p-8 space-y-6"
       >
         {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-5 border-b border-black/[0.07]">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-5 border-b border-[var(--border-grid)]">
           <div className="space-y-1">
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#111111] text-white font-mono text-xs font-bold shrink-0">
-                04
+              <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[var(--ink-navy)] text-[var(--bg-sticker)] font-mono text-xs font-bold shrink-0">
+                03
               </span>
-              <h2 className="font-bricolage text-base sm:text-lg font-bold text-[#111111] uppercase tracking-tight">
+              <h2 className="font-display text-lg font-bold text-[var(--ink-navy)] tracking-tight">
                 Dòng dẫn &amp; Khối chốt Footer
               </h2>
             </div>
-            <p className="text-xs text-black/60 leading-relaxed pl-9.5">
+            <p className="text-xs text-[var(--ink-muted)] leading-relaxed pl-9.5">
               Tinh chỉnh lời tựa cho danh mục Dự án, Dịch vụ Agency và lời kêu gọi kèm cam kết báo giá ở khối chân trang.
             </p>
           </div>
           <div className="pl-9.5 sm:pl-0 shrink-0">
-            <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-black/[0.04] text-black/70 border border-black/[0.06] flex items-center gap-1">
-              <Sparkles className="w-3 h-3 text-[#2563EB]" />
-              Kèm Live Dark Preview
+            <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[var(--bg-paper-sunken)] text-[var(--ink-navy)] border border-[var(--border-grid)] flex items-center gap-1">
+              <Sparkles className="w-3 h-3 text-[var(--accent-cobalt)]" />
+              Kèm Live Preview
             </span>
           </div>
         </div>
@@ -1393,12 +1437,12 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className={labelClass}>Lời tựa mục &quot;DỰ ÁN ĐÃ THỰC HIỆN&quot;</label>
-                <span className="text-[10px] font-medium text-black/45 bg-black/[0.04] px-2 py-0.5 rounded">
+                <span className="text-[10px] font-medium text-[var(--ink-muted)] bg-[var(--bg-paper-sunken)] px-2 py-0.5 rounded">
                   Mục Dự án
                 </span>
               </div>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-black/40">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--ink-muted)]">
                   <Clapperboard className="w-4 h-4" />
                 </div>
                 <input
@@ -1414,12 +1458,12 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className={labelClass}>Lời tựa mục &quot;3 ĐẦU VIỆC THỰC CHIẾN&quot;</label>
-                <span className="text-[10px] font-medium text-black/45 bg-black/[0.04] px-2 py-0.5 rounded">
+                <span className="text-[10px] font-medium text-[var(--ink-muted)] bg-[var(--bg-paper-sunken)] px-2 py-0.5 rounded">
                   Mục Agency
                 </span>
               </div>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-black/40">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--ink-muted)]">
                   <Layers className="w-4 h-4" />
                 </div>
                 <input
@@ -1434,16 +1478,14 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
           </div>
 
           {/* Khối chốt Footer CTA */}
-          <div className="pt-2 border-t border-black/[0.07] space-y-4">
+          <div className="pt-2 border-t border-[var(--border-grid)] space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
               {/* Cột trái: Form nhập Footer CTA */}
               <div className="md:col-span-6 space-y-4">
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className={labelClass}>Tiêu đề khối chốt dự án (Footer CTA)</label>
-                    <span className="text-[10px] font-medium text-black/45 bg-black/[0.04] px-2 py-0.5 rounded">
-                      Chân trang
-                    </span>
+                    <CharCounterBadge current={(profile.footerTitle || '').length} recommendedMax={60} />
                   </div>
                   <input
                     type="text"
@@ -1457,9 +1499,7 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className={labelClass}>Mô tả cam kết báo giá (Footer CTA)</label>
-                    <span className="text-[10px] font-medium text-black/45 bg-black/[0.04] px-2 py-0.5 rounded">
-                      Cam kết 2h
-                    </span>
+                    <CharCounterBadge current={(profile.footerDescription || '').length} recommendedMax={220} />
                   </div>
                   <textarea
                     rows={3}
@@ -1476,9 +1516,7 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className={labelClass}>Trạng thái nhận lịch (Navbar Badge)</label>
-                    <span className="text-[10px] font-medium text-[#2563EB] bg-[#2563EB]/10 px-2 py-0.5 rounded">
-                      Mới
-                    </span>
+                    <CharCounterBadge current={(profile.availabilityText || '').length} recommendedMax={45} />
                   </div>
                   <input
                     type="text"
@@ -1492,9 +1530,7 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className={labelClass}>Câu tuyên ngôn làm nghề (Manifesto)</label>
-                    <span className="text-[10px] font-medium text-[#2563EB] bg-[#2563EB]/10 px-2 py-0.5 rounded">
-                      Mới
-                    </span>
+                    <CharCounterBadge current={(profile.manifestoQuote || '').length} recommendedMax={180} />
                   </div>
                   <textarea
                     rows={2}
@@ -1506,11 +1542,11 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                 </div>
               </div>
 
-              {/* Cột phải: Live Dark Preview mô phỏng chân trang thực tế */}
+              {/* Cột phải: Live Preview mô phỏng chân trang thực tế */}
               <div className="md:col-span-6">
-                <div className="p-5 rounded-2xl bg-[#0C0C0F] border border-white/10 text-white space-y-3.5 shadow-md">
-                  <div className="flex items-center justify-between text-[11px] text-white/50 border-b border-white/10 pb-2.5">
-                    <span className="font-mono uppercase tracking-wider text-[10px] text-white/40">
+                <div className="p-5 rounded-2xl bg-[var(--ink-navy)] border border-[var(--border-grid)] text-[var(--bg-paper)] space-y-3.5">
+                  <div className="flex items-center justify-between text-[11px] text-white/60 border-b border-white/10 pb-2.5">
+                    <span className="dinco-meta text-[10px] text-white/55">
                       Mô phỏng hiển thị Chân trang (Live Preview)
                     </span>
                     <span className="inline-flex items-center gap-1.5 text-emerald-400 font-medium text-[10px]">
@@ -1520,21 +1556,21 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                   </div>
 
                   <div className="space-y-1.5 py-1">
-                    <h4 className="font-bricolage text-base sm:text-lg font-bold tracking-tight text-white uppercase leading-snug">
+                    <h4 className="font-display text-base sm:text-lg font-bold tracking-tight text-white uppercase leading-snug">
                       {profile.footerTitle || 'GỬI BRIEF DỰ ÁN CỦA BẠN'}
                     </h4>
-                    <p className="text-xs text-white/70 leading-relaxed">
+                    <p className="text-xs text-white/75 leading-relaxed">
                       {profile.footerDescription ||
                         'Báo giá rõ theo từng hạng mục trong 2 giờ. Hỗ trợ nhận file dựng từ xa (Remote) hoặc đi quay trực tiếp tại TP.HCM.'}
                     </p>
                   </div>
 
                   <div className="pt-2 flex items-center justify-between border-t border-white/10">
-                    <div className="px-3.5 py-1.5 rounded-lg bg-white text-[#111111] font-bold text-xs inline-flex items-center gap-1.5 shadow-sm">
+                    <div className="px-3.5 py-1.5 rounded-lg bg-[var(--bg-paper)] text-[var(--ink-navy)] font-bold text-xs inline-flex items-center gap-1.5">
                       <span>GỬI BRIEF CHO VINH</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </div>
-                    <span className="text-[10px] text-white/40 font-mono">
+                    <span className="text-[10px] text-white/55 font-mono">
                       {profile.location || 'TP. Hồ Chí Minh'}
                     </span>
                   </div>
@@ -1545,36 +1581,36 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
         </div>
       </section>
 
-      {/* 05. DẢI BĂNG THƯƠNG HIỆU & AGENCY ĐÃ HỢP TÁC (BRAND MARQUEE) */}
+      {/* 04. DẢI BĂNG THƯƠNG HIỆU & AGENCY ĐÃ HỢP TÁC (BRAND MARQUEE) */}
       <section
         id="section-marquee"
-        className="scroll-mt-36 bg-white rounded-2xl border border-black/[0.07] p-6 sm:p-8 shadow-[0_2px_8px_rgba(0,0,0,0.04)] space-y-6"
+        className="scroll-mt-32 bg-[var(--bg-sticker)] rounded-2xl border border-[var(--border-grid)] p-6 sm:p-8 space-y-6"
       >
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-black/[0.07]">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-[var(--border-grid)]">
           <div className="space-y-1">
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#111111] text-white font-mono text-xs font-bold shrink-0">
-                05
+              <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[var(--ink-navy)] text-[var(--bg-sticker)] font-mono text-xs font-bold shrink-0">
+                04
               </span>
-              <h2 className="font-bricolage text-base sm:text-lg font-bold text-[#111111] uppercase tracking-tight">
+              <h2 className="font-display text-lg font-bold text-[var(--ink-navy)] tracking-tight">
                 Dải băng Thương hiệu &amp; Agency đã hợp tác
               </h2>
             </div>
-            <p className="text-xs text-black/60 leading-relaxed pl-9.5">
-              Dải băng chạy ngang vô tận giới thiệu các đối tác, thương hiệu uy tín bạn từng cộng tác. Tải lên trực tiếp nhiều file ảnh Logo (.png) để tự động chuyển sang màu trắng tinh, khoét âm bản và ngăn cách bằng dấu hoa thị xanh (*).
+            <p className="text-xs text-[var(--ink-muted)] leading-relaxed pl-9.5">
+              Dải băng chạy ngang vô tận giới thiệu các đối tác, thương hiệu uy tín bạn từng cộng tác. Tải lên trực tiếp nhiều file ảnh Logo (.png) để tự động đồng bộ tông mực xanh than trên nền giấy kem.
             </p>
           </div>
 
           {/* Toggle Bật / Tắt Marquee */}
           <div className="pl-9.5 sm:pl-0 shrink-0">
-            <label className="inline-flex items-center gap-2.5 cursor-pointer bg-[#F9F9FB] px-3.5 py-2 rounded-xl border border-black/10 hover:border-black/25 transition-all">
+            <label className="inline-flex items-center gap-2.5 cursor-pointer bg-[var(--bg-paper)] px-3.5 py-2 rounded-xl border border-[var(--border-grid)] hover:border-[var(--ink-navy)]/30 transition-all">
               <input
                 type="checkbox"
                 checked={profile.showBrandMarquee !== false}
                 onChange={(e) => onChange({ showBrandMarquee: e.target.checked })}
-                className="w-4 h-4 rounded text-[#111111] focus:ring-[#111111] border-black/20 cursor-pointer"
+                className="w-4 h-4 rounded text-[var(--accent-cobalt)] focus:ring-[var(--accent-cobalt)] border-[var(--border-grid)] cursor-pointer"
               />
-              <span className="text-xs font-semibold text-[#111111]">
+              <span className="text-xs font-semibold text-[var(--ink-navy)]">
                 Hiển thị dải băng trên trang chủ
               </span>
             </label>

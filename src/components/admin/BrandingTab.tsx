@@ -3,13 +3,11 @@ import {
   Upload,
   Code2,
   Sparkles,
-  Search,
   Check,
   Globe,
-  Sliders,
   Eye,
-  Trash2,
-  Layers,
+  ShieldCheck,
+  AlertTriangle,
 } from 'lucide-react';
 import type { SiteBrandingData } from '../../types/portfolio';
 import { BRANDING_PRESETS } from '../../data/brandingPresets';
@@ -28,11 +26,54 @@ interface BrandingTabProps {
   onMarkUnsaved?: () => void;
 }
 
+function parseHexToRgb(hex: string): [number, number, number] | null {
+  const clean = hex.replace('#', '').trim();
+  if (clean.length === 3) {
+    return [
+      parseInt(clean[0] + clean[0], 16),
+      parseInt(clean[1] + clean[1], 16),
+      parseInt(clean[2] + clean[2], 16),
+    ];
+  }
+  if (clean.length === 6) {
+    return [
+      parseInt(clean.slice(0, 2), 16),
+      parseInt(clean.slice(2, 4), 16),
+      parseInt(clean.slice(4, 6), 16),
+    ];
+  }
+  return null;
+}
+
+function getRelativeLuminance(hex: string): number {
+  const rgb = parseHexToRgb(hex);
+  if (!rgb) return 0;
+  const [r, g, b] = rgb.map((c) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function getContrastRatio(fgHex: string, bgHex: string): number {
+  const l1 = getRelativeLuminance(fgHex);
+  const l2 = getRelativeLuminance(bgHex);
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function extractPrimarySvgColor(svg: string | null, fallback: string): string {
+  if (!svg) return fallback;
+  const match = svg.match(/(?:fill|stroke)\s*[:=]\s*["']?(#[0-9a-fA-F]{3,6})\b/i);
+  return match ? match[1] : fallback;
+}
+
 export function BrandingTab({ branding, onChange, onMarkUnsaved }: BrandingTabProps) {
   const fileInputId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [inputMode, setInputMode] = useState<'upload' | 'code'>('upload');
-  const [previewStageDark, setPreviewStageDark] = useState(true);
+  const [previewStageDark, setPreviewStageDark] = useState(false);
 
   // Safe defaults
   const currentBranding: SiteBrandingData = useMemo(() => ({
@@ -61,9 +102,9 @@ export function BrandingTab({ branding, onChange, onMarkUnsaved }: BrandingTabPr
     svg = autoCropSvgViewBox(svg);
 
     if (previewStageDark && currentBranding.invertNavbarColor) {
-      svg = invertSvgColors(svg, '#F7F6F2');
+      svg = invertSvgColors(svg, '#FAF8F2');
     } else if (!previewStageDark && currentBranding.invertNavbarColor) {
-      svg = invertSvgColors(svg, '#111111');
+      svg = invertSvgColors(svg, '#152238');
     }
 
     const height = currentBranding.logoHeight || 24;
@@ -82,6 +123,24 @@ export function BrandingTab({ branding, onChange, onMarkUnsaved }: BrandingTabPr
     currentBranding.logoHeight,
     previewStageDark,
   ]);
+
+  // Live WCAG 4.5:1 Contrast evaluation for Navbar stage
+  const contrastReport = useMemo(() => {
+    const bgHex = previewStageDark ? '#152238' : '#FAF8F2';
+    const fgHex = currentBranding.invertNavbarColor
+      ? previewStageDark
+        ? '#FAF8F2'
+        : '#152238'
+      : extractPrimarySvgColor(processedNavbarSvg, '#152238');
+    const ratio = getContrastRatio(fgHex, bgHex);
+    return {
+      fgHex,
+      bgHex,
+      ratio,
+      passAA: ratio >= 4.5,
+      passAAA: ratio >= 7,
+    };
+  }, [previewStageDark, currentBranding.invertNavbarColor, processedNavbarSvg]);
 
   // Compute Favicon SVG for Browser Tab Preview
   const faviconSvg = useMemo(() => {
@@ -157,22 +216,22 @@ export function BrandingTab({ branding, onChange, onMarkUnsaved }: BrandingTabPr
   };
 
   const inputClass =
-    'w-full bg-[#F9F9FB] border border-black/10 rounded-xl px-4 py-3 text-sm text-[#111111] focus:bg-white focus:border-[#111111] focus:ring-2 focus:ring-black/5 focus:outline-none transition-all placeholder:text-black/35';
+    'w-full bg-[var(--bg-sticker)] border border-[var(--border-grid)] rounded-xl px-4 py-2.5 text-sm text-[var(--ink-navy)] focus:border-[var(--accent-cobalt)] focus:ring-2 focus:ring-[var(--accent-cobalt)]/15 focus:outline-none transition-all placeholder:text-[var(--ink-muted)]/60';
 
   return (
-    <div className="w-full py-4 space-y-8">
+    <div className="w-full py-2 space-y-6">
       {/* Intro Header */}
-      <div className="bg-white rounded-2xl border border-black/[0.07] p-6 sm:p-8 shadow-[0_2px_8px_rgba(0,0,0,0.03)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-[var(--bg-sticker)] rounded-2xl border border-[var(--border-grid)] p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-black/5 text-[#111111] text-[11px] font-bold uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5 text-[#2563EB]" />
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[var(--accent-washi)] text-[var(--accent-cobalt)] text-[11px] font-bold uppercase tracking-wider">
+            <Sparkles className="w-3.5 h-3.5" />
             <span>Thương hiệu, Logo &amp; Favicon</span>
           </div>
-          <h2 className="font-bricolage text-xl sm:text-2xl font-bold text-[#111111] uppercase tracking-tight">
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-[var(--ink-navy)] tracking-tight">
             Quản trị nhận diện thương hiệu Studio
           </h2>
-          <p className="text-xs sm:text-sm text-black/60 leading-relaxed max-w-2xl">
-            Tải lên biểu tượng vector SVG hoặc hình ảnh thương hiệu. Hệ thống tự động xử lý tách nền trong suốt, tối ưu tương phản trên thanh điều hướng tối và tạo bộ Favicon đa kích thước cho tab trình duyệt.
+          <p className="text-xs sm:text-sm text-[var(--ink-muted)] leading-relaxed max-w-2xl">
+            Tải lên biểu tượng vector SVG hoặc hình ảnh thương hiệu. Hệ thống tự động tách nền trắng, kiểm tra tương phản WCAG 4.5:1 trên nền giấy kem / Cinema và tạo Favicon đa kích thước.
           </p>
         </div>
       </div>
@@ -628,12 +687,12 @@ export function BrandingTab({ branding, onChange, onMarkUnsaved }: BrandingTabPr
         </div>
 
         {/* CỘT PHẢI: KHUNG XEM TRƯỚC TRỰC TIẾP (LIVE PREVIEW) */}
-        <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-[128px]">
+        <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-[84px]">
           {/* Preview Header */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Eye className="w-4 h-4 text-[#2563EB]" />
-              <h3 className="font-bricolage text-sm font-bold text-[#111111] uppercase tracking-wider">
+              <Eye className="w-4 h-4 text-[var(--accent-cobalt)]" />
+              <h3 className="font-display text-sm font-bold text-[var(--ink-navy)] tracking-tight">
                 Xem trước thực tế (Live Preview)
               </h3>
             </div>
@@ -643,23 +702,23 @@ export function BrandingTab({ branding, onChange, onMarkUnsaved }: BrandingTabPr
           </div>
 
           {/* MÔ PHỎNG 1: TAB TRÌNH DUYỆT (BROWSER TAB) */}
-          <div className="bg-white rounded-2xl border border-black/[0.07] overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-0">
-            <div className="px-4 py-3 bg-[#E5E5EB] border-b border-black/10 flex items-center justify-between">
+          <div className="bg-[var(--bg-sticker)] rounded-2xl border border-[var(--border-grid)] overflow-hidden space-y-0">
+            <div className="px-4 py-3 bg-[var(--bg-paper-sunken)] border-b border-[var(--border-grid)] flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F56] border border-[#E0443E]" />
                 <span className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E] border border-[#DEA123]" />
                 <span className="w-2.5 h-2.5 rounded-full bg-[#27C93F] border border-[#1AAB29]" />
-                <span className="ml-2 text-[10px] font-bold text-black/50 tracking-wider uppercase">
+                <span className="ml-2 text-[10px] font-bold text-[var(--ink-muted)] tracking-wider uppercase">
                   Browser Tab
                 </span>
               </div>
-              <span className="text-[10px] font-mono text-black/45">16 × 16px</span>
+              <span className="text-[10px] font-mono text-[var(--ink-muted)]">16 × 16px</span>
             </div>
 
             {/* Tab Chrome */}
-            <div className="p-4 bg-[#F2F2F5] border-b border-black/8 flex items-center">
+            <div className="p-4 bg-[var(--bg-paper)] border-b border-[var(--border-grid)] flex items-center">
               {/* Active Tab */}
-              <div className="max-w-[260px] bg-white rounded-t-xl px-3 py-2 flex items-center gap-2 shadow-xs border-t border-x border-black/10 text-xs">
+              <div className="max-w-[260px] bg-[var(--bg-sticker)] rounded-t-xl px-3 py-2 flex items-center gap-2 border-t border-x border-[var(--border-grid)] text-xs">
                 {/* 16x16 Favicon Real Size */}
                 <div className="w-4 h-4 shrink-0 overflow-hidden flex items-center justify-center">
                   {faviconDataUrl ? (
@@ -669,32 +728,32 @@ export function BrandingTab({ branding, onChange, onMarkUnsaved }: BrandingTabPr
                       className="w-4 h-4 object-contain"
                     />
                   ) : (
-                    <Globe className="w-4 h-4 text-black/40" />
+                    <Globe className="w-4 h-4 text-[var(--ink-muted)]" />
                   )}
                 </div>
 
                 {/* Page Title */}
-                <span className="truncate text-xs font-medium text-[#111111]">
+                <span className="truncate text-xs font-medium text-[var(--ink-navy)]">
                   {currentBranding.brandName || 'VINH TRẦN'} — Videographer
                 </span>
 
                 {/* Close Tab X */}
-                <span className="text-black/35 hover:text-black/70 text-xs shrink-0 cursor-pointer ml-auto">
+                <span className="text-[var(--ink-muted)] hover:text-[var(--ink-navy)] text-xs shrink-0 cursor-pointer ml-auto">
                   ×
                 </span>
               </div>
             </div>
 
             {/* Magnifier Loupe 8x to inspect favicon clarity */}
-            <div className="p-4 bg-white flex items-center justify-between gap-4">
+            <div className="p-4 bg-[var(--bg-sticker)] flex items-center justify-between gap-4">
               <div className="space-y-0.5">
-                <p className="text-xs font-bold text-[#111111]">Kính lúp kiểm tra Favicon (Zoom 8x):</p>
-                <p className="text-[11px] text-black/50">
+                <p className="text-xs font-bold text-[var(--ink-navy)]">Kính lúp kiểm tra Favicon (Zoom 8x):</p>
+                <p className="text-[11px] text-[var(--ink-muted)]">
                   Hiển thị độ nét chi tiết khi xuất sang icon trình duyệt
                 </p>
               </div>
 
-              <div className="w-16 h-16 rounded-2xl bg-[#222226] p-1.5 shadow-md flex items-center justify-center border border-black/15 shrink-0">
+              <div className="w-16 h-16 rounded-2xl bg-[var(--ink-navy)] p-1.5 flex items-center justify-center border border-[var(--border-grid)] shrink-0">
                 {faviconSvg && (
                   <div
                     className="w-full h-full flex items-center justify-center"
@@ -705,20 +764,20 @@ export function BrandingTab({ branding, onChange, onMarkUnsaved }: BrandingTabPr
             </div>
           </div>
 
-          {/* MÔ PHỎNG 2: THANH ĐIỀU HƯỚNG (NAVBAR PREVIEW) */}
-          <div className="bg-white rounded-2xl border border-black/[0.07] overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-0">
-            <div className="px-4 py-3 bg-[#E5E5EB] border-b border-black/10 flex items-center justify-between">
-              <span className="text-[10px] font-bold text-black/60 uppercase tracking-wider">
-                Mô phỏng góc trái Menu (Navbar)
+          {/* MÔ PHỎNG 2: THANH ĐIỀU HƯỚNG (NAVBAR PREVIEW) + WCAG 4.5:1 GUARD */}
+          <div className="bg-[var(--bg-sticker)] rounded-2xl border border-[var(--border-grid)] overflow-hidden space-y-0">
+            <div className="px-4 py-3 bg-[var(--bg-paper-sunken)] border-b border-[var(--border-grid)] flex items-center justify-between">
+              <span className="text-[10px] font-bold text-[var(--ink-muted)] uppercase tracking-wider">
+                Mô phỏng Navbar &amp; Tương phản
               </span>
 
-              {/* Toggle Dark/Light stage preview */}
+              {/* Toggle Dinco Paper / Cinema stage preview */}
               <button
                 type="button"
                 onClick={() => setPreviewStageDark(!previewStageDark)}
-                className="text-[10px] font-semibold px-2 py-0.5 rounded-md border border-black/15 bg-white text-[#111111] hover:bg-black/5 cursor-pointer"
+                className="text-[10px] font-semibold px-2.5 py-1 rounded-md border border-[var(--border-grid)] bg-[var(--bg-sticker)] text-[var(--ink-navy)] hover:bg-[var(--bg-paper)] cursor-pointer transition-colors"
               >
-                {previewStageDark ? 'Đổi sang nền sáng' : 'Đổi sang nền tối'}
+                {previewStageDark ? 'Nền giấy kem (#FAF8F2)' : 'Nền Cinema (#152238)'}
               </button>
             </div>
 
@@ -726,8 +785,8 @@ export function BrandingTab({ branding, onChange, onMarkUnsaved }: BrandingTabPr
             <div
               className={`p-5 transition-colors ${
                 previewStageDark
-                  ? 'bg-[#0B0B0D] text-white border-b border-white/10'
-                  : 'bg-[#F7F6F2] text-[#111111] border-b border-black/10'
+                  ? 'bg-[#152238] text-[#FAF8F2] border-b border-white/10'
+                  : 'bg-[#FAF8F2] text-[#152238] border-b border-[var(--border-grid)]'
               }`}
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -739,15 +798,15 @@ export function BrandingTab({ branding, onChange, onMarkUnsaved }: BrandingTabPr
                       dangerouslySetInnerHTML={{ __html: processedNavbarSvg }}
                     />
                   ) : (
-                    <div className="w-6 h-6 rounded bg-emerald-500 flex items-center justify-center text-white text-xs font-bold">
+                    <div className="w-6 h-6 rounded bg-[var(--accent-cobalt)] flex items-center justify-center text-white text-xs font-bold">
                       V
                     </div>
                   )}
 
                   {currentBranding.showBrandName && (
                     <span
-                      className={`font-bricolage text-base sm:text-lg tracking-[-0.03em] font-extrabold uppercase ${
-                        previewStageDark ? 'text-white' : 'text-[#111111]'
+                      className={`font-display text-base sm:text-lg tracking-[-0.02em] font-extrabold uppercase ${
+                        previewStageDark ? 'text-[#FAF8F2]' : 'text-[#152238]'
                       } ${getLogoShadowClass(currentBranding.logoShadow)}`}
                     >
                       {currentBranding.brandName || 'VINH TRẦN'}
@@ -758,7 +817,7 @@ export function BrandingTab({ branding, onChange, onMarkUnsaved }: BrandingTabPr
                 {/* Clock / Location pill preview */}
                 <div
                   className={`hidden sm:flex items-center gap-1.5 text-xs font-medium ${
-                    previewStageDark ? 'text-white/75' : 'text-black/70'
+                    previewStageDark ? 'text-[#FAF8F2]/75' : 'text-[#152238]/70'
                   }`}
                 >
                   <span>TP.HCM</span>
@@ -766,6 +825,45 @@ export function BrandingTab({ branding, onChange, onMarkUnsaved }: BrandingTabPr
                   <span className="tabular-nums font-semibold">17:36:45</span>
                 </div>
               </div>
+            </div>
+
+            {/* WCAG 4.5:1 Live Contrast Bar (DESIGN.md Section 5) */}
+            <div
+              className={`px-4 py-3 flex items-center justify-between gap-3 text-xs ${
+                contrastReport.passAA
+                  ? 'bg-emerald-50/70 text-emerald-900'
+                  : 'bg-amber-50 text-amber-900'
+              }`}
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                {contrastReport.passAA ? (
+                  <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                ) : (
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                )}
+                <div className="min-w-0">
+                  <p className="font-bold text-[11px] leading-tight">
+                    {contrastReport.passAAA
+                      ? 'Đạt chuẩn tương phản WCAG AAA'
+                      : contrastReport.passAA
+                        ? 'Đạt chuẩn tương phản WCAG AA (≥ 4.5:1)'
+                        : 'Cảnh báo tương phản thấp (< 4.5:1)'}
+                  </p>
+                  <p className="text-[10px] opacity-80 truncate">
+                    Logo {contrastReport.fgHex.toUpperCase()} trên nền {contrastReport.bgHex.toUpperCase()}
+                    {!contrastReport.passAA && ' · Nên bật "Đảo màu sáng/tối"'}
+                  </p>
+                </div>
+              </div>
+              <span
+                className={`font-mono text-xs font-bold px-2 py-0.5 rounded-md border shrink-0 tabular-nums ${
+                  contrastReport.passAA
+                    ? 'bg-white border-emerald-200 text-emerald-800'
+                    : 'bg-white border-amber-300 text-amber-800'
+                }`}
+              >
+                {contrastReport.ratio.toFixed(2)}:1
+              </span>
             </div>
           </div>
         </div>

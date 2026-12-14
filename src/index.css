@@ -505,3 +505,28 @@
   border-color: var(--bg-sticker) !important;
   transform: translate(-50%, -50%) scale(1.08) !important;
 }
+
+/* ==========================================================================
+   Dinco Admin CMS — Operate Mode Token Harmonization
+   ========================================================================== */
+.dinco-admin section {
+  border-color: var(--border-grid);
+}
+
+.dinco-admin input[type="text"],
+.dinco-admin input[type="email"],
+.dinco-admin input[type="url"],
+.dinco-admin input[type="number"],
+.dinco-admin select,
+.dinco-admin textarea {
+  font-family: var(--font-sans);
+  border-color: var(--border-grid);
+  color: var(--ink-navy);
+}
+
+.dinco-admin input:focus,
+.dinco-admin select:focus,
+.dinco-admin textarea:focus {
+  border-color: var(--accent-cobalt);
+  box-shadow: 0 0 0 3px rgba(21, 87, 192, 0.12);
+}

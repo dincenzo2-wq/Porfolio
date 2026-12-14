@@ -9,12 +9,14 @@ import {
   Code2,
   Film,
   GraduationCap,
+  HardDrive,
   Image as ImageIcon,
   Laptop,
   Pencil,
   Plus,
   RefreshCw,
   RotateCcw,
+  ShieldAlert,
   Sparkles,
   Trash2,
   Upload,
@@ -47,6 +49,34 @@ import {
   isValidSvg,
   parseToolEntry,
 } from '../../utils/softwareIcons';
+
+interface R2OrphanedFile {
+  key: string;
+  size: number;
+  sizeFormatted: string;
+  uploadedAt: string | null;
+  ageMinutes: number | null;
+}
+
+interface R2CleanupResponse {
+  success: boolean;
+  mode: 'dry-run' | 'deleted';
+  gracePeriodMinutes: number;
+  summary: {
+    totalR2ObjectsScanned: number;
+    d1ReferencedKeysCount: number;
+    activeUsedCount: number;
+    protectedRecentCount: number;
+    orphanedCount: number;
+    deletedCount: number;
+    freedBytes: number;
+    reclaimableBytes: number;
+    reclaimableFormatted: string;
+  };
+  orphaned: R2OrphanedFile[];
+  deletedKeys?: string[];
+  error?: string;
+}
 
 interface StillsAndGearTabProps {
   stills: StillsItem[];
@@ -118,6 +148,59 @@ export function StillsAndGearTab({
 
   // Stills Drag & Drop State & Refs
   const [isDraggingStills, setIsDraggingStills] = useState(false);
+
+  // 2-step Cloudflare R2 Orphan Cleanup state (DESIGN.md Section 5)
+  const [r2Scanning, setR2Scanning] = useState(false);
+  const [r2Deleting, setR2Deleting] = useState(false);
+  const [r2Report, setR2Report] = useState<R2CleanupResponse | null>(null);
+  const [r2Error, setR2Error] = useState<string | null>(null);
+  const [r2DeletedResult, setR2DeletedResult] = useState<R2CleanupResponse | null>(null);
+  const [showOrphanList, setShowOrphanList] = useState(false);
+
+  const handleScanR2Orphans = async () => {
+    setR2Scanning(true);
+    setR2Error(null);
+    setR2DeletedResult(null);
+    try {
+      const res = await fetch('/api/admin/cleanup-r2', { method: 'GET' });
+      const data = (await res.json()) as R2CleanupResponse;
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      setR2Report(data);
+    } catch (err: any) {
+      setR2Error(
+        err?.message ||
+          'Không thể kết nối /api/admin/cleanup-r2. Tính năng này cần chạy trên môi trường Cloudflare Pages có gắn R2 & D1.'
+      );
+    } finally {
+      setR2Scanning(false);
+    }
+  };
+
+  const handleDeleteR2Orphans = async () => {
+    if (!r2Report || r2Report.summary.orphanedCount === 0) return;
+    setR2Deleting(true);
+    setR2Error(null);
+    try {
+      const res = await fetch('/api/admin/cleanup-r2', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dryRun: false }),
+      });
+      const data = (await res.json()) as R2CleanupResponse;
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      setR2DeletedResult(data);
+      setR2Report(null);
+      setShowOrphanList(false);
+    } catch (err: any) {
+      setR2Error(err?.message || 'Lỗi khi xóa tệp mồ côi trên Cloudflare R2.');
+    } finally {
+      setR2Deleting(false);
+    }
+  };
   const stillDragDepthRef = useRef(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -1574,11 +1657,157 @@ export function StillsAndGearTab({
           ))}
 
           {education.length === 0 && (
-            <div className="text-center py-8 border-2 border-dashed border-black/10 rounded-xl text-xs text-black/50">
+            <div className="text-center py-8 border-2 border-dashed border-[var(--border-grid)] rounded-xl text-xs text-[var(--ink-muted)]">
               Chưa có thông tin học vấn nào. Bấm nút phía trên để thêm mới.
             </div>
           )}
         </div>
+      </section>
+
+      {/* SECTION 6: DỌN TỆP MỒ CÔI CLOUDFLARE R2 (2-STEP DRY-RUN -> CONFIRM) */}
+      <section className="bg-[var(--bg-sticker)] rounded-2xl border border-[var(--border-grid)] p-6 sm:p-8 space-y-5">
+        <div className="border-b border-[var(--border-grid)] pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <HardDrive className="w-4 h-4 text-[var(--accent-cobalt)]" />
+              <h2 className="font-display text-lg sm:text-xl font-bold text-[var(--ink-navy)] tracking-tight">
+                6. Dọn tệp mồ côi Cloudflare R2
+              </h2>
+            </div>
+            <p className="text-xs text-[var(--ink-muted)] mt-1 leading-relaxed">
+              Quét đối chiếu toàn bộ ảnh/video trên bucket R2 với dữ liệu D1 hiện hành. Quy trình 2 bước an toàn: <strong>Bước 1 Quét thử (Dry-run)</strong> → <strong>Bước 2 Xác nhận xóa</strong>. Các tệp mới tải lên trong 30 phút gần nhất luôn được bảo vệ.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleScanR2Orphans}
+            disabled={r2Scanning || r2Deleting}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[var(--ink-navy)] text-[var(--bg-sticker)] hover:bg-[var(--accent-cobalt-deep)] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 shrink-0 self-start sm:self-auto"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${r2Scanning ? 'animate-spin' : ''}`} />
+            <span>{r2Scanning ? 'Đang quét R2...' : 'Bước 1 · Quét tệp mồ côi'}</span>
+          </button>
+        </div>
+
+        {/* Error state */}
+        {r2Error && (
+          <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+            <span>{r2Error}</span>
+          </div>
+        )}
+
+        {/* Success state after Step 2 delete */}
+        {r2DeletedResult && (
+          <div className="flex items-start gap-2.5 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+            <div className="space-y-0.5">
+              <p className="font-bold">
+                Đã dọn sạch {r2DeletedResult.summary.deletedCount} tệp mồ côi trên Cloudflare R2!
+              </p>
+              <p className="opacity-85">
+                Dung lượng đã giải phóng: <strong>{formatBytes(r2DeletedResult.summary.freedBytes)}</strong>.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Dry-run Report (Step 1 result + Step 2 confirmation) */}
+        {r2Report && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="p-3.5 rounded-xl bg-[var(--bg-paper)] border border-[var(--border-grid)]">
+                <span className="dinco-meta text-[10px] text-[var(--ink-muted)] block">Tổng file R2</span>
+                <span className="font-display text-lg font-bold text-[var(--ink-navy)] tabular-nums">
+                  {r2Report.summary.totalR2ObjectsScanned}
+                </span>
+              </div>
+              <div className="p-3.5 rounded-xl bg-[var(--bg-paper)] border border-[var(--border-grid)]">
+                <span className="dinco-meta text-[10px] text-[var(--ink-muted)] block">Đang sử dụng</span>
+                <span className="font-display text-lg font-bold text-emerald-700 tabular-nums">
+                  {r2Report.summary.activeUsedCount}
+                </span>
+              </div>
+              <div className="p-3.5 rounded-xl bg-[var(--bg-paper)] border border-[var(--border-grid)]">
+                <span className="dinco-meta text-[10px] text-[var(--ink-muted)] block">Tệp mồ côi</span>
+                <span className="font-display text-lg font-bold text-amber-700 tabular-nums">
+                  {r2Report.summary.orphanedCount}
+                </span>
+              </div>
+              <div className="p-3.5 rounded-xl bg-[var(--bg-paper)] border border-[var(--border-grid)]">
+                <span className="dinco-meta text-[10px] text-[var(--ink-muted)] block">Thu hồi dự kiến</span>
+                <span className="font-display text-lg font-bold text-[var(--accent-cobalt)] tabular-nums">
+                  {r2Report.summary.reclaimableFormatted}
+                </span>
+              </div>
+            </div>
+
+            {r2Report.summary.orphanedCount === 0 ? (
+              <div className="flex items-center gap-2.5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>
+                  Bucket R2 đang rất sạch — không phát hiện tệp mồ côi nào quá {r2Report.gracePeriodMinutes} phút!
+                  {r2Report.summary.protectedRecentCount > 0 &&
+                    ` (${r2Report.summary.protectedRecentCount} tệp mới tải lên đang được bảo vệ)`}
+                </span>
+              </div>
+            ) : (
+              <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-start gap-2.5 text-xs text-amber-950">
+                    <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-bold">
+                        Tìm thấy {r2Report.summary.orphanedCount} tệp không còn được tham chiếu ({r2Report.summary.reclaimableFormatted})
+                      </p>
+                      <p className="text-[11px] opacity-80 mt-0.5">
+                        Hãy chắc chắn bạn đã bấm &quot;Lưu thay đổi&quot; trên thanh công cụ trước khi xóa vĩnh viễn.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setShowOrphanList((v) => !v)}
+                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-amber-300 text-amber-900 hover:bg-amber-100/60 transition-colors cursor-pointer"
+                    >
+                      {showOrphanList ? 'Ẩn danh sách' : 'Xem danh sách'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDeleteR2Orphans}
+                      disabled={r2Deleting}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-red-600 hover:bg-red-700 text-white transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>
+                        {r2Deleting
+                          ? 'Đang xóa...'
+                          : `Bước 2 · Xác nhận xóa (${r2Report.summary.orphanedCount})`}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                {showOrphanList && r2Report.orphaned.length > 0 && (
+                  <div className="max-h-48 overflow-y-auto rounded-lg bg-white border border-amber-200 divide-y divide-[var(--border-grid)] text-[11px] font-mono">
+                    {r2Report.orphaned.slice(0, 50).map((file) => (
+                      <div key={file.key} className="px-3 py-1.5 flex items-center justify-between gap-3">
+                        <span className="truncate text-[var(--ink-navy)]">{file.key}</span>
+                        <span className="text-[var(--ink-muted)] shrink-0 tabular-nums">
+                          {file.sizeFormatted}
+                          {file.ageMinutes != null ? ` · ${file.ageMinutes}m` : ''}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </section>
     </div>
   );

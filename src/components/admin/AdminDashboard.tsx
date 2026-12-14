@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   ArrowLeft,
   Save,
@@ -6,16 +6,12 @@ import {
   ShieldCheck,
   RefreshCw,
   Sliders,
-  Film,
-  Camera,
+  FolderKanban,
+  Images,
   Sparkles,
 } from 'lucide-react';
+import dincoLogo from '../../assets/images/dinco-logo.png';
 import { usePortfolioData } from '../../context/PortfolioDataContext';
-import {
-  cleanSvgWhiteBackground,
-  autoCropSvgViewBox,
-  invertSvgColors,
-} from '../../utils/brandingLogic';
 import { GeneralInfoTab } from './GeneralInfoTab';
 import { ProjectsTab } from './ProjectsTab';
 import { StillsAndGearTab } from './StillsAndGearTab';
@@ -65,27 +61,7 @@ export function AdminDashboard({ onNavigateHome }: AdminDashboardProps) {
     }
   };
 
-  // Render SVG logo dynamically based on current branding
-  const renderedLogoSvg = useMemo(() => {
-    if (!content.branding?.logoSvg) return null;
-    let svg = content.branding.logoSvg;
-    if (content.branding.autoRemoveWhiteBg) {
-      svg = cleanSvgWhiteBackground(svg);
-    }
-    svg = autoCropSvgViewBox(svg);
-    svg = invertSvgColors(svg, '#111111');
-    const height = 24;
-    svg = svg.replace(/<svg\b([^>]*)>/i, (_match, attrs) => {
-      const cleanAttrs = attrs
-        .replace(/\bwidth\s*=\s*["'][^"']*["']/gi, '')
-        .replace(/\bheight\s*=\s*["'][^"']*["']/gi, '')
-        .trim();
-      return `<svg ${cleanAttrs} style="height: ${height}px; width: auto; max-height: 100%; display: block;">`;
-    });
-    return svg;
-  }, [content.branding?.logoSvg, content.branding?.autoRemoveWhiteBg]);
-
-  // Ngăn trình duyệt tự động mở/chuyển trang khi kéo thả file từ Windows Explorer
+  // Prevent browser from opening files dropped outside designated dropzones
   useEffect(() => {
     const handleDragOver = (e: DragEvent) => {
       e.preventDefault();
@@ -104,63 +80,111 @@ export function AdminDashboard({ onNavigateHome }: AdminDashboardProps) {
     };
   }, []);
 
+  const navTabs: Array<{
+    id: TabType;
+    label: string;
+    shortLabel: string;
+    icon: typeof Sliders;
+    badge?: number;
+  }> = [
+    { id: 'general', label: 'Thông tin chung', shortLabel: 'Thông tin', icon: Sliders },
+    {
+      id: 'projects',
+      label: 'Dự án',
+      shortLabel: 'Dự án',
+      icon: FolderKanban,
+      badge: content.projects.length,
+    },
+    {
+      id: 'stills-gear',
+      label: 'Stills & Thiết bị',
+      shortLabel: 'Stills',
+      icon: Images,
+      badge: content.stills.length,
+    },
+    { id: 'branding', label: 'Thương hiệu', shortLabel: 'Logo', icon: Sparkles },
+  ];
+
   return (
-    <div className="min-h-screen bg-[#F6F6F8] text-[#111111] font-sans antialiased selection:bg-[#2563EB] selection:text-white pb-24">
-      {/* 1. Master Sticky Header (Fixed height 64px, docks flush with top) */}
-      <header className="sticky top-0 z-40 h-[64px] bg-[#F6F6F8]/90 backdrop-blur-md border-b border-black/[0.07] px-4 sm:px-6 flex items-center shadow-xs">
-        <div className="w-full max-w-6xl mx-auto flex items-center justify-between gap-3">
-          {/* Brand & Cloudflare Status */}
-          <div className="flex items-center gap-3 sm:gap-4">
+    <div className="dinco-admin min-h-screen bg-[var(--bg-paper)] text-[var(--ink-navy)] font-sans antialiased selection:bg-[var(--accent-cobalt)] selection:text-[var(--bg-sticker)] pb-24">
+      {/* 1. Single Unified 64px Sticky Top Header (Operate Mode × Dinco Tokens) */}
+      <header className="sticky top-0 z-40 bg-[var(--bg-paper)]/95 backdrop-blur-md border-b border-[var(--border-grid)]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          {/* Left: Back to Public Portfolio + Dinco Brand Mark */}
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
             <button
               type="button"
               onClick={onNavigateHome}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-black/10 text-xs font-semibold text-[#555555] hover:text-[#111111] hover:bg-black/5 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-[var(--radius-tag)] bg-[var(--bg-sticker)] border border-[var(--border-grid)] text-xs font-bold text-[var(--ink-muted)] hover:text-[var(--ink-navy)] hover:border-[var(--border-ink)]/40 transition-colors cursor-pointer whitespace-nowrap"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Về trang chủ</span>
+              <span className="hidden sm:inline">Trang chủ</span>
             </button>
 
-            <div className="border-l border-black/10 pl-3">
-              <div className="flex items-center gap-2.5">
-                {renderedLogoSvg && (
-                  <span
-                    className="shrink-0 flex items-center justify-center"
-                    dangerouslySetInnerHTML={{ __html: renderedLogoSvg }}
-                  />
-                )}
-                {content.branding?.showBrandName !== false && (
-                  <span className="font-bricolage font-extrabold text-sm sm:text-base text-[#111111] uppercase tracking-tight">
-                    {content.branding?.brandName || 'VINH TRẦN'}
-                  </span>
-                )}
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-black/5 text-[#555555] uppercase tracking-wider">
-                  Dashboard
-                </span>
-              </div>
-            </div>
-
-            {/* Cloudflare Zero Trust Security Badge */}
-            <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-medium text-emerald-800">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+            <div className="hidden sm:flex items-center gap-2 border-l border-[var(--border-grid)] pl-3">
+              <img
+                src={dincoLogo}
+                alt="dinco"
+                className="w-7 h-7 object-contain shrink-0"
+              />
+              <span className="font-display font-bold text-base text-[var(--ink-navy)] tracking-tight">
+                dinco
               </span>
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Cloudflare D1 &amp; R2 · Zero Trust Access</span>
+              <span className="dinco-meta px-2 py-0.5 rounded-[var(--radius-tag)] bg-[var(--accent-washi)] text-[var(--accent-cobalt)]">
+                CMS
+              </span>
             </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            {/* Chấm cam cảnh báo khi có thay đổi chưa lưu */}
+          {/* Center: 4 Compact Tab Pills (Desktop >= 1024px) */}
+          <nav
+            aria-label="Điều hướng quản trị"
+            className="hidden lg:inline-flex items-center gap-1 p-1 rounded-[var(--radius-pill)] bg-[var(--bg-paper-sunken)] border border-[var(--border-grid)]"
+          >
+            {navTabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`inline-flex items-center gap-1.5 px-3.5 min-h-[36px] rounded-[var(--radius-pill)] text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                    isActive
+                      ? 'bg-[var(--accent-cobalt)] text-[var(--bg-sticker)] shadow-xs'
+                      : 'text-[var(--ink-muted)] hover:text-[var(--ink-navy)] hover:bg-[var(--bg-sticker)]/70'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span>{tab.label}</span>
+                  {typeof tab.badge === 'number' && (
+                    <span
+                      className={`px-1.5 py-0.5 rounded-full text-[10px] tabular-nums font-bold ${
+                        isActive
+                          ? 'bg-white/20 text-[var(--bg-sticker)]'
+                          : 'bg-[var(--bg-sticker)] text-[var(--ink-muted)]'
+                      }`}
+                    >
+                      {tab.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Right: Unsaved Indicator + Reset + Primary Save */}
+          <div className="flex items-center gap-2 shrink-0">
             {hasUnsavedChanges && (
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-300 text-xs font-semibold text-amber-900 shadow-2xs">
-                <span className="relative flex h-2 w-2">
+              <div
+                title="Bạn có thay đổi chưa lưu lên Cloudflare D1"
+                className="inline-flex items-center gap-1.5 px-2.5 min-h-[36px] rounded-[var(--radius-pill)] bg-amber-50 border border-amber-300 text-xs font-bold text-amber-900 whitespace-nowrap"
+              >
+                <span className="relative flex h-2 w-2 shrink-0">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500" />
                 </span>
-                <span className="hidden sm:inline">Có thay đổi chưa lưu</span>
-                <span className="sm:hidden">Chưa lưu</span>
+                <span className="hidden xl:inline">Chưa lưu</span>
               </div>
             )}
 
@@ -168,144 +192,109 @@ export function AdminDashboard({ onNavigateHome }: AdminDashboardProps) {
               type="button"
               onClick={resetToDefault}
               title="Khôi phục nội dung về mặc định ban đầu"
-              className="px-3 py-2 rounded-xl border border-black/10 text-xs font-semibold text-[#666666] hover:bg-black/5 transition-colors cursor-pointer"
+              aria-label="Khôi phục mặc định"
+              className="inline-flex items-center justify-center gap-1.5 px-3 min-h-[40px] rounded-[var(--radius-tag)] bg-[var(--bg-sticker)] border border-[var(--border-grid)] text-xs font-bold text-[var(--ink-muted)] hover:text-[var(--ink-navy)] hover:border-[var(--border-ink)]/40 transition-colors cursor-pointer"
             >
-              <RefreshCw className="w-3.5 h-3.5 inline mr-1" />
-              <span className="hidden sm:inline">Khôi phục mặc định</span>
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span className="hidden xl:inline">Mặc định</span>
             </button>
 
             <button
               type="button"
               disabled={isSaving}
               onClick={handleSave}
-              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white shadow-xs transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-4 min-h-[40px] rounded-[var(--radius-pill)] text-xs font-bold text-[var(--bg-sticker)] transition-all cursor-pointer whitespace-nowrap ${
                 isSaving
-                  ? 'bg-[#555555] cursor-wait'
-                  : 'bg-[#111111] hover:bg-black/85 hover:shadow-md active:scale-98'
+                  ? 'bg-[var(--ink-muted)] cursor-wait'
+                  : 'bg-[var(--accent-cobalt)] hover:bg-[var(--accent-cobalt-deep)] shadow-xs'
               }`}
             >
               {isSaving ? (
                 <>
-                  <RefreshCw className="w-4 h-4 animate-spin" />
-                  <span>Đang lưu vào D1...</span>
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  <span>Đang lưu...</span>
                 </>
               ) : (
                 <>
-                  <Save className="w-4 h-4 text-[#38BDF8]" />
+                  <Save className="w-3.5 h-3.5" />
                   <span>Lưu thay đổi</span>
                 </>
               )}
             </button>
           </div>
         </div>
+
+        {/* Mobile / Tablet (<1024px) Horizontal Scroll Tab Strip */}
+        <div className="lg:hidden border-t border-[var(--border-grid)] bg-[var(--bg-paper-sunken)]/70 px-4 py-2">
+          <div className="flex flex-nowrap overflow-x-auto no-scrollbar items-center gap-2">
+            {navTabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-[var(--radius-pill)] text-xs font-bold transition-colors whitespace-nowrap cursor-pointer border ${
+                    isActive
+                      ? 'bg-[var(--accent-cobalt)] text-[var(--bg-sticker)] border-[var(--accent-cobalt)]'
+                      : 'bg-[var(--bg-sticker)] text-[var(--ink-muted)] border-[var(--border-grid)] hover:text-[var(--ink-navy)]'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span>{tab.shortLabel}</span>
+                  {typeof tab.badge === 'number' && (
+                    <span
+                      className={`px-1.5 py-0.5 rounded-full text-[10px] tabular-nums font-bold ${
+                        isActive
+                          ? 'bg-white/20 text-[var(--bg-sticker)]'
+                          : 'bg-[var(--bg-paper-sunken)] text-[var(--ink-muted)]'
+                      }`}
+                    >
+                      {tab.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </header>
 
       {/* 2. Success Toast Alert Notification */}
       {showToast && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-xl bg-[#111111] text-white text-xs sm:text-sm font-medium shadow-2xl border border-white/10 animate-bounce">
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-[var(--radius-sticker)] bg-[var(--ink-navy)] text-[var(--bg-sticker)] text-xs sm:text-sm font-medium shadow-2xl border border-white/15">
           <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
           <div>
             <p className="font-bold">Đã lưu thành công vào Cloudflare D1!</p>
-            <p className="text-white/70 text-xs">
-              Dữ liệu và hình ảnh đã được cập nhật trực tiếp cho trang chủ.
+            <p className="text-white/75 text-xs">
+              Dữ liệu và hình ảnh đã được đồng bộ trực tiếp lên trang chủ.
             </p>
           </div>
         </div>
       )}
 
-      {/* 3. Title & Intro (Above the sticky tab bar) */}
-      <div className="max-w-6xl mx-auto px-6 pt-8 pb-4 flex flex-col md:flex-row md:items-end justify-between gap-3">
-        <div>
-          <h1 className="font-bricolage text-2xl sm:text-3xl font-extrabold text-[#111111] tracking-tight uppercase">
-            Quản trị nội dung Portfolio
+      {/* 3. Compact Workspace Status Strip (non-sticky so full viewport belongs to content) */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-3 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-grid)]">
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-[var(--ink-navy)] tracking-tight">
+            Quản trị Portfolio
           </h1>
-          <p className="text-xs sm:text-sm text-black/60 mt-1">
-            Hạ tầng Cloudflare Pages: Dữ liệu văn bản lưu vào D1, hình ảnh nén WebP tải lên R2.
-          </p>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[var(--radius-pill)] bg-[var(--bg-sticker)] border border-[var(--border-grid)] dinco-meta text-[var(--ink-muted)]">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+            <span>Cloudflare D1 &amp; R2</span>
+          </span>
         </div>
 
         {lastSavedAt && (
-          <span className="text-xs text-black/50 font-medium tabular-nums self-start md:self-auto">
-            Cập nhật lần cuối: {new Date(lastSavedAt).toLocaleTimeString('vi-VN')}
+          <span className="dinco-meta text-[var(--ink-muted)]">
+            Lưu gần nhất: {new Date(lastSavedAt).toLocaleTimeString('vi-VN')}
           </span>
         )}
       </div>
 
-      {/* 4. Sticky Navigation Tabs (Segmented Control liền khối) */}
-      <div className="sticky top-[64px] z-20 bg-[#F6F6F8]/90 backdrop-blur-md border-b border-black/[0.07] py-3">
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="inline-flex p-1 bg-black/[0.05] rounded-xl border border-black/[0.05] overflow-x-auto max-w-full">
-            <button
-              type="button"
-              onClick={() => setActiveTab('general')}
-              className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer rounded-lg ${
-                activeTab === 'general'
-                  ? 'bg-white text-[#111111] shadow-sm'
-                  : 'text-black/60 hover:text-black'
-              }`}
-            >
-              <Sliders className="w-3.5 h-3.5" />
-              <span>(1) Thông tin chung &amp; Liên hệ</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('projects')}
-              className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer rounded-lg ${
-                activeTab === 'projects'
-                  ? 'bg-white text-[#111111] shadow-sm'
-                  : 'text-black/60 hover:text-black'
-              }`}
-            >
-              <Film className="w-3.5 h-3.5" />
-              <span>(2) Quản lý Dự án &amp; Link Video</span>
-              <span
-                className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] tabular-nums font-bold ${
-                  activeTab === 'projects' ? 'bg-black/8 text-[#111111]' : 'bg-black/5 text-black/50'
-                }`}
-              >
-                {content.projects.length}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('stills-gear')}
-              className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer rounded-lg ${
-                activeTab === 'stills-gear'
-                  ? 'bg-white text-[#111111] shadow-sm'
-                  : 'text-black/60 hover:text-black'
-              }`}
-            >
-              <Camera className="w-3.5 h-3.5" />
-              <span>(3) Stills, Hồ sơ &amp; Thiết bị</span>
-              <span
-                className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] tabular-nums font-bold ${
-                  activeTab === 'stills-gear' ? 'bg-black/8 text-[#111111]' : 'bg-black/5 text-black/50'
-                }`}
-              >
-                {content.stills.length} frames
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('branding')}
-              className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer rounded-lg ${
-                activeTab === 'branding'
-                  ? 'bg-white text-[#111111] shadow-sm'
-                  : 'text-black/60 hover:text-black'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>(4) Logo &amp; Favicon</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* 5. Main Active Content Wrapper (Max width 6xl aligned) */}
-      <main className="max-w-6xl mx-auto px-6 pt-2">
+      {/* 4. Main Active Tab Content */}
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-5">
         {activeTab === 'general' && (
           <GeneralInfoTab
             profile={content.profile}
@@ -314,7 +303,7 @@ export function AdminDashboard({ onNavigateHome }: AdminDashboardProps) {
         )}
 
         {activeTab === 'projects' && (
-          <div className="pt-8">
+          <div className="pt-2">
             <ProjectsTab
               projects={content.projects}
               categories={content.categories}
@@ -333,7 +322,7 @@ export function AdminDashboard({ onNavigateHome }: AdminDashboardProps) {
         )}
 
         {activeTab === 'stills-gear' && (
-          <div className="pt-8">
+          <div className="pt-2">
             <StillsAndGearTab
               stills={content.stills}
               gear={content.gear}
@@ -352,7 +341,7 @@ export function AdminDashboard({ onNavigateHome }: AdminDashboardProps) {
         )}
 
         {activeTab === 'branding' && (
-          <div className="pt-8">
+          <div className="pt-2">
             <BrandingTab
               branding={content.branding}
               onChange={updateBranding}
