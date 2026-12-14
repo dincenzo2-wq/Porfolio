@@ -376,7 +376,7 @@ export function ProjectLightbox({
   return (
     <AnimatePresence>
       {project && (
-        /* CINEMA MODE BACKDROP: Deep Navy #152238 */
+        /* FROSTED NEUTRAL BACKDROP: Soft blurred dark veil so the paper canvas glows through */
         <motion.div
           key="cinema-mode-backdrop"
           initial={{ opacity: 0 }}
@@ -384,7 +384,7 @@ export function ProjectLightbox({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3, ease: CINEMA_EASE }}
           onClick={handleClose}
-          className="fixed inset-0 z-50 bg-[var(--ink-navy)]/96 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-5"
+          className="fixed inset-0 z-50 bg-neutral-950/45 backdrop-blur-xl flex items-center justify-center p-2.5 sm:p-5"
         >
           <motion.div
             key={project.id}
@@ -509,7 +509,7 @@ export function ProjectLightbox({
                   e.stopPropagation();
                   setZoomedFrame(null);
                 }}
-                className="fixed inset-0 z-[60] bg-[var(--ink-navy)]/96 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
+                className="fixed inset-0 z-[60] bg-neutral-950/60 backdrop-blur-xl flex items-center justify-center p-4 sm:p-8"
               >
                 <motion.div
                   initial={{ opacity: 0, scale: 0.95 }}

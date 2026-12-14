@@ -229,7 +229,7 @@ export function FramesBoardSection({ stills }: FramesBoardSectionProps) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.35, ease: CINEMA_EASE }}
             onClick={() => setLightboxIndex(null)}
-            className="fixed inset-0 z-50 bg-[var(--ink-navy)]/97 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
+            className="fixed inset-0 z-50 bg-neutral-950/45 backdrop-blur-xl flex items-center justify-center p-4 sm:p-8"
           >
             <motion.div
               role="dialog"

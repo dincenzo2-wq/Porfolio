@@ -481,6 +481,9 @@
 }
 
 .plyr__control--overlaid {
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) scale(1) !important;
   background: rgba(21, 34, 56, 0.88) !important;
   backdrop-filter: blur(10px);
   border: 2px solid rgba(255, 255, 255, 0.3);
@@ -491,11 +494,14 @@
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  transition: all var(--duration-fast) var(--ease-cinema) !important;
+  transition: background-color var(--duration-fast) var(--ease-cinema),
+    border-color var(--duration-fast) var(--ease-cinema),
+    transform var(--duration-fast) var(--ease-cinema) !important;
 }
 
-.plyr__control--overlaid:hover {
+.plyr__control--overlaid:hover,
+.plyr__control--overlaid:focus-visible {
   background: var(--accent-cobalt) !important;
   border-color: var(--bg-sticker) !important;
-  transform: scale(1.08) !important;
+  transform: translate(-50%, -50%) scale(1.08) !important;
 }
