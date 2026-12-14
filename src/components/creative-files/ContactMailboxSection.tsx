@@ -7,7 +7,7 @@ import {
   MailboxGraphic,
   SectionFileHeader,
   SparkleMark,
-  TornPaperDivider,
+  TornPaperEdge,
 } from './TactileProps';
 
 interface ContactMailboxSectionProps {
@@ -59,104 +59,111 @@ export function ContactMailboxSection({
     !customFooterTitle || /có ý tưởng/i.test(customFooterTitle);
 
   return (
-    <section id="lien-he" className="relative pt-4 pb-[var(--space-xl)] sm:pb-[var(--space-2xl)]">
-      {/* Top Torn Paper Divider */}
-      <TornPaperDivider className="mb-10 sm:mb-14" />
+    <section id="lien-he" className="relative pt-6">
+      {/* Top Torn Black Paper Edge with exposed off-white paper fiber */}
+      <TornPaperEdge position="top" />
 
-      <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] space-y-12">
-        {/* Manifesto Quote Banner */}
-        <div className="rounded-[var(--radius-sticker)] bg-[var(--accent-washi)]/60 border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker)] p-6 sm:p-10 text-center space-y-3">
-          <div className="inline-flex items-center justify-center gap-2 dinco-meta text-[var(--accent-cobalt)]">
-            <SparkleMark className="w-3.5 h-3.5" />
-            <span>Ghi chú cá nhân · Manifesto</span>
-            <SparkleMark className="w-3.5 h-3.5" />
-          </div>
-          <blockquote className="font-display italic text-xl sm:text-2xl md:text-3xl text-[var(--ink-navy)] max-w-3xl mx-auto leading-relaxed">
-            “{profile.manifestoQuote ||
-              'Một video tốt không cần quá cầu kỳ — chỉ cần khung hình rõ ý, nhịp dựng đúng cảm xúc và bàn giao đúng hẹn.'}”
-          </blockquote>
-          <div className="dinco-handnote pt-1">
-            — {profile.fullName}
-          </div>
-        </div>
-
-        <SectionFileHeader
-          fileCode="06"
-          tag="nhắn tin & đặt lịch"
-          title={useDefaultHeadline ? 'Có ý tưởng cần quay dựng?' : customFooterTitle}
-          accentWord={useDefaultHeadline ? 'nhắn ngay.' : undefined}
-          subtitle={
-            profile.footerDescription ||
-            'Bấm vào hộp thư bên phải để xem thông tin liên hệ nhanh, hoặc gửi yêu cầu trực tiếp để nhận báo giá trong 2 giờ.'
-          }
-        />
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          {/* Left: Direct Contact Pills (min 44px touch height) */}
-          <div className="lg:col-span-6 space-y-6">
-            <div className="inline-block">
-              <BlueStamp topText="PHẢN HỒI NHANH" bottomText="TRONG 2 GIỜ" />
+      <div className="bg-[var(--bg-torn-black)] text-white pt-10 sm:pt-14 pb-[var(--space-xl)] sm:pb-[var(--space-2xl)]">
+        <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] space-y-12">
+          {/* Manifesto Quote Banner — crisp white paper sheet pinned onto the black torn block */}
+          <div className="rounded-[var(--radius-sticker)] bg-[var(--bg-sticker)] text-[var(--ink-navy)] border-2 border-[var(--border-ink)] shadow-[4px_4px_0px_rgba(191,219,254,0.35)] p-6 sm:p-10 text-center space-y-3">
+            <div className="inline-flex items-center justify-center gap-2 dinco-meta text-[var(--accent-cobalt)]">
+              <SparkleMark className="w-3.5 h-3.5" />
+              <span>Ghi chú cá nhân · Manifesto</span>
+              <SparkleMark className="w-3.5 h-3.5" />
             </div>
+            <blockquote className="font-display italic text-xl sm:text-2xl md:text-3xl text-[var(--ink-navy)] max-w-3xl mx-auto leading-relaxed">
+              “{profile.manifestoQuote ||
+                'Một video tốt không cần quá cầu kỳ — chỉ cần khung hình rõ ý, nhịp dựng đúng cảm xúc và bàn giao đúng hẹn.'}”
+            </blockquote>
+            <div className="dinco-handnote pt-1">
+              — {profile.fullName}
+            </div>
+          </div>
 
-            <div className="space-y-3">
-              <div className="flex flex-wrap gap-3">
-                {profile.email && (
-                  <a
-                    href={`mailto:${profile.email}`}
-                    className="inline-flex items-center gap-2 px-5 min-h-[46px] rounded-[var(--radius-pill)] bg-[var(--accent-cobalt)] hover:bg-[var(--accent-cobalt-deep)] border-2 border-[var(--border-ink)] shadow-[3px_3px_0px_var(--ink-navy)] text-[var(--bg-sticker)] text-sm font-bold transition-all duration-[var(--duration-fast)] hover:-translate-y-0.5 max-w-full"
-                  >
-                    <Mail className="w-4 h-4 shrink-0" />
-                    <span className="truncate">{profile.email}</span>
-                  </a>
-                )}
+          <SectionFileHeader
+            dark
+            fileCode="06"
+            tag="nhắn tin & đặt lịch"
+            title={useDefaultHeadline ? 'Có ý tưởng cần quay dựng?' : customFooterTitle}
+            accentWord={useDefaultHeadline ? 'nhắn ngay.' : undefined}
+            subtitle={
+              profile.footerDescription ||
+              'Bấm vào hộp thư bên phải để xem thông tin liên hệ nhanh, hoặc gửi yêu cầu trực tiếp để nhận báo giá trong 2 giờ.'
+            }
+          />
 
-                {zaloHref ? (
-                  <a
-                    href={zaloHref}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-5 min-h-[46px] rounded-[var(--radius-pill)] bg-[var(--bg-sticker)] hover:bg-[var(--accent-washi)] border-2 border-[var(--border-ink)] shadow-[3px_3px_0px_var(--ink-navy)] text-[var(--ink-navy)] text-sm font-bold transition-colors"
-                  >
-                    <MessageCircle className="w-4 h-4 text-[var(--accent-cobalt)] shrink-0" />
-                    <span>Zalo: {profile.zalo || profile.phone}</span>
-                  </a>
-                ) : (profile.zalo || profile.phone) ? (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            {/* Left: Direct Contact Pills (min 44px touch height) */}
+            <div className="lg:col-span-6 space-y-6">
+              <div className="inline-block">
+                <BlueStamp
+                  topText="PHẢN HỒI NHANH"
+                  bottomText="TRONG 2 GIỜ"
+                  className="!bg-white/95 !border-[var(--accent-washi)]"
+                />
+              </div>
+
+              <div className="space-y-3">
+                <div className="flex flex-wrap gap-3">
+                  {profile.email && (
+                    <a
+                      href={`mailto:${profile.email}`}
+                      className="inline-flex items-center gap-2 px-5 min-h-[46px] rounded-[var(--radius-pill)] bg-[var(--accent-cobalt)] hover:bg-[var(--accent-cobalt-deep)] border-2 border-white/25 text-[var(--bg-sticker)] text-sm font-bold transition-all duration-[var(--duration-fast)] hover:-translate-y-0.5 max-w-full"
+                    >
+                      <Mail className="w-4 h-4 shrink-0" />
+                      <span className="truncate">{profile.email}</span>
+                    </a>
+                  )}
+
+                  {zaloHref ? (
+                    <a
+                      href={zaloHref}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 px-5 min-h-[46px] rounded-[var(--radius-pill)] bg-[var(--bg-sticker)] hover:bg-[var(--accent-washi)] border-2 border-[var(--border-ink)] text-[var(--ink-navy)] text-sm font-bold transition-colors"
+                    >
+                      <MessageCircle className="w-4 h-4 text-[var(--accent-cobalt)] shrink-0" />
+                      <span>Zalo: {profile.zalo || profile.phone}</span>
+                    </a>
+                  ) : (profile.zalo || profile.phone) ? (
+                    <button
+                      type="button"
+                      onClick={() => setLetterOpen(true)}
+                      className="inline-flex items-center gap-2 px-5 min-h-[46px] rounded-[var(--radius-pill)] bg-[var(--bg-sticker)] hover:bg-[var(--accent-washi)] border-2 border-[var(--border-ink)] text-[var(--ink-navy)] text-sm font-bold transition-colors cursor-pointer"
+                    >
+                      <Phone className="w-4 h-4 text-[var(--accent-cobalt)] shrink-0" />
+                      <span>SĐT / Zalo: {profile.zalo || profile.phone}</span>
+                    </button>
+                  ) : null}
+                </div>
+
+                <div className="pt-1">
                   <button
                     type="button"
-                    onClick={() => setLetterOpen(true)}
-                    className="inline-flex items-center gap-2 px-5 min-h-[46px] rounded-[var(--radius-pill)] bg-[var(--bg-sticker)] hover:bg-[var(--accent-washi)] border-2 border-[var(--border-ink)] shadow-[3px_3px_0px_var(--ink-navy)] text-[var(--ink-navy)] text-sm font-bold transition-colors cursor-pointer"
+                    onClick={onOpenContactModal}
+                    className="inline-flex items-center gap-2 min-h-[44px] text-sm font-bold text-[var(--accent-washi)] hover:text-white hover:underline cursor-pointer"
                   >
-                    <Phone className="w-4 h-4 text-[var(--accent-cobalt)] shrink-0" />
-                    <span>SĐT / Zalo: {profile.zalo || profile.phone}</span>
+                    <Send className="w-4 h-4" />
+                    <span>Hoặc điền form gửi brief nhanh tại đây →</span>
                   </button>
-                ) : null}
-              </div>
-
-              <div className="pt-1">
-                <button
-                  type="button"
-                  onClick={onOpenContactModal}
-                  className="inline-flex items-center gap-2 min-h-[44px] text-sm font-bold text-[var(--accent-cobalt)] hover:underline cursor-pointer"
-                >
-                  <Send className="w-4 h-4" />
-                  <span>Hoặc điền form gửi brief nhanh tại đây →</span>
-                </button>
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Right: Interactive Mailbox */}
-          <div className="lg:col-span-6 flex flex-col items-center justify-center">
-            <button
-              type="button"
-              onClick={() => setLetterOpen(true)}
-              className="group relative flex flex-col items-center cursor-pointer"
-            >
-              <MailboxGraphic isOpen={letterOpen} />
-              <span className="mt-2 inline-flex items-center px-5 min-h-[44px] rounded-[var(--radius-pill)] bg-[var(--bg-sticker)] border-2 border-[var(--border-ink)] shadow-[3px_3px_0px_var(--ink-navy)] text-xs font-bold text-[var(--ink-navy)] group-hover:bg-[var(--accent-cobalt)] group-hover:text-[var(--bg-sticker)] transition-colors">
-                bấm để mở hộp thư ✉
-              </span>
-            </button>
+            {/* Right: Interactive Mailbox */}
+            <div className="lg:col-span-6 flex flex-col items-center justify-center">
+              <button
+                type="button"
+                onClick={() => setLetterOpen(true)}
+                className="group relative flex flex-col items-center cursor-pointer"
+              >
+                <MailboxGraphic isOpen={letterOpen} />
+                <span className="mt-2 inline-flex items-center px-5 min-h-[44px] rounded-[var(--radius-pill)] bg-[var(--bg-sticker)] border-2 border-white/25 text-xs font-bold text-[var(--ink-navy)] group-hover:bg-[var(--accent-cobalt)] group-hover:text-[var(--bg-sticker)] transition-colors">
+                  bấm để mở hộp thư ✉
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

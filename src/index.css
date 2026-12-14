@@ -1,10 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  /* 1. Color Tokens (DINCO ARCHIVE SYSTEM — Crumpled Gray Paper & Torn Note) */
-  --bg-paper: #E6E8EC;
+  /* 1. Color Tokens (DINCO ARCHIVE SYSTEM — Crumpled Gray Paper & Torn Black Paper) */
+  --bg-paper: #DCDCDC;
   --bg-sticker: #FFFFFF;
-  --bg-paper-sunken: #D7DBE2;
+  --bg-paper-sunken: #CECFD4;
+  --bg-torn-black: #111317;
+  --torn-fiber: #F3F4F6;
   --bg-cinema: #0B1120;
   --ink-navy: #0F172A;
   --ink-muted: #4B5563;
@@ -281,86 +283,62 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Crumpled Gray Paper Canvas: subtle multi-angle fold creases + dot studio grid */
+/* Realistic Crumpled Gray Paper Canvas: loads /textures/crumpled-gray-paper.webp over #DCDCDC */
 .paper-surface {
-  background-color: var(--bg-paper);
-  background-image:
-    radial-gradient(ellipse 55% 42% at 16% 18%, rgba(255, 255, 255, 0.42) 0%, transparent 65%),
-    radial-gradient(ellipse 48% 36% at 84% 26%, rgba(15, 23, 42, 0.05) 0%, transparent 62%),
-    radial-gradient(ellipse 60% 45% at 62% 72%, rgba(255, 255, 255, 0.34) 0%, transparent 64%),
-    radial-gradient(ellipse 52% 40% at 22% 84%, rgba(15, 23, 42, 0.045) 0%, transparent 62%),
-    linear-gradient(128deg, transparent 34%, rgba(255, 255, 255, 0.22) 48%, rgba(15, 23, 42, 0.035) 50%, transparent 64%),
-    linear-gradient(38deg, transparent 42%, rgba(15, 23, 42, 0.03) 50%, rgba(255, 255, 255, 0.18) 53%, transparent 66%),
-    radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 0);
-  background-size:
-    100% 100%,
-    100% 100%,
-    100% 100%,
-    100% 100%,
-    780px 780px,
-    920px 920px,
-    var(--space-lg) var(--space-lg);
+  background-color: #DCDCDC;
+  background-image: url('/textures/crumpled-gray-paper.webp');
+  background-repeat: repeat;
+  background-size: 640px auto;
 }
 
-/* Fine crumpled paper fiber texture (pointer-events: none, low opacity 0.10 so text stays razor-sharp) */
+/* Crisp SVG crumpled paper facet creases & fiber grain (pointer-events: none, multiply blend) */
 .paper-grain-overlay {
   pointer-events: none;
-  opacity: 0.10;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 280 280' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='crumple'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035 0.045' numOctaves='4' seed='7' stitchTiles='stitch' result='folds'/%3E%3CfeDiffuseLighting in='folds' lighting-color='%23ffffff' surfaceScale='1.6' result='lit'%3E%3CfeDistantLight azimuth='48' elevation='58'/%3E%3C/feDiffuseLighting%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='3' stitchTiles='stitch' result='grain'/%3E%3CfeBlend in='lit' in2='grain' mode='multiply'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23crumple)'/%3E%3C/svg%3E");
-  background-size: 360px 360px;
+  opacity: 0.18;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 420 420' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='crumple-real' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.018 0.022' numOctaves='5' seed='11' stitchTiles='stitch' result='creases'/%3E%3CfeDiffuseLighting in='creases' lighting-color='%23ffffff' surfaceScale='4.2' diffuseConstant='1.05' result='lit'%3E%3CfeDistantLight azimuth='52' elevation='46'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix in='lit' type='saturate' values='0' result='grayLit'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch' result='fiber'/%3E%3CfeBlend in='grayLit' in2='fiber' mode='multiply'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23crumple-real)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 460px 460px;
 }
 
-/* Torn Paper Note — outer wrapper casts drop-shadow, inner surface holds clip-path (NEVER box-shadow + clip-path on same node) */
+/* Torn Paper Note — outer wrapper casts drop-shadow, inner surface holds sharp left/right hand-torn clip-path (NEVER box-shadow + clip-path on same node) */
 .dinco-torn-note-wrap {
+  position: relative;
   display: inline-flex;
-  filter: drop-shadow(2px 3px 0px var(--ink-navy));
+  filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.22));
 }
 
 .dinco-torn-note {
   background-color: var(--bg-sticker);
   color: var(--ink-navy);
   clip-path: polygon(
-    0% 6%,
-    3% 1%,
-    7% 5%,
-    12% 0%,
-    18% 4%,
-    24% 1%,
-    31% 5%,
-    38% 0%,
-    46% 4%,
-    53% 1%,
-    61% 5%,
-    68% 0%,
-    76% 4%,
-    84% 1%,
-    91% 5%,
-    96% 1%,
-    100% 6%,
-    99% 94%,
-    95% 99%,
-    89% 95%,
-    82% 100%,
-    74% 96%,
-    66% 99%,
-    58% 95%,
-    50% 100%,
-    42% 96%,
-    34% 99%,
-    26% 95%,
-    18% 100%,
-    11% 96%,
-    5% 99%,
-    0% 94%
+    4% 0%,
+    96% 0%,
+    100% 12%,
+    96% 24%,
+    100% 37%,
+    95% 50%,
+    100% 63%,
+    96% 76%,
+    100% 89%,
+    95% 100%,
+    5% 100%,
+    0% 88%,
+    4% 75%,
+    0% 62%,
+    5% 49%,
+    0% 36%,
+    4% 23%,
+    0% 11%
   );
 }
 
 .dinco-torn-note--washi {
-  background-color: var(--accent-washi);
+  background-color: var(--bg-sticker);
 }
 
 .dinco-torn-note--sunken {
-  background-color: var(--bg-paper-sunken);
+  background-color: #F8FAFC;
 }
 
 .paper-card-shadow {
@@ -421,7 +399,7 @@
   mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
 }
 
-/* Normalize any transparent partner logo (white or color) into --ink-navy (#152238) */
+/* Normalize any transparent partner logo (white or color) into --ink-navy (#0F172A) */
 .dinco-brand-logo {
   filter: brightness(0) saturate(100%) invert(11%) sepia(27%) saturate(1655%) hue-rotate(185deg) brightness(93%) contrast(94%);
   opacity: 0.82;
@@ -429,6 +407,17 @@
 }
 
 .dinco-brand-logo:hover {
+  opacity: 1;
+}
+
+/* Bright crisp white partner logo for Torn Black Paper (#111317) BrandMarquee */
+.dinco-brand-logo--light {
+  filter: brightness(0) invert(1);
+  opacity: 0.88;
+  transition: opacity var(--duration-fast) ease;
+}
+
+.dinco-brand-logo--light:hover {
   opacity: 1;
 }
 

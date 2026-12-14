@@ -6,11 +6,11 @@
 
 ## 1. Định hướng Thẩm mỹ (Aesthetic Direction)
 
-- **Chủ đề:** Nhật ký Thủ công trên nền giấy xám nhăn & mảnh giấy xé (**Crumpled Gray Paper & Torn Note** — Tactile Scrapbook & Personal Art Archive).
-- **Linh hồn thương hiệu:** Kế thừa trực tiếp từ logo `dinco` — bảng màu sắc nét **Xanh dương Cobalt – Đen than – Xám giấy nhăn – Trắng tinh**, cấu trúc **bế viền Sticker chữ nhật sắc nét** cho Video/Stills kết hợp **mảnh giấy xé (Torn Note)** cho ghi chú viết tay & chuyển đoạn, cùng biểu tượng **ngôi sao 4 cánh (Sparkle)**.
-- **Quy tắc hình ảnh:** Không sử dụng biểu tượng sáo mòn về nghề quay phim (máy quay, cuộn phim, khẩu độ ống kính, clapperboard) làm đồ họa trang trí. Tôn vinh nội dung video bằng chất liệu giấy xám nhăn tinh tế (`pointer-events: none`, opacity `0.08–0.12`), viền sticker trắng sắc nét và sự chuyển đổi không gian xem.
+- **Chủ đề:** Nhật ký Thủ công trên nền giấy xám vò nhàu & mảng giấy đen xé (**Crumpled Gray Paper & Torn Black Paper** — Tactile Scrapbook & Personal Art Archive).
+- **Linh hồn thương hiệu:** Kế thừa trực tiếp từ logo `dinco` — bảng màu sắc nét **Xanh dương Cobalt – Đen than – Xám giấy vò – Trắng tinh**, cấu trúc **bế viền Sticker chữ nhật sắc nét** cho Video/Stills kết hợp **mảng giấy đen xé (`#111317` lộ viền xơ giấy trắng `#F3F4F6`)** ở `BrandMarquee` và `Contact / Footer`, cùng **mẩu ghi chú giấy trắng xé tay 2 đầu dán băng dính washi `#BFDBFE`** ở Hero và Hồ sơ.
+- **Quy tắc chất liệu nền:** Dùng ảnh lặp `/textures/crumpled-gray-paper.webp` (`background-size: 640px auto; background-color: #DCDCDC`) kết hợp lớp phủ SVG `feTurbulence` + `feDiffuseLighting` (`opacity: 0.18; mix-blend-mode: multiply; pointer-events: none`) để tạo rõ nếp gãy vò nhàu tự nhiên.
 - **Cơ chế hiển thị 2 lớp (Dual-Mode):**
-  1. **Paper Mode (Trang lưu trữ nhiều video):** Nền giấy xám nhăn `#E6E8EC` giúp các video đa thể loại (Wedding, Phim ngắn, Recap, Reels/TikTok) bọc khung trắng `#FFFFFF` nổi bật rõ ràng và hài hòa.
+  1. **Paper Mode (Trang lưu trữ nhiều video):** Nền giấy xám vò nhàu `#DCDCDC` giúp các video đa thể loại bọc khung trắng `#FFFFFF` nổi bật rõ ràng, xen kẽ mảng giấy đen xé `#111317` tạo nhịp tương phản mạnh.
   2. **Cinema Mode (Phòng chiếu 1 video):** Tự động chuyển nền sang Đen xanh sâu `#0B1120` khi mở `ProjectLightbox` để tập trung tối đa vào màu sắc gốc của thước phim.
 
 ---
@@ -35,10 +35,12 @@ Thêm vào thẻ `<head>` (hỗ trợ đầy đủ dấu tiếng Việt, không 
 
 ```css
 :root {
-  /* 1. Color Tokens (Crumpled Gray Paper & Torn Note) */
-  --bg-paper: #E6E8EC;
+  /* 1. Color Tokens (Crumpled Gray Paper & Torn Black Paper) */
+  --bg-paper: #DCDCDC;
   --bg-sticker: #FFFFFF;
-  --bg-paper-sunken: #D7DBE2;
+  --bg-paper-sunken: #CECFD4;
+  --bg-torn-black: #111317;
+  --torn-fiber: #F3F4F6;
   --bg-cinema: #0B1120;
   --ink-navy: #0F172A;
   --ink-muted: #4B5563;
@@ -109,7 +111,7 @@ Thêm vào thẻ `<head>` (hỗ trợ đầy đủ dấu tiếng Việt, không 
 2. **GridSlot vs. StickerSurface Separation:** Mọi thẻ Sticker (`border: 2px solid`, `box-shadow: 4px 4px 0px`, xoay `-1.2deg` khi hover) bắt buộc tách thành 2 lớp lồng nhau:
    - Lớp ngoài (`GridSlot`): Đứng yên cố định, giữ khoảng thở an toàn tối thiểu `24px`.
    - Lớp trong (`StickerSurface`): Thực hiện hiệu ứng xoay và nâng bóng để không đè lên thẻ lân cận hoặc bị cắt bóng đổ (`overflow`).
-   - Với mảnh giấy xé (`.dinco-torn-note`): dùng `.dinco-torn-note-wrap` (`filter: drop-shadow(...)`) bọc ngoài `.dinco-torn-note` (`clip-path`), tuyệt đối không dùng `clip-path` răng cưa chung với `box-shadow` trên cùng một thẻ.
+   - Với mảnh giấy xé (`.dinco-torn-note`): dùng `.dinco-torn-note-wrap` (`filter: drop-shadow(...)`) bọc ngoài `.dinco-torn-note` (`clip-path` xé răng cưa 2 đầu trái/phải + băng dính washi `#BFDBFE`), tuyệt đối không dùng `clip-path` răng cưa chung với `box-shadow` trên cùng một thẻ.
 3. **Aspect-Ratio Containment:** Mọi khung video và ảnh tĩnh phải khóa cứng tỷ lệ bằng CSS `aspect-ratio` (`16 / 9`, `9 / 16`, `3 / 4`, `4 / 3`) kết hợp `object-fit: cover`. Không cắt răng cưa vào khung ảnh/video.
 4. **Content Truncation & Empty States:** Giới hạn tiêu đề dự án ngoài trang chủ tối đa 2 dòng (`line-clamp: 2`). Mọi trường dữ liệu tùy chọn (ghi chú hậu trường, thiết bị, khách hàng) nếu trống phải không render ra DOM để tránh khoảng trắng thừa.
 5. **Single UI Pipeline:** Chỉ phát triển trên hệ component `src/components/creative-files/` (kết hợp `TactileProps.tsx`). Không pha trộn component từ luồng giao diện cũ.
@@ -121,14 +123,14 @@ Thêm vào thẻ `<head>` (hỗ trợ đầy đủ dấu tiếng Việt, không 
 | # | Hạng mục | File Component | Quy chuẩn Cấu trúc & Chống lỗi |
 | :-: | :--- | :--- | :--- |
 | 1 | **Navbar** | `src/components/Navbar.tsx` | Chiều cao cố định `64px–72px`; logo `dinco` trái, tối đa 5 mục giữa, 1 CTA phải. Dưới `768px` gom vào Drawer; cấm rớt dòng text menu. |
-| 2 | **Hero** | `src/components/creative-files/HeroDossier.tsx` | Editorial Poster tiêu đề `Fraunces` lớn, nhãn ghi chú giấy xé `.dinco-torn-note` và sticker `dinco`. Tiêu đề dùng `--text-hero` chống tràn ngang. |
+| 2 | **Hero** | `src/components/creative-files/HeroDossier.tsx` | Editorial Poster tiêu đề `Fraunces` lớn, nhãn mẩu giấy trắng xé tay 2 đầu dán washi `#BFDBFE` (`TornNote`) và sticker `dinco`. Tiêu đề dùng `--text-hero` chống tràn ngang. |
 | 3 | **About & Skills** | `src/components/creative-files/PersonalDossierSection.tsx`, `src/utils/softwareIcons.tsx` | Ảnh chân dung khóa tỷ lệ `3 / 4` dạng thẻ dán; đoạn giới hạn độ rộng `65ch`. Tab 3 hiển thị khay phần mềm `3x2` đồng bộ chiều cao 3 tab. |
-| 4 | **Brand Marquee** | `src/components/BrandMarquee.tsx` | Chiều cao logo đồng nhất `40px`. Chuẩn hóa logo đối tác về đơn sắc đen than `#0F172A` trên nền `--bg-paper-sunken` để giữ tương phản rõ ràng. |
+| 4 | **Brand Marquee** | `src/components/BrandMarquee.tsx` | Mảng giấy đen xé `#111317` có `TornPaperEdge` (viền xơ trắng `#F3F4F6`) trên/dưới. Logo đối tác cao đồng nhất `40px`, chuẩn hóa sang màu trắng sáng (`.dinco-brand-logo--light`). |
 | 5 | **Video Archive** | `src/components/creative-files/ProjectArchiveSection.tsx` | Tách biệt hoàn toàn 2 lưới: lưới 3 cột ngang (`16 / 9`, mặc định 6 video) và dải 4 cột dọc riêng cho Reels/TikTok (`9 / 16`, mặc định 4 Reels). Cấm trộn tỷ lệ trong cùng một hàng; preview video chỉ chạy sau `200ms` hover. |
 | 6 | **Cinema Lightbox** | `src/components/ProjectLightbox.tsx`, `src/components/PlyrVideoPlayer.tsx` | Nền tối sâu `#0B1120`; trình phát video ở giữa, thẻ ghi chú hậu trường nền giấy bên cạnh/bên dưới. Khóa cuộn nền (`overflow: hidden`), hỗ trợ phím `Esc`, nút `Trước / Tiếp`, tự hủy audio/stream khi đóng. |
 | 7 | **Stills Board** | `src/components/creative-files/FramesBoardSection.tsx` | Dải trượt 2 tầng ngược chiều, ảnh thuần không chữ mặt ngoài, viền trắng dày `6px` + viền mực `#0F172A`. Tách section bằng `TornPaperDivider`. |
 | 8 | **Services, Process & Gear** | `ServicesTabsSection.tsx`, `ProcessDeskSection.tsx`, `MonitorOSSection.tsx` | Các thẻ dịch vụ cao bằng nhau (`align-items: stretch`). Trên Mobile, thanh tab chuyển thành trượt ngang mượt thay vì xếp chồng nhiều dòng. |
-| 9 | **Contact & Footer** | `ContactMailboxSection.tsx`, `ContactModal.tsx`, `Footer.tsx` | Ngăn cách phía trên bằng `TornPaperDivider`. Mọi nút và ô nhập tối thiểu `44px`; quản lý đủ 4 trạng thái form (`idle`, `submitting`, `success`, `error`). |
+| 9 | **Contact & Footer** | `ContactMailboxSection.tsx`, `ContactModal.tsx`, `Footer.tsx` | Mảng giấy đen xé `#111317` có `TornPaperEdge` mép trên lộ xơ trắng `#F3F4F6` nối liền xuống Footer. Mọi nút và ô nhập tối thiểu `44px`; quản lý đủ 4 trạng thái form. |
 
 ---
 
