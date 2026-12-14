@@ -83,7 +83,7 @@ export function HeroDossier({ profile, onOpenContact }: HeroDossierProps) {
           </h1>
 
           {profile.heroIntro?.trim() && (
-            <p className="text-[var(--text-body)] sm:text-lg text-[var(--ink-muted)] leading-relaxed max-w-[54ch] mx-auto">
+            <p className="text-[length:var(--text-body)] sm:text-lg text-[var(--ink-muted)] leading-relaxed max-w-[54ch] mx-auto">
               {profile.heroIntro}
             </p>
           )}

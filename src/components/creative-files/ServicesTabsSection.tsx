@@ -105,7 +105,7 @@ export function ServicesTabsSection({
                         {activeService.title}
                       </h3>
                       {activeService.description?.trim() && (
-                        <p className="text-[var(--text-body)] text-[var(--ink-muted)] leading-relaxed">
+                        <p className="text-[length:var(--text-body)] text-[var(--ink-muted)] leading-relaxed">
                           {activeService.description}
                         </p>
                       )}

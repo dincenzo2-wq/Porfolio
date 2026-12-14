@@ -434,7 +434,7 @@ export function SectionFileHeader({
         </h2>
         {subtitle && (
           <p
-            className={`text-[var(--text-body)] leading-relaxed ${
+            className={`text-[length:var(--text-body)] leading-relaxed ${
               dark ? 'text-white/75' : 'text-[var(--ink-muted)]'
             }`}
           >

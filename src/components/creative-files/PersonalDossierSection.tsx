@@ -111,9 +111,9 @@ export function PersonalDossierSection({
           subtitle="Mở từng trang để xem nhanh phong cách làm việc, kinh nghiệm và bộ công cụ quay dựng của tôi."
         />
 
-        {/* Open Scrapbook Spread: Unboxed Left Polaroid on Washi + Single Crisp White Sheet on Right */}
-        <div className="relative rounded-[var(--radius-sticker)] bg-[var(--accent-washi)]/65 border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker)] p-4 sm:p-6 lg:p-7">
-          <div className="hidden sm:flex items-center gap-2 mb-5 px-1 dinco-meta text-[var(--ink-muted)]">
+        {/* Open Scrapbook Spread: Polaroid Sticker + Single Crisp White Sheet directly on crumpled paper */}
+        <div className="relative">
+          <div className="hidden sm:flex items-center gap-2 mb-5 dinco-meta text-[var(--ink-muted)]">
             <span>Edition 01: {profile.fullName}</span>
             <SparkleMark className="w-3 h-3 text-[var(--accent-cobalt)]" />
             <span>Quay phim &amp; Dựng phim</span>
@@ -220,7 +220,7 @@ export function PersonalDossierSection({
                           {profile.fullName}
                         </h3>
                         {profile.positioning?.trim() && (
-                          <p className="text-[var(--text-body)] text-[var(--ink-navy)] font-semibold leading-relaxed">
+                          <p className="text-[length:var(--text-body)] text-[var(--ink-navy)] font-semibold leading-relaxed">
                             {profile.positioning}
                           </p>
                         )}

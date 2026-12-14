@@ -277,7 +277,7 @@ export function ProjectLightbox({
               <div className="dinco-meta text-[var(--accent-cobalt)]">
                 Ghi chú hậu trường
               </div>
-              <p className="text-sm sm:text-[var(--text-body)] text-[var(--ink-muted)] leading-relaxed max-w-[65ch]">
+              <p className="text-sm sm:text-[length:var(--text-body)] text-[var(--ink-muted)] leading-relaxed max-w-[65ch]">
                 {project.agencyBrief}
               </p>
             </div>

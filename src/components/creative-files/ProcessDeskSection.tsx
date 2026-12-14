@@ -124,7 +124,7 @@ export function ProcessDeskSection() {
                       <h3 className="font-display text-lg font-bold text-[var(--ink-navy)] leading-snug">
                         {step.title}
                       </h3>
-                      <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
+                      <p className="text-sm text-[var(--ink-muted)] leading-relaxed text-pretty">
                         {step.desc}
                       </p>
                     </div>
