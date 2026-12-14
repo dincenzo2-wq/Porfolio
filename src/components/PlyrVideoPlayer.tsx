@@ -5,6 +5,7 @@ import 'plyr/dist/plyr.css';
 interface PlyrVideoPlayerProps {
   src: string;
   poster?: string;
+  compact?: boolean;
   onLoadedMetadata?: (e: React.SyntheticEvent<HTMLVideoElement>) => void;
   className?: string;
 }
@@ -12,6 +13,7 @@ interface PlyrVideoPlayerProps {
 export function PlyrVideoPlayer({
   src,
   poster,
+  compact = false,
   onLoadedMetadata,
   className = '',
 }: PlyrVideoPlayerProps) {
@@ -35,20 +37,24 @@ export function PlyrVideoPlayer({
     }
 
     try {
+      const controls = compact
+        ? ['play-large', 'play', 'progress', 'current-time', 'mute', 'fullscreen']
+        : [
+            'play-large',
+            'play',
+            'progress',
+            'current-time',
+            'duration',
+            'mute',
+            'volume',
+            'settings',
+            'pip',
+            'fullscreen',
+          ];
+
       const player = new Plyr(video, {
-        controls: [
-          'play-large',
-          'play',
-          'progress',
-          'current-time',
-          'duration',
-          'mute',
-          'volume',
-          'settings',
-          'pip',
-          'fullscreen',
-        ],
-        settings: ['speed'],
+        controls,
+        settings: compact ? [] : ['speed'],
         speed: { selected: 1, options: [0.5, 0.75, 1, 1.25, 1.5, 2] },
         tooltips: { controls: true, seek: true },
         resetOnEnd: true,
@@ -83,7 +89,7 @@ export function PlyrVideoPlayer({
         }
       }
     };
-  }, [src]);
+  }, [src, compact]);
 
   return (
     <div

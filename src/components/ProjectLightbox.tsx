@@ -15,6 +15,7 @@ import { parseVideoUrl } from '../utils/videoEmbed';
 import { formatDeliverableRoles } from '../utils/portfolioLogic';
 import { PlyrVideoPlayer } from './PlyrVideoPlayer';
 import {
+  BlueStamp,
   GridSlot,
   MaskingTape,
   SparkleMark,
@@ -177,6 +178,7 @@ export function ProjectLightbox({
               key={`${project.id}-${parsedVideo.directUrl}`}
               src={parsedVideo.directUrl}
               poster={project.coverImage}
+              compact={isVertical}
             />
           ) : parsedVideo.embedUrl ? (
             <iframe
@@ -221,8 +223,8 @@ export function ProjectLightbox({
     if (!project) return null;
 
     return (
-      <div className="rounded-[var(--radius-sticker)] bg-[var(--bg-paper)] text-[var(--ink-navy)] border-2 border-[var(--border-ink)] p-5 sm:p-6 space-y-5">
-        <div className="space-y-3">
+      <div className="h-full flex flex-col justify-between gap-5 rounded-[var(--radius-sticker)] bg-[var(--bg-paper)] text-[var(--ink-navy)] border-2 border-[var(--border-ink)] p-5 sm:p-6">
+        <div className="space-y-4">
           <div className="flex items-center justify-between gap-2">
             <span className="dinco-handnote">
               Hồ sơ &amp; ghi chú hậu trường
@@ -237,9 +239,10 @@ export function ProjectLightbox({
             {project.title}
           </h2>
 
+          {/* Flat hairline dashed metadata grid directly on cream paper (no nested white box) */}
           {metadataEntries.length > 0 && (
             <div
-              className={`grid gap-3 p-3.5 rounded-[var(--radius-tag)] bg-[var(--bg-sticker)] border border-[var(--border-grid)] ${
+              className={`grid gap-x-4 gap-y-3.5 py-4 border-y border-dashed border-[var(--border-grid)] ${
                 isVertical
                   ? 'grid-cols-2'
                   : metadataEntries.length >= 4
@@ -267,23 +270,33 @@ export function ProjectLightbox({
               ))}
             </div>
           )}
+
+          {/* Behind-the-scenes brief OR subtle Scrapbook Dinco stamp accent when brief is empty on vertical 9:16 */}
+          {hasBrief ? (
+            <div className="space-y-1.5">
+              <div className="dinco-meta text-[var(--accent-cobalt)]">
+                Ghi chú hậu trường
+              </div>
+              <p className="text-sm sm:text-[var(--text-body)] text-[var(--ink-muted)] leading-relaxed max-w-[65ch]">
+                {project.agencyBrief}
+              </p>
+            </div>
+          ) : isVertical && !hasExtraFrames ? (
+            <div className="py-4 flex flex-col items-start justify-center gap-3">
+              <BlueStamp
+                topText="DINCO ARCHIVE"
+                bottomText={project.aspectRatio || '9:16'}
+              />
+              <p className="dinco-handnote max-w-[38ch]">
+                “Quay gọn nhẹ, dựng chắc nhịp dọc — sẵn sàng đăng Reels &amp; TikTok.”
+              </p>
+            </div>
+          ) : null}
         </div>
 
-        {/* Behind-the-scenes brief (omitted cleanly when empty) */}
-        {hasBrief && (
-          <div className="space-y-1.5 pt-3 border-t border-dashed border-[var(--border-grid)]">
-            <div className="dinco-meta text-[var(--accent-cobalt)]">
-              Ghi chú hậu trường
-            </div>
-            <p className="text-sm sm:text-[var(--text-body)] text-[var(--ink-muted)] leading-relaxed max-w-[65ch]">
-              {project.agencyBrief}
-            </p>
-          </div>
-        )}
-
-        {/* Action row inside the cream dossier card */}
+        {/* Bottom-pinned Action Row inside the cream dossier card */}
         {(onOpenContact || project.videoUrl) && (
-          <div className="pt-3 border-t border-dashed border-[var(--border-grid)] flex flex-wrap items-center justify-between gap-3">
+          <div className="mt-auto pt-4 border-t border-dashed border-[var(--border-grid)] flex flex-wrap items-center justify-between gap-3">
             {onOpenContact && (
               <button
                 type="button"
@@ -458,9 +471,9 @@ export function ProjectLightbox({
             {/* 2. Adaptive Scrollable Body: Side-by-Side for 9:16 Reels, Stacked Widescreen for 16:9 */}
             <div className="flex-1 overflow-y-auto p-4 sm:p-6">
               {isVertical ? (
-                <div className="grid grid-cols-1 lg:grid-cols-[minmax(280px,320px)_1fr] gap-5 sm:gap-6 items-start">
+                <div className="grid grid-cols-1 lg:grid-cols-[minmax(280px,320px)_1fr] gap-5 sm:gap-6 items-stretch">
                   <div className="w-full">{renderMediaStage()}</div>
-                  <div className="w-full min-w-0">{renderPaperDossierCard()}</div>
+                  <div className="w-full min-w-0 h-full">{renderPaperDossierCard()}</div>
                 </div>
               ) : (
                 <div className="space-y-5">
