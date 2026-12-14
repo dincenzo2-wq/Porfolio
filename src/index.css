@@ -354,7 +354,7 @@
 /* Normalize any transparent partner logo (white or color) into --ink-navy (#152238) */
 .dinco-brand-logo {
   filter: brightness(0) saturate(100%) invert(11%) sepia(27%) saturate(1655%) hue-rotate(185deg) brightness(93%) contrast(94%);
-  opacity: 0.72;
+  opacity: 0.82;
   transition: opacity var(--duration-fast) ease;
 }
 

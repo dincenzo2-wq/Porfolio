@@ -27,14 +27,12 @@ function isVerticalProject(project: PortfolioProject): boolean {
 
 interface ArchiveProjectCardProps {
   project: PortfolioProject;
-  indexNumber: number;
   variant: 'landscape' | 'vertical';
   onSelect: (project: PortfolioProject) => void;
 }
 
 function ArchiveProjectCard({
   project,
-  indexNumber,
   variant,
   onSelect,
 }: ArchiveProjectCardProps) {
@@ -70,7 +68,6 @@ function ArchiveProjectCard({
     };
   }, []);
 
-  const numLabel = `#${String(indexNumber).padStart(3, '0')}`;
   const durationLabel = project.duration?.trim();
   const metaLine = [project.category?.trim(), project.year?.trim()]
     .filter(Boolean)
@@ -88,7 +85,7 @@ function ArchiveProjectCard({
       >
         <StickerSurface
           interactive
-          className="h-full flex flex-col p-2.5 sm:p-3 gap-2.5"
+          className="h-full flex flex-col p-2.5 gap-2.5"
         >
           {/* Media frame: strictly locked aspect-ratio 16/9 or 9/16 + object-cover */}
           <div
@@ -119,15 +116,10 @@ function ArchiveProjectCard({
               />
             )}
 
-            {/* Top-left handwritten index sticker */}
-            <span className="dinco-handnote absolute top-2 left-2 px-2 py-0.5 rounded-[var(--radius-tag)] bg-[var(--bg-paper)]/95 border border-[var(--border-ink)]/30 shadow-xs">
-              {numLabel}
-            </span>
-
-            {/* Top-right duration/ratio pill */}
-            {(durationLabel || project.aspectRatio) && (
-              <span className="dinco-meta absolute top-2 right-2 px-2 py-0.5 rounded-[var(--radius-tag)] bg-[var(--ink-navy)]/85 text-[var(--bg-sticker)] backdrop-blur-xs">
-                {durationLabel || project.aspectRatio}
+            {/* Minimal duration badge tucked at bottom-right so top video artwork stays unobstructed */}
+            {durationLabel && (
+              <span className="dinco-meta absolute bottom-2 right-2 px-2 py-0.5 rounded-[var(--radius-tag)] bg-[var(--ink-navy)]/82 text-[var(--bg-sticker)] backdrop-blur-xs">
+                {durationLabel}
               </span>
             )}
 
@@ -143,14 +135,14 @@ function ArchiveProjectCard({
             </div>
           </div>
 
-          {/* Compact 2-Line Footer: Line 1 Title (Fraunces, line-clamp-2), Line 2 Category · Year (.dinco-meta) */}
-          <div className="flex-1 flex flex-col justify-between gap-1 px-1 pb-0.5">
-            <h3 className="font-display font-bold text-base text-[var(--ink-navy)] leading-snug line-clamp-2 group-hover:text-[var(--accent-cobalt)] transition-colors">
+          {/* Compact 2-Line Footer: optically aligned across 1-line and 2-line titles */}
+          <div className="flex-1 flex flex-col justify-between gap-1.5 px-1 pb-0.5">
+            <h3 className="font-display font-bold text-[15px] sm:text-base text-[var(--ink-navy)] leading-snug line-clamp-2 group-hover:text-[var(--accent-cobalt)] transition-colors">
               {project.title}
             </h3>
 
             {metaLine && (
-              <div className="flex items-center justify-between gap-2 dinco-meta text-[var(--ink-muted)]">
+              <div className="flex items-center justify-between gap-2 dinco-meta text-[var(--ink-muted)] pt-0.5">
                 <span className="truncate">{metaLine}</span>
                 <ArrowUpRight className="w-3.5 h-3.5 shrink-0 text-[var(--accent-cobalt)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </div>
@@ -283,11 +275,10 @@ export function ProjectArchiveSection({
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[var(--space-lg)] items-stretch">
-                  {displayedLandscape.map((project, idx) => (
+                  {displayedLandscape.map((project) => (
                     <ArchiveProjectCard
                       key={project.id}
                       project={project}
-                      indexNumber={idx + 1}
                       variant="landscape"
                       onSelect={onSelectProject}
                     />
@@ -340,11 +331,10 @@ export function ProjectArchiveSection({
                 </div>
 
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-[var(--space-md)] sm:gap-[var(--space-lg)] items-stretch">
-                  {displayedVertical.map((project, idx) => (
+                  {displayedVertical.map((project) => (
                     <ArchiveProjectCard
                       key={project.id}
                       project={project}
-                      indexNumber={landscapeProjects.length + idx + 1}
                       variant="vertical"
                       onSelect={onSelectProject}
                     />
