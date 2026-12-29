@@ -121,6 +121,14 @@ function PortfolioApp() {
           <main id="main-content" className="min-h-screen w-full overflow-x-clip">
             <HeroDossier profile={content.profile} stills={content.stills} />
 
+            {/* Owner-confirmed order: the partner strip sits directly under the hero on every screen. */}
+            <PartnerLogosBand
+              showBrandMarquee={content.profile.showBrandMarquee}
+              brandLogos={content.profile.brandLogos}
+              brandLogoNames={content.profile.brandLogoNames}
+              showNames={content.profile.showPartnerNames === true}
+            />
+
             <PersonalDossierSection
               profile={content.profile}
               experience={content.experience}
@@ -134,14 +142,6 @@ function PortfolioApp() {
               projects={content.projects}
               categories={content.categories}
               onOpenContact={openContact}
-            />
-
-            {/* One narrative on every screen: person → work → partner proof → manifesto → offer. */}
-            <PartnerLogosBand
-              showBrandMarquee={content.profile.showBrandMarquee}
-              brandLogos={content.profile.brandLogos}
-              brandLogoNames={content.profile.brandLogoNames}
-              showNames={content.profile.showPartnerNames === true}
             />
 
             <ManifestoAuroraBand

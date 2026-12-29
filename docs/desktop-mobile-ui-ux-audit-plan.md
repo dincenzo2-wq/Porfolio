@@ -2,7 +2,7 @@
 
 Ngày đo: 2026-12-30 · Bản chạy thật: `http://127.0.0.1:3000/` (Portfolio Vite, commit `6d99671`) · Desktop **1440×900 DPR1**; Mobile **390×844 DPR2** (thêm 360×800, 320×568, 430×932). Không sửa code trong lượt này.
 
-> **Cập nhật triển khai 2026-12-30:** đã hoàn thành **H1 (P0-1, P0-2, P0-3)**, **H2 (đồng bộ thứ tự hai bản + DESIGN.md)** và các mục chọn lọc của **H3** (sticky CTA, filter 2 hàng tại 320px). Báo cáo bên dưới là kết quả đo trước khi sửa; trạng thái sau sửa và bằng chứng kiểm chứng nằm ở mục 7 cuối tài liệu.
+> **Cập nhật triển khai 2026-12-30:** đã hoàn thành **H1 (P0-1, P0-2, P0-3)** và các mục chọn lọc của **H3** (sticky CTA, filter 2 hàng tại 320px). **Đính chính thứ tự (theo chủ sở hữu):** thứ tự gốc đúng của web là **Hero → Đối tác & thương hiệu → Hồ sơ → Dự án → Quote → Dịch vụ → Quy trình → Liên hệ → Footer** — dải Đối tác nằm ngay dưới Hero, không phải sau Dự án. Đã khôi phục đúng thứ tự này trên cả desktop lẫn mobile. Các phân tích/đề xuất "đưa Đối tác xuống sau Dự án" ở mục 1–6 là phương án cũ đã bị thay thế; trạng thái cuối cùng nằm ở mục 7.
 
 ---
 
@@ -147,6 +147,8 @@ Ngày đo: 2026-12-30 · Bản chạy thật: `http://127.0.0.1:3000/` (Portfoli
 
 ## 6. Cần bạn chốt
 
+> **Đã chốt (chủ sở hữu):** giữ nguyên thứ tự gốc — **PartnerLogosBand ngay dưới Hero** trên cả desktop lẫn mobile. Các câu hỏi đề xuất đồng bộ/thay đổi thứ tự bên dưới chỉ còn giá trị lịch sử.
+
 1. **Thứ tự**: đồng ý đưa dải Đối tác xuống sau Dự án trên **cả desktop** (theo phương án đề xuất), hay giữ desktop như cũ và chỉ cập nhật tài liệu?
 2. **Sticky CTA**: có muốn ẩn ở khu vực `#lien-he` và/hoặc auto-hide khi cuộn xuống không, hay giữ luôn hiển thị như hiện tại?
 3. **Phạm vi đợt tới**: làm ngay Hotfix H1 + H2 trước, còn P2-2/P2-3/P2-4 để sau? (P3-1 ảnh CMS cần hạ tầng Cloudflare/upload, có thể tách thành đợt riêng.)
@@ -160,8 +162,8 @@ Ngày đo: 2026-12-30 · Bản chạy thật: `http://127.0.0.1:3000/` (Portfoli
 | P0-1 Mute 44px | ✅ Xong | Thêm selector `.plyr__controls > .plyr__volume > .plyr__control` vào rule mobile. Đo lại VideoModal 390×844: Play 44×44, **Mute 44×44**, Settings 44×44, Fullscreen 44×44; overlay play 60×60; seek `Tua video` cao 44px. |
 | P0-2 Accessible name Plyr | ✅ Xong | `PlyrVideoPlayer` gán `aria-label` tiếng Việt và cập nhật theo trạng thái. Chrome Accessibility tree ghi nhận các button: **Phát, Tắt tiếng, Tùy chọn phát, Toàn màn hình**. Sau khi bấm mute, nút đổi thành **“Bật tiếng”** (`aria-pressed="true"`). Desktop cũng có nhãn: Phát / Tắt tiếng / Cài đặt / Hình trong hình / Toàn màn hình (kích thước 32px giữ nguyên cho pointer). |
 | P0-3 Heading accordion | ✅ Xong | Tiêu đề bọc `<h3>` quanh `<button aria-expanded aria-controls>`. Cây heading mobile hiện có đủ H3 **Kinh nghiệm, Kỹ năng, Học vấn & thiết bị** (trước đây biến mất); trạng thái mở/đóng vẫn đúng, vùng chạm 68px. |
-| P1-1 Đồng bộ thứ tự | ✅ Xong | `App.tsx` luôn render `PartnerLogosBand` sau `ProjectArchiveSection` ở mọi breakpoint. Đo lại: **Desktop = Mobile = Hero → Hồ sơ → Dự án → Đối tác → Định hướng → Dịch vụ → Quy trình → Liên hệ → Footer**. Desktop nav click 5/5 mục: section top 104px, active state đúng; ảnh desktop 1440×900 đã kiểm tra chuyển cảnh Dự án → Đối tác → Trích dẫn. |
-| P1-2 Cập nhật docs | ✅ Xong | `DESIGN.md` cập nhật thứ tự thống nhất, hero mobile 94svh/axis 66%–68%, filter wrap 2 hàng và nhãn “Event” tại 320px, Partner rail pause control/offscreen, bỏ mô tả filter sliding cũ. `docs/mobile-ui-ux-plan.md` cập nhật trạng thái M1/M10. |
+| P1-1 Thứ tự section | ✅ Xong (đính chính) | Theo xác nhận của chủ sở hữu, thứ tự gốc đúng là **Hero → Đối tác & thương hiệu → Hồ sơ → Dự án → Định hướng → Dịch vụ → Quy trình → Liên hệ → Footer**. `App.tsx` render `PartnerLogosBand` ngay sau `HeroDossier` ở mọi breakpoint (đã khôi phục sau khi bản đầu của đợt này đưa nhầm xuống sau Dự án). Đo lại bản render thật: desktop và mobile cùng thứ tự trên; không tràn ngang; nav anchors/active state vẫn hoạt động. |
+| P1-2 Cập nhật docs | ✅ Xong | `DESIGN.md` cập nhật thứ tự thống nhất, hero mobile 94svh/axis 66%–68%, filter wrap 2 hàng và nhãn “Event” tại 320px, Partner rail pause control/offscreen, bỏ mô tả filter sliding cũ. `docs/mobile-ui-ux-plan.md` cập nhật trạng thái M1/M10. Bổ sung đính chính thứ tự: dải Đối tác trở lại ngay dưới Hero trên cả hai bản theo thứ tự gốc của chủ sở hữu. |
 | H3 Sticky CTA | ✅ Xong | Ẩn khi cuộn xuống (delta > 4px), hiện lại khi cuộn lên; ẩn khi vào vùng `#lien-he` (kể cả khi cuộn lên trong vùng đó), gần footer hoặc khi mở contact modal. Kiểm: tại top = ẩn; cuộn xuống 1300 = ẩn; cuộn lên 1250→1200 = hiện, nút 44px; trong `#lien-he` = ẩn; mở modal = ẩn; panel 358×790 vừa 844px. |
 | P2-2 Filter 2 hàng tại 320px | ✅ Xong | Tại `<360px`, nhãn on-screen “Event Recap” rút còn **“Event”**, `aria-label` vẫn **“Event Recap (2)”**. Đo lại 320px: **2 hàng**, 5/5 chip thấy trọn (`Tất cả 19`, `Social 6`, `Event 2`, `Wedding 7`, `Cá Nhân 4`); 360/390/430 vẫn hiện đầy đủ “Event Recap”. |
 | P2-1 / P2-3 / P2-4 / P2-5 / P3 | ⏳ Chưa làm trong đợt này | Đo tác động chuyển đổi sticky bar, giảm số thẻ mặc định/thu gọn deliverables (cần số liệu hành vi), nâng Plyr desktop cho pointer thô, QA thiết bị thật có notch/iOS Safari, biến thể ảnh CMS ≤350KB (cần Cloudflare Image Transform hoặc pipeline upload) và Lighthouse Slow 4G. |
