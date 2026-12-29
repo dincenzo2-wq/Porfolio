@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Pause, Play } from 'lucide-react';
 import { Reveal } from './ui/reveal';
 import { normalizePartnerLogos } from '../utils/partnerLogos';
 
@@ -414,13 +413,12 @@ export function PartnerLogosBand({
     }));
   }, [brandLogos, brandLogoNames]);
 
-  // Motion respects the viewer: pause off-screen, on hidden tabs, on reduced-motion,
-  // and whenever the visitor presses the explicit pause control.
+  // Motion respects the viewer: pause off-screen, on hidden tabs and under reduced motion.
+  // The rail stays chrome-free like the original design (no visible pause button).
   const railRef = useRef<HTMLDivElement | null>(null);
   const [inView, setInView] = useState(true);
   const [pageVisible, setPageVisible] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [userPaused, setUserPaused] = useState(false);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -449,7 +447,7 @@ export function PartnerLogosBand({
 
   if (showBrandMarquee === false || validLogos.length === 0) return null;
 
-  const isRailPaused = userPaused || reducedMotion || !inView || !pageVisible;
+  const isRailPaused = reducedMotion || !inView || !pageVisible;
 
   // Each half of the track is identical and wide enough to cover the 1200px panel.
   const repeatCount = Math.max(1, Math.ceil(12 / validLogos.length));
@@ -515,24 +513,6 @@ export function PartnerLogosBand({
               {renderGroup('clone')}
             </div>
           </div>
-          {!reducedMotion && (
-            <div className="flex items-center justify-end border-t border-white/10 px-5 py-1 sm:px-6">
-              <button
-                type="button"
-                onClick={() => setUserPaused((v) => !v)}
-                aria-label={userPaused ? 'Tiếp tục dải logo đối tác' : 'Tạm dừng dải logo đối tác'}
-                aria-pressed={userPaused}
-                className="type-meta inline-flex min-h-11 items-center gap-2 rounded-lg px-2 font-medium text-[var(--app-text-2)] transition-colors hover:text-white"
-              >
-                {userPaused ? (
-                  <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                ) : (
-                  <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-                <span>{userPaused ? 'Tiếp tục' : 'Tạm dừng'}</span>
-              </button>
-            </div>
-          )}
         </Reveal>
       </div>
     </section>
