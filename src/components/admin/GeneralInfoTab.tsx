@@ -105,6 +105,14 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
   const [posterCaptureError, setPosterCaptureError] = useState<string | null>(null);
   const posterFileInputRef = useRef<HTMLInputElement>(null);
 
+  // Portrait (Hồ sơ) upload state
+  const portraitFileInputRef = useRef<HTMLInputElement>(null);
+  const [uploadingPortrait, setUploadingPortrait] = useState(false);
+  const [portraitUploadSuccess, setPortraitUploadSuccess] = useState<string | null>(null);
+  const [portraitUploadError, setPortraitUploadError] = useState<string | null>(null);
+  const [isDraggingPortrait, setIsDraggingPortrait] = useState(false);
+  const portraitDragDepthRef = useRef(0);
+
   // Hero Video File Upload State (< 15MB to Cloudflare R2)
   const heroVideoFileInputRef = useRef<HTMLInputElement>(null);
   const [uploadingHeroVideo, setUploadingHeroVideo] = useState(false);
@@ -125,6 +133,11 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
     profile.brandLogos,
     profile.brandLogoNames
   );
+
+  // The CMS may still carry the bundled default portrait URL; only a remote
+  // upload (R2) deserves the "Ảnh riêng" badge.
+  const portraitUrl = profile.portraitUrl || '';
+  const portraitIsCustomUpload = /^https?:\/\//.test(portraitUrl) || portraitUrl.startsWith('/media/');
 
   const isSupportedLogoImage = (file: File): boolean => {
     if (file.type && file.type.startsWith('image/')) return true;
@@ -542,6 +555,109 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
     }
   };
 
+  // Core handler: Nén WebP và tải ảnh chân dung (mục Hồ sơ) lên Cloudflare R2
+  const handleUploadPortraitFile = async (file: File) => {
+    try {
+      setUploadingPortrait(true);
+      setPortraitUploadError(null);
+      setPortraitUploadSuccess(null);
+
+      // 1. Nén ảnh dọc 3:4 thành WebP dưới 250KB (khung hiển thị lớn nhất 344px)
+      const res = await compressImageToWebP(file, 960, 250 * 1024);
+
+      // 2. Upload lên Cloudflare R2
+      let uploadedUrl: string | undefined;
+      try {
+        const formData = new FormData();
+        formData.append('file', res.file);
+        const uploadRes = await fetch('/api/upload', {
+          method: 'POST',
+          body: formData,
+        });
+        if (uploadRes.ok) {
+          const data = await uploadRes.json();
+          if (data && data.success && data.url) {
+            uploadedUrl = data.url;
+          }
+        }
+      } catch (uploadErr) {
+        console.warn('R2 portrait upload notice, using local WebP:', uploadErr);
+      }
+
+      const finalUrl = await resolveSafeUploadedImageUrl(uploadedUrl, res.dataUrl);
+
+      onChange({ portraitUrl: finalUrl });
+      setPortraitUploadSuccess('Đã nén WebP và tải chân dung lên Cloudflare R2');
+    } catch (err) {
+      console.error('Failed to compress/upload portrait image:', err);
+      setPortraitUploadError('Lỗi tải ảnh chân dung.');
+    } finally {
+      setUploadingPortrait(false);
+      if (portraitFileInputRef.current) {
+        portraitFileInputRef.current.value = '';
+      }
+    }
+  };
+
+  const handlePortraitFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      await handleUploadPortraitFile(file);
+    }
+  };
+
+  // Dedicated Drag & Drop handlers for the Portrait box
+  const handlePortraitDragEnter = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    portraitDragDepthRef.current += 1;
+    if (e.dataTransfer) {
+      e.dataTransfer.dropEffect = 'copy';
+    }
+    setIsDraggingPortrait(true);
+  };
+
+  const handlePortraitDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.dataTransfer) {
+      e.dataTransfer.dropEffect = 'copy';
+    }
+    if (!isDraggingPortrait) setIsDraggingPortrait(true);
+  };
+
+  const handlePortraitDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    portraitDragDepthRef.current = Math.max(0, portraitDragDepthRef.current - 1);
+    if (portraitDragDepthRef.current === 0) {
+      setIsDraggingPortrait(false);
+    }
+  };
+
+  const handlePortraitDrop = async (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    portraitDragDepthRef.current = 0;
+    setIsDraggingPortrait(false);
+
+    const files = e.dataTransfer?.files;
+    if (!files || files.length === 0) return;
+
+    const file = files[0];
+    const isImage =
+      file.type.startsWith('image/') ||
+      /\.(jpe?g|png|webp|avif|jfif|heic)$/i.test(file.name);
+
+    if (isImage) {
+      await handleUploadPortraitFile(file);
+    } else {
+      setPortraitUploadError(
+        'Vui lòng kéo thả file ảnh (.jpg, .png, .webp, .avif) vào khung Ảnh chân dung.'
+      );
+    }
+  };
+
   // Drag & drop handlers for Hero preview box
   const handleHeroDragEnter = (e: React.DragEvent) => {
     e.preventDefault();
@@ -920,6 +1036,145 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                 placeholder="Tập trung vào bố cục rõ ý, nhịp dựng chắc tay và bàn giao đúng hẹn"
               />
               <p className={helperClass}>Khuyến nghị ≤ 280 ký tự để hiển thị gọn trên Hồ sơ cá nhân.</p>
+            </div>
+          </div>
+
+          {/* Ảnh chân dung (mục Hồ sơ): preview 3:4 + upload nén WebP lên R2 */}
+          <div
+            onDragEnter={handlePortraitDragEnter}
+            onDragOver={handlePortraitDragOver}
+            onDragLeave={handlePortraitDragLeave}
+            onDrop={handlePortraitDrop}
+            className={`relative flex flex-col gap-5 rounded-2xl border p-4 transition-colors duration-200 sm:flex-row ${
+              isDraggingPortrait
+                ? 'border-dashed !border-[#0088ff] bg-[#0088ff]/10'
+                : 'border-[var(--border-grid)] bg-[var(--bg-sticker)]'
+            }`}
+          >
+            {isDraggingPortrait && (
+              <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#0088ff] bg-[#0088ff]/15 p-4 text-center">
+                <Image className="mb-1.5 h-6 w-6 text-[#4da6ff]" />
+                <p className="text-xs font-semibold text-white">Thả ảnh chân dung vào đây</p>
+              </div>
+            )}
+
+            <div
+              role="button"
+              tabIndex={0}
+              aria-label="Đổi ảnh chân dung mục Hồ sơ"
+              onClick={() => portraitFileInputRef.current?.click()}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  portraitFileInputRef.current?.click();
+                }
+              }}
+              className="group relative aspect-[3/4] w-36 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-white/10 bg-[#0f0f10]"
+            >
+              {profile.portraitUrl ? (
+                <>
+                  <img
+                    src={profile.portraitUrl}
+                    alt="Ảnh chân dung hiện tại"
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 p-2 text-center text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                    <Upload className="mb-1 h-4 w-4" />
+                    <span className="text-[11px] font-medium">Bấm để thay</span>
+                  </div>
+                </>
+              ) : (
+                <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 p-3 text-center text-[#888b91]">
+                  <User className="h-5 w-5 text-[#4da6ff]" />
+                  <p className="text-[11px] font-semibold text-white">Ảnh mặc định</p>
+                  <p className="text-[10px] leading-snug">Bấm hoặc thả ảnh dọc 3:4 để thay</p>
+                </div>
+              )}
+            </div>
+
+            <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <User className="h-4 w-4 text-[var(--app-text-3)]" />
+                  <span className="text-xs font-bold text-white">Ảnh chân dung (mục Hồ sơ)</span>
+                </div>
+                <span
+                  className={`rounded px-2 py-0.5 text-[11px] font-medium ${
+                    portraitIsCustomUpload
+                      ? 'bg-emerald-500/10 text-[#4ade80]'
+                      : 'bg-[#1c1d1f] text-[#888b91]'
+                  }`}
+                >
+                  {portraitIsCustomUpload ? 'Ảnh riêng (R2)' : 'Mặc định trong bundle'}
+                </span>
+              </div>
+
+              <p className="text-[11px] leading-relaxed text-[#b8babf]">
+                Ảnh dọc tỉ lệ 3:4, hiển thị khung tối đa 344px ở mục Hồ sơ. Tự nén WebP ≤ 250KB và
+                tải lên Cloudflare R2.
+              </p>
+
+              <input
+                ref={portraitFileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handlePortraitFileUpload}
+                className="hidden"
+              />
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => portraitFileInputRef.current?.click()}
+                  disabled={uploadingPortrait}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#0088ff] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#2b9bff] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  {uploadingPortrait ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      <span>Đang nén WebP &amp; R2...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="h-3.5 w-3.5" />
+                      <span>Tải chân dung từ máy</span>
+                    </>
+                  )}
+                </button>
+
+                {profile.portraitUrl && (
+                  <button
+                    type="button"
+                    onClick={() => onChange({ portraitUrl: '' })}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[#ff8a8a]/30 bg-[#0f0f10] px-3 py-2 text-xs font-semibold text-[#ff8a8a] transition-colors hover:bg-[#ff8a8a]/15"
+                    title="Xoá ảnh riêng, quay về ảnh mặc định"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>Gỡ</span>
+                  </button>
+                )}
+              </div>
+
+              {portraitUploadSuccess && (
+                <p className="flex items-center gap-1.5 text-[11px] font-medium text-[#4ade80]" role="status">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  {portraitUploadSuccess}
+                </p>
+              )}
+              {portraitUploadError && (
+                <p className="flex items-center gap-1.5 text-[11px] font-medium text-[#ff8a8a]" role="alert">
+                  <AlertCircle className="h-3.5 w-3.5" />
+                  {portraitUploadError}
+                </p>
+              )}
+
+              <input
+                type="text"
+                value={profile.portraitUrl || ''}
+                onChange={(e) => onChange({ portraitUrl: e.target.value })}
+                placeholder="Hoặc dán URL ảnh chân dung trực tiếp (https://...)"
+                className="w-full rounded-lg border border-white/10 bg-[#0f0f10] px-3 py-2 font-mono text-xs text-white focus:border-[#0088ff] focus:outline-none"
+              />
             </div>
           </div>
         </div>
