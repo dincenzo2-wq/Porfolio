@@ -1,106 +1,144 @@
-import { ArrowDownRight } from 'lucide-react';
-import dincoLogo from '../../assets/images/dinco-logo.png';
-import type { SiteProfileData } from '../../types/portfolio';
-import { SparkleMark } from './TactileProps';
+import { useCallback, useMemo, type MouseEvent as ReactMouseEvent } from 'react';
+import { motion } from 'motion/react';
+import { ArrowDown } from 'lucide-react';
+import type { SiteProfileData, StillsItem } from '../../types/portfolio';
+import { curateHeroStills } from '../../utils/heroCuration';
+import { normalizeRoleList } from '../../utils/portfolioLogic';
+import { APP_EASE } from '../ui/reveal';
+import { TiltedGridHero, type TiltedGridImage } from '../ui/tilted-grid-hero';
+import { HeroRoles } from './HeroRoles';
 
 interface HeroDossierProps {
   profile: SiteProfileData;
-  onOpenContact: () => void;
+  stills?: StillsItem[];
 }
 
-export function HeroDossier({ profile, onOpenContact }: HeroDossierProps) {
+/** CMS names are sometimes stored in ALL CAPS; render them as a title, never mutate the source. */
+function formatDisplayName(raw?: string): string {
+  const value = (raw || '').trim();
+  if (!value) return '';
+  const letters = value.replace(/[^A-Za-zÀ-ỹ]/g, '');
+  const isAllCaps =
+    letters.length > 0 && letters === letters.toUpperCase() && letters !== letters.toLowerCase();
+  if (!isAllCaps) return value;
+  return value
+    .toLocaleLowerCase('vi-VN')
+    .split(/\s+/)
+    .map((word) => word.charAt(0).toLocaleUpperCase('vi-VN') + word.slice(1))
+    .join(' ');
+}
+
+export function HeroDossier({ profile, stills = [] }: HeroDossierProps) {
+  const roles = useMemo(
+    () => normalizeRoleList(profile.roles, profile.roleTitle),
+    [profile.roles, profile.roleTitle]
+  );
+
+  const frames = useMemo<TiltedGridImage[]>(() => {
+    const curated = curateHeroStills(stills);
+    const mapped = curated.map((item, index) => ({
+      src: item.src,
+      alt: item.title?.trim() || item.alt?.trim() || `Khung hình ${index + 1}`,
+    }));
+    if (mapped.length > 0) return mapped;
+    const fallback = (profile.heroPosterUrl || '').trim();
+    return fallback ? [{ src: fallback, alt: 'Khung hình nổi bật' }] : [];
+  }, [stills, profile.heroPosterUrl]);
+
+  const positioning = (profile.positioning || '').trim();
+  const heroIntro = (profile.heroIntro || '').trim();
+  const shortCopy = (positioning || heroIntro).replace(/\.+$/, '');
+  const displayName = formatDisplayName(profile.fullName) || (profile.shortMark || '').trim();
+
+  const handleViewProjects = useCallback((e: ReactMouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    const target = document.getElementById('du-an');
+    if (!target) return;
+    e.preventDefault();
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    if (window.history?.replaceState) window.history.replaceState(null, '', '#du-an');
+  }, []);
+
   return (
     <section
       id="top"
-      className="relative overflow-x-clip pt-7 pb-3 sm:pt-10 sm:pb-4 lg:min-h-[46svh] lg:max-h-[54svh] flex items-center"
+      aria-label="Giới thiệu và khung hình nổi bật"
+      className="relative w-full"
     >
-      <div className="relative w-full max-w-5xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)]">
-        {/* Decorative floating scrapbook stickers — desktop/tablet only (>=768px) so <768px & 360px stay 100% clean */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none hidden md:flex items-center gap-2 absolute -top-2 left-4 lg:left-8 -rotate-4 px-3 py-1.5 rounded-[var(--radius-tag)] bg-[var(--accent-washi)] border-2 border-[var(--border-ink)] shadow-[3px_3px_0px_var(--ink-navy)]"
+      <div className="w-full">
+        <TiltedGridHero
+          images={frames}
+          speed={4}
+          tileHeight={26}
+          aspectRatio={16 / 9}
+          gap={6}
+          axis={68}
+          curve={80}
+          fade={12}
+          className="aurora-card relative isolate h-[100svh] min-h-[680px] max-h-[1000px] w-full"
         >
-          <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
-          <span className="dinco-handnote text-[var(--ink-navy)]">
-            nhật ký thủ công · 2026
-          </span>
-        </div>
-
-        <div
-          aria-hidden="true"
-          className="pointer-events-none hidden md:flex items-center gap-2 absolute top-0 right-4 lg:right-8 rotate-3 p-2 rounded-[var(--radius-sticker)] bg-[var(--bg-sticker)] border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker)]"
-        >
-          <img
-            src={dincoLogo}
-            alt=""
-            className="w-10 h-10 object-contain"
+          {/* Dark top canopy keeps the floating nav and headline crisp above the frames. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[56%] bg-[linear-gradient(180deg,rgba(0,0,0,0.68)_0%,rgba(0,0,0,0.24)_62%,transparent_100%)]"
           />
-        </div>
 
-        <div
-          aria-hidden="true"
-          className="pointer-events-none hidden lg:inline-flex items-center gap-1.5 absolute bottom-2 left-10 rotate-3 px-3 py-1 rounded-[var(--radius-pill)] bg-[var(--bg-sticker)] border-2 border-[var(--border-ink)] shadow-[2px_2px_0px_var(--ink-navy)]"
-        >
-          <span className="dinco-handnote">quay &amp; dựng bằng cảm xúc</span>
-        </div>
+          {/* Bottom cinematic vignette melts the horizon cleanly into #000000. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-[linear-gradient(180deg,transparent_0%,rgba(0,0,0,0.72)_65%,#000000_100%)]"
+          />
 
-        <div
-          aria-hidden="true"
-          className="pointer-events-none hidden lg:inline-flex items-center gap-1.5 absolute bottom-3 right-10 -rotate-3 px-3 py-1 rounded-[var(--radius-pill)] bg-[var(--bg-paper-sunken)] border-2 border-[var(--border-ink)] shadow-[2px_2px_0px_var(--ink-navy)]"
-        >
-          <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
-          <span className="dinco-handnote">
-            {profile.location === 'TP. Hồ Chí Minh' ? 'Sài Gòn, VN' : profile.location || 'Sài Gòn, VN'}
-          </span>
-        </div>
+          <div className="relative z-10 flex h-full flex-col pb-6 pt-[100px] sm:pb-7 sm:pt-[116px] lg:pt-[120px]">
+            <div className="mx-auto flex max-w-[960px] flex-col items-center px-5 text-center sm:px-8">
+              {roles.length > 0 && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45, delay: 0.04, ease: APP_EASE }}
+                  className="flex items-center justify-center gap-3.5"
+                >
+                  <span aria-hidden="true" className="hidden h-px w-8 bg-white/20 sm:block" />
+                  <HeroRoles roles={roles} align="center" />
+                  <span aria-hidden="true" className="hidden h-px w-8 bg-white/20 sm:block" />
+                </motion.div>
+              )}
 
-        {/* Center Editorial Poster Typography */}
-        <div className="text-center space-y-5 max-w-3xl mx-auto py-2 sm:py-4">
-          {/* Compact inline handnote + SparkleMark (always visible, tidy on mobile) */}
-          <div className="inline-flex flex-wrap items-center justify-center gap-2">
-            <SparkleMark className="w-4 h-4 text-[var(--accent-cobalt)]" />
-            <span className="dinco-handnote">
-              {profile.fullName || 'Trần Quốc Vinh'} — capturing every moment
-            </span>
-            <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
+              <motion.h1
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.52, delay: 0.1, ease: APP_EASE }}
+                className="mt-3 text-balance font-sans text-[clamp(2.75rem,9.5vw,7.5rem)] font-semibold leading-[0.94] tracking-[-0.045em] text-white sm:mt-4"
+              >
+                {displayName || 'Portfolio'}
+              </motion.h1>
+
+              {shortCopy && (
+                <motion.p
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.48, delay: 0.16, ease: APP_EASE }}
+                  className="mt-4 max-w-[46ch] text-balance text-base font-normal leading-[1.55] text-[var(--app-text-2)] sm:mt-5"
+                >
+                  {shortCopy}
+                </motion.p>
+              )}
+
+              <motion.a
+                href="#du-an"
+                onClick={handleViewProjects}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.44, delay: 0.22, ease: APP_EASE }}
+                className="btn-primary mt-6 !px-6"
+              >
+                <span>Xem dự án</span>
+                <ArrowDown className="h-4 w-4" aria-hidden="true" />
+              </motion.a>
+            </div>
           </div>
-
-          {/* Oversized Fraunces Editorial Poster Headline */}
-          <h1
-            className="font-display font-bold text-[var(--ink-navy)] leading-[1.03] tracking-tight break-words"
-            style={{ fontSize: 'clamp(2.5rem, 6.2vw, 5.15rem)' }}
-          >
-            Kể chuyện bằng{' '}
-            <span className="italic text-[var(--accent-cobalt)]">
-              nhịp khung hình.
-            </span>
-          </h1>
-
-          {profile.heroIntro?.trim() && (
-            <p className="text-[var(--text-body)] sm:text-lg text-[var(--ink-muted)] leading-relaxed max-w-[54ch] mx-auto">
-              {profile.heroIntro}
-            </p>
-          )}
-
-          {/* 1 Primary CTA (scrolls to ProjectArchiveSection) + 1 Minimal Secondary Link */}
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-1">
-            <a
-              href="#du-an"
-              className="inline-flex items-center gap-2 px-6 min-h-[46px] rounded-[var(--radius-pill)] bg-[var(--accent-cobalt)] hover:bg-[var(--accent-cobalt-deep)] text-[var(--bg-sticker)] border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker)] text-sm font-bold transition-all duration-[var(--duration-fast)] hover:-translate-y-0.5 whitespace-nowrap"
-            >
-              <span>Khám phá kho phim</span>
-              <ArrowDownRight className="w-4 h-4" />
-            </a>
-
-            <button
-              type="button"
-              onClick={onOpenContact}
-              className="inline-flex items-center gap-1.5 px-2 min-h-[44px] text-sm font-bold text-[var(--ink-navy)] hover:text-[var(--accent-cobalt)] underline underline-offset-4 decoration-[var(--accent-cobalt)]/50 hover:decoration-[var(--accent-cobalt)] transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <span>Trao đổi dự án mới →</span>
-            </button>
-          </div>
-        </div>
+        </TiltedGridHero>
       </div>
     </section>
   );

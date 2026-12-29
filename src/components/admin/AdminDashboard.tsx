@@ -1,16 +1,21 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
+  ArrowUpRight,
   Save,
   CheckCircle2,
-  ShieldCheck,
   RefreshCw,
   Sliders,
   FolderKanban,
   Images,
-  Sparkles,
+  Palette,
+  Menu,
+  X,
+  Database,
+  ChevronRight,
 } from 'lucide-react';
-import dincoLogo from '../../assets/images/dinco-logo.png';
+import { BrandLogo } from '../BrandLogo';
 import { usePortfolioData } from '../../context/PortfolioDataContext';
 import { GeneralInfoTab } from './GeneralInfoTab';
 import { ProjectsTab } from './ProjectsTab';
@@ -23,9 +28,14 @@ interface AdminDashboardProps {
 
 type TabType = 'general' | 'projects' | 'stills-gear' | 'branding';
 
+const APP_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 export function AdminDashboard({ onNavigateHome }: AdminDashboardProps) {
   const [activeTab, setActiveTab] = useState<TabType>('general');
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [showToast, setShowToast] = useState(false);
+  const [saveError, setSaveError] = useState(false);
+  const menuBtnRef = useRef<HTMLButtonElement | null>(null);
 
   const {
     content,
@@ -53,15 +63,46 @@ export function AdminDashboard({ onNavigateHome }: AdminDashboardProps) {
     resetToDefault,
   } = usePortfolioData();
 
-  const handleSave = async () => {
+  const handleSave = useCallback(async () => {
+    if (isSaving) return;
+    setSaveError(false);
     const success = await saveChanges();
     if (success) {
       setShowToast(true);
-      setTimeout(() => setShowToast(false), 4000);
+      setTimeout(() => setShowToast(false), 3600);
+    } else {
+      setSaveError(true);
+      setTimeout(() => setSaveError(false), 4500);
     }
-  };
+  }, [isSaving, saveChanges]);
 
-  // Prevent browser from opening files dropped outside designated dropzones
+  // Ctrl/Cmd + S lưu trực tiếp; Escape đóng drawer mobile và trả focus.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        void handleSave();
+      } else if (e.key === 'Escape' && drawerOpen) {
+        e.preventDefault();
+        setDrawerOpen(false);
+        menuBtnRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleSave, drawerOpen]);
+
+  // Tự đóng drawer khi màn hình lên desktop.
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setDrawerOpen(false);
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // Chặn trình duyệt mở file khi người dùng thả file ra ngoài vùng upload.
   useEffect(() => {
     const handleDragOver = (e: DragEvent) => {
       e.preventDefault();
@@ -80,276 +121,385 @@ export function AdminDashboard({ onNavigateHome }: AdminDashboardProps) {
     };
   }, []);
 
+  const brandName = content.branding?.brandName?.trim() || 'Portfolio';
+  const partnerCount = (content.profile.brandLogos || []).filter((u) => Boolean(u?.trim())).length;
+
   const navTabs: Array<{
     id: TabType;
     label: string;
-    shortLabel: string;
+    description: string;
     icon: typeof Sliders;
-    badge?: number;
+    count?: number;
   }> = [
-    { id: 'general', label: 'Thông tin chung', shortLabel: 'Thông tin', icon: Sliders },
+    {
+      id: 'general',
+      label: 'Thông tin chung',
+      description: 'Định danh, bio, kênh liên hệ & logo đối tác',
+      icon: Sliders,
+    },
     {
       id: 'projects',
       label: 'Dự án',
-      shortLabel: 'Dự án',
+      description: `${content.projects.length} video trong kho lưu trữ`,
       icon: FolderKanban,
-      badge: content.projects.length,
+      count: content.projects.length,
     },
     {
       id: 'stills-gear',
       label: 'Stills & Thiết bị',
-      shortLabel: 'Stills',
+      description: `${content.stills.length} ảnh stills, phần mềm, kinh nghiệm & thiết bị`,
       icon: Images,
-      badge: content.stills.length,
+      count: content.stills.length,
     },
-    { id: 'branding', label: 'Thương hiệu', shortLabel: 'Logo', icon: Sparkles },
+    {
+      id: 'branding',
+      label: 'Thương hiệu',
+      description: 'Logo, favicon và kiểm tra tương phản',
+      icon: Palette,
+    },
   ];
 
-  return (
-    <div className="dinco-admin min-h-screen bg-[var(--bg-paper)] text-[var(--ink-navy)] font-sans antialiased selection:bg-[var(--accent-cobalt)] selection:text-[var(--bg-sticker)] pb-24">
-      {/* 1. Single Unified 64px Sticky Top Header (Operate Mode × Dinco Tokens) */}
-      <header className="sticky top-0 z-40 bg-[var(--bg-paper)]/95 backdrop-blur-md border-b border-[var(--border-grid)]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          {/* Left: Back to Public Portfolio + Dinco Brand Mark */}
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={onNavigateHome}
-              className="inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-[var(--radius-tag)] bg-[var(--bg-sticker)] border border-[var(--border-grid)] text-xs font-bold text-[var(--ink-muted)] hover:text-[var(--ink-navy)] hover:border-[var(--border-ink)]/40 transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Trang chủ</span>
-            </button>
+  const currentTab = navTabs.find((t) => t.id === activeTab) || navTabs[0];
 
-            <div className="hidden sm:flex items-center gap-2 border-l border-[var(--border-grid)] pl-3">
-              <img
-                src={dincoLogo}
-                alt="dinco"
-                className="w-7 h-7 object-contain shrink-0"
-              />
-              <span className="font-display font-bold text-base text-[var(--ink-navy)] tracking-tight">
-                dinco
-              </span>
-              <span className="dinco-meta px-2 py-0.5 rounded-[var(--radius-tag)] bg-[var(--accent-washi)] text-[var(--accent-cobalt)]">
-                CMS
-              </span>
-            </div>
-          </div>
+  const handleSelectTab = (tab: TabType) => {
+    setActiveTab(tab);
+    setDrawerOpen(false);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
 
-          {/* Center: 4 Compact Tab Pills (Desktop >= 1024px) */}
-          <nav
-            aria-label="Điều hướng quản trị"
-            className="hidden lg:inline-flex items-center gap-1 p-1 rounded-[var(--radius-pill)] bg-[var(--bg-paper-sunken)] border border-[var(--border-grid)]"
+  const savedTimeText = lastSavedAt
+    ? new Date(lastSavedAt).toLocaleTimeString('vi-VN', {
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : null;
+
+  const renderSidebarContent = (isMobile = false) => (
+    <div className="admin-sidebar__inner">
+      <div className="admin-brand">
+        <button
+          type="button"
+          onClick={onNavigateHome}
+          aria-label={`${brandName} — về trang chủ`}
+          className="admin-brand__link"
+        >
+          <span className="admin-brand__mark">
+            <BrandLogo branding={content.branding} height={24} />
+          </span>
+          <span className="admin-brand__copy">
+            <span className="admin-brand__name">{brandName}</span>
+            <span className="admin-brand__sub">Quản trị nội dung</span>
+          </span>
+          <span className="admin-brand__tag">CMS</span>
+        </button>
+
+        {isMobile && (
+          <button
+            type="button"
+            onClick={() => {
+              setDrawerOpen(false);
+              menuBtnRef.current?.focus();
+            }}
+            aria-label="Đóng menu quản trị"
+            className="admin-icon-button"
           >
-            {navTabs.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 min-h-[36px] rounded-[var(--radius-pill)] text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                    isActive
-                      ? 'bg-[var(--accent-cobalt)] text-[var(--bg-sticker)] shadow-xs'
-                      : 'text-[var(--ink-muted)] hover:text-[var(--ink-navy)] hover:bg-[var(--bg-sticker)]/70'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
-                  <span>{tab.label}</span>
-                  {typeof tab.badge === 'number' && (
-                    <span
-                      className={`px-1.5 py-0.5 rounded-full text-[10px] tabular-nums font-bold ${
-                        isActive
-                          ? 'bg-white/20 text-[var(--bg-sticker)]'
-                          : 'bg-[var(--bg-sticker)] text-[var(--ink-muted)]'
-                      }`}
-                    >
-                      {tab.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Right: Unsaved Indicator + Reset + Primary Save */}
-          <div className="flex items-center gap-2 shrink-0">
-            {hasUnsavedChanges && (
-              <div
-                title="Bạn có thay đổi chưa lưu lên Cloudflare D1"
-                className="inline-flex items-center gap-1.5 px-2.5 min-h-[36px] rounded-[var(--radius-pill)] bg-amber-50 border border-amber-300 text-xs font-bold text-amber-900 whitespace-nowrap"
-              >
-                <span className="relative flex h-2 w-2 shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500" />
-                </span>
-                <span className="hidden xl:inline">Chưa lưu</span>
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={resetToDefault}
-              title="Khôi phục nội dung về mặc định ban đầu"
-              aria-label="Khôi phục mặc định"
-              className="inline-flex items-center justify-center gap-1.5 px-3 min-h-[40px] rounded-[var(--radius-tag)] bg-[var(--bg-sticker)] border border-[var(--border-grid)] text-xs font-bold text-[var(--ink-muted)] hover:text-[var(--ink-navy)] hover:border-[var(--border-ink)]/40 transition-colors cursor-pointer"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              <span className="hidden xl:inline">Mặc định</span>
-            </button>
-
-            <button
-              type="button"
-              disabled={isSaving}
-              onClick={handleSave}
-              className={`inline-flex items-center gap-1.5 px-4 min-h-[40px] rounded-[var(--radius-pill)] text-xs font-bold text-[var(--bg-sticker)] transition-all cursor-pointer whitespace-nowrap ${
-                isSaving
-                  ? 'bg-[var(--ink-muted)] cursor-wait'
-                  : 'bg-[var(--accent-cobalt)] hover:bg-[var(--accent-cobalt-deep)] shadow-xs'
-              }`}
-            >
-              {isSaving ? (
-                <>
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                  <span>Đang lưu...</span>
-                </>
-              ) : (
-                <>
-                  <Save className="w-3.5 h-3.5" />
-                  <span>Lưu thay đổi</span>
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile / Tablet (<1024px) Horizontal Scroll Tab Strip */}
-        <div className="lg:hidden border-t border-[var(--border-grid)] bg-[var(--bg-paper-sunken)]/70 px-4 py-2">
-          <div className="flex flex-nowrap overflow-x-auto no-scrollbar items-center gap-2">
-            {navTabs.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-[var(--radius-pill)] text-xs font-bold transition-colors whitespace-nowrap cursor-pointer border ${
-                    isActive
-                      ? 'bg-[var(--accent-cobalt)] text-[var(--bg-sticker)] border-[var(--accent-cobalt)]'
-                      : 'bg-[var(--bg-sticker)] text-[var(--ink-muted)] border-[var(--border-grid)] hover:text-[var(--ink-navy)]'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
-                  <span>{tab.shortLabel}</span>
-                  {typeof tab.badge === 'number' && (
-                    <span
-                      className={`px-1.5 py-0.5 rounded-full text-[10px] tabular-nums font-bold ${
-                        isActive
-                          ? 'bg-white/20 text-[var(--bg-sticker)]'
-                          : 'bg-[var(--bg-paper-sunken)] text-[var(--ink-muted)]'
-                      }`}
-                    >
-                      {tab.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </header>
-
-      {/* 2. Success Toast Alert Notification */}
-      {showToast && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-[var(--radius-sticker)] bg-[var(--ink-navy)] text-[var(--bg-sticker)] text-xs sm:text-sm font-medium shadow-2xl border border-white/15">
-          <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-          <div>
-            <p className="font-bold">Đã lưu thành công vào Cloudflare D1!</p>
-            <p className="text-white/75 text-xs">
-              Dữ liệu và hình ảnh đã được đồng bộ trực tiếp lên trang chủ.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* 3. Compact Workspace Status Strip (non-sticky so full viewport belongs to content) */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-3 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-grid)]">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="font-display text-xl sm:text-2xl font-bold text-[var(--ink-navy)] tracking-tight">
-            Quản trị Portfolio
-          </h1>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[var(--radius-pill)] bg-[var(--bg-sticker)] border border-[var(--border-grid)] dinco-meta text-[var(--ink-muted)]">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Cloudflare D1 &amp; R2</span>
-          </span>
-        </div>
-
-        {lastSavedAt && (
-          <span className="dinco-meta text-[var(--ink-muted)]">
-            Lưu gần nhất: {new Date(lastSavedAt).toLocaleTimeString('vi-VN')}
-          </span>
+            <X className="h-[18px] w-[18px]" aria-hidden="true" />
+          </button>
         )}
       </div>
 
-      {/* 4. Main Active Tab Content */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-5">
-        {activeTab === 'general' && (
-          <GeneralInfoTab
-            profile={content.profile}
-            onChange={updateProfile}
-          />
+      <div className="admin-sidebar__scroll">
+        <nav aria-label="Điều hướng quản trị" className="admin-nav">
+          <p className="admin-nav__label">Nội dung</p>
+          <ul className="admin-nav__list">
+            {navTabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <li key={tab.id}>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectTab(tab.id)}
+                    aria-current={isActive ? 'page' : undefined}
+                    title={tab.description}
+                    className={`admin-nav__item${isActive ? ' is-active' : ''}`}
+                  >
+                    {isActive && !isMobile && (
+                      <motion.span
+                        layoutId="admin-sidebar-indicator"
+                        aria-hidden="true"
+                        transition={{ duration: 0.22, ease: APP_EASE }}
+                        className="admin-nav__indicator"
+                      />
+                    )}
+                    <Icon className="admin-nav__icon" aria-hidden="true" />
+                    <span className="admin-nav__title">{tab.label}</span>
+                    {typeof tab.count === 'number' && (
+                      <span className="admin-nav__count tabular-nums">{tab.count}</span>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        <section className="admin-summary" aria-label="Tổng quan kho nội dung">
+          <p className="admin-nav__label">Tổng quan kho</p>
+          <dl className="admin-ledger">
+            <div>
+              <dt>Dự án công khai</dt>
+              <dd className="tabular-nums">{content.projects.filter((p) => !p.hidden).length}</dd>
+            </div>
+            <div>
+              <dt>Thương hiệu</dt>
+              <dd className="tabular-nums">{partnerCount}</dd>
+            </div>
+            <div>
+              <dt>Gói dịch vụ</dt>
+              <dd className="tabular-nums">{content.services.length}</dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+
+      <div className="admin-sidebar__footer">
+        <div className="admin-storage">
+          <span className="admin-storage__icon">
+            <Database className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="admin-storage__title">Cloudflare D1 &amp; R2</div>
+            <div className="admin-storage__meta tabular-nums">
+              {hasUnsavedChanges
+                ? 'Có thay đổi chưa lưu'
+                : savedTimeText
+                  ? `Lưu gần nhất ${savedTimeText}`
+                  : 'Sẵn sàng lưu'}
+            </div>
+          </div>
+        </div>
+
+        <button type="button" onClick={onNavigateHome} className="admin-home-link">
+          <span className="inline-flex items-center gap-2">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>Về trang chủ</span>
+          </span>
+          <ArrowUpRight className="h-4 w-4 text-[var(--app-text-3)]" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="dinco-admin admin-shell">
+      <aside className="admin-sidebar" aria-label="Thanh điều hướng quản trị">
+        {renderSidebarContent(false)}
+      </aside>
+
+      <AnimatePresence>
+        {drawerOpen && (
+          <>
+            <motion.div
+              key="admin-drawer-backdrop"
+              aria-hidden="true"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18, ease: APP_EASE }}
+              onClick={() => setDrawerOpen(false)}
+              className="admin-drawer-backdrop"
+            />
+            <motion.aside
+              key="admin-drawer-panel"
+              initial={{ x: -288 }}
+              animate={{ x: 0 }}
+              exit={{ x: -288 }}
+              transition={{ duration: 0.24, ease: APP_EASE }}
+              aria-label="Menu quản trị di động"
+              className="admin-drawer"
+            >
+              {renderSidebarContent(true)}
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+
+      <div className="admin-workspace">
+        <header className="admin-topbar">
+          <div className="admin-topbar__inner">
+            <div className="flex min-w-0 items-center gap-3">
+              <button
+                ref={menuBtnRef}
+                type="button"
+                onClick={() => setDrawerOpen(true)}
+                aria-label="Mở menu quản trị"
+                aria-expanded={drawerOpen}
+                className="admin-icon-button admin-menu-button"
+              >
+                <Menu className="h-[18px] w-[18px]" aria-hidden="true" />
+              </button>
+
+              <nav aria-label="Breadcrumb" className="admin-breadcrumb">
+                <span className="admin-breadcrumb__root">Quản trị</span>
+                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--app-text-3)]" aria-hidden="true" />
+                <span className="admin-breadcrumb__current">{currentTab.label}</span>
+              </nav>
+            </div>
+
+            <div className="admin-actions">
+              {hasUnsavedChanges ? (
+                <span
+                  title="Nhấn Ctrl+S hoặc nút Lưu thay đổi để cập nhật lên Cloudflare D1"
+                  className="admin-status admin-status--pending"
+                >
+                  <span className="admin-status__dot" aria-hidden="true" />
+                  Chưa lưu
+                </span>
+              ) : (
+                savedTimeText && (
+                  <span className="admin-status admin-status--ok">
+                    <span className="admin-status__dot" aria-hidden="true" />
+                    <span className="tabular-nums">Đã lưu {savedTimeText}</span>
+                  </span>
+                )
+              )}
+
+              <button
+                type="button"
+                onClick={resetToDefault}
+                title="Khôi phục nội dung về mặc định ban đầu"
+                aria-label="Khôi phục mặc định"
+                className="admin-button admin-button--secondary"
+              >
+                <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden sm:inline">Mặc định</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={isSaving}
+                onClick={() => void handleSave()}
+                className="admin-button admin-button--primary"
+              >
+                {isSaving ? (
+                  <>
+                    <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    <span>Đang lưu…</span>
+                  </>
+                ) : (
+                  <>
+                    <Save className="h-4 w-4" aria-hidden="true" />
+                    <span className="hidden sm:inline">Lưu thay đổi</span>
+                    <span className="sm:hidden">Lưu</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main className="admin-main">
+          <div className="admin-container">
+            <header className="admin-pagehead">
+              <p className="admin-pagehead__context">Không gian quản trị</p>
+              <h1 className="admin-pagehead__title">{currentTab.label}</h1>
+              <p className="admin-pagehead__description">{currentTab.description}</p>
+            </header>
+
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={activeTab}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: APP_EASE }}
+                className="admin-tab-stage"
+              >
+                {activeTab === 'general' && (
+                  <GeneralInfoTab profile={content.profile} onChange={updateProfile} />
+                )}
+
+                {activeTab === 'projects' && (
+                  <ProjectsTab
+                    projects={content.projects}
+                    categories={content.categories}
+                    categorySubtitles={content.categorySubtitles}
+                    roles={content.roles}
+                    onAddProject={addProject}
+                    onUpdateProject={updateProject}
+                    onDeleteProject={deleteProject}
+                    onReorderProjects={updateProjects}
+                    onUpdateCategories={updateCategories}
+                    onUpdateCategorySubtitles={updateCategorySubtitles}
+                    onUpdateRoles={updateRoles}
+                    onMarkUnsaved={markUnsaved}
+                  />
+                )}
+
+                {activeTab === 'stills-gear' && (
+                  <StillsAndGearTab
+                    stills={content.stills}
+                    gear={content.gear}
+                    tools={content.tools}
+                    experience={content.experience}
+                    education={content.education}
+                    onAddStill={addStill}
+                    onDeleteStill={deleteStill}
+                    onUpdateStills={updateStills}
+                    onUpdateGear={updateGear}
+                    onUpdateTools={updateTools}
+                    onUpdateExperience={updateExperience}
+                    onUpdateEducation={updateEducation}
+                  />
+                )}
+
+                {activeTab === 'branding' && (
+                  <BrandingTab
+                    branding={content.branding}
+                    onChange={updateBranding}
+                    onMarkUnsaved={markUnsaved}
+                  />
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </main>
+      </div>
+
+      <AnimatePresence>
+        {showToast && (
+          <motion.div
+            key="admin-save-toast"
+            initial={{ opacity: 0, y: 10, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.985 }}
+            transition={{ duration: 0.2, ease: APP_EASE }}
+            role="status"
+            className="admin-toast admin-toast--success"
+          >
+            <CheckCircle2 className="h-5 w-5 shrink-0 text-[#4ade80]" aria-hidden="true" />
+            <div>
+              <p className="admin-toast__title">Đã lưu thay đổi</p>
+              <p className="admin-toast__desc">Đã đồng bộ lên Cloudflare D1</p>
+            </div>
+          </motion.div>
         )}
 
-        {activeTab === 'projects' && (
-          <div className="pt-2">
-            <ProjectsTab
-              projects={content.projects}
-              categories={content.categories}
-              categorySubtitles={content.categorySubtitles}
-              roles={content.roles}
-              onAddProject={addProject}
-              onUpdateProject={updateProject}
-              onDeleteProject={deleteProject}
-              onReorderProjects={updateProjects}
-              onUpdateCategories={updateCategories}
-              onUpdateCategorySubtitles={updateCategorySubtitles}
-              onUpdateRoles={updateRoles}
-              onMarkUnsaved={markUnsaved}
-            />
-          </div>
+        {saveError && (
+          <motion.div
+            key="admin-error-toast"
+            initial={{ opacity: 0, y: 10, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.985 }}
+            transition={{ duration: 0.2, ease: APP_EASE }}
+            role="alert"
+            className="admin-toast admin-toast--error"
+          >
+            <span>Lưu thất bại — bản nháp vẫn được giữ nguyên, hãy thử lại.</span>
+          </motion.div>
         )}
-
-        {activeTab === 'stills-gear' && (
-          <div className="pt-2">
-            <StillsAndGearTab
-              stills={content.stills}
-              gear={content.gear}
-              tools={content.tools}
-              experience={content.experience}
-              education={content.education}
-              onAddStill={addStill}
-              onDeleteStill={deleteStill}
-              onUpdateStills={updateStills}
-              onUpdateGear={updateGear}
-              onUpdateTools={updateTools}
-              onUpdateExperience={updateExperience}
-              onUpdateEducation={updateEducation}
-            />
-          </div>
-        )}
-
-        {activeTab === 'branding' && (
-          <div className="pt-2">
-            <BrandingTab
-              branding={content.branding}
-              onChange={updateBranding}
-              onMarkUnsaved={markUnsaved}
-            />
-          </div>
-        )}
-      </main>
+      </AnimatePresence>
     </div>
   );
 }

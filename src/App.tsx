@@ -1,31 +1,42 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { Navbar } from './components/Navbar';
 import { HeroDossier } from './components/creative-files/HeroDossier';
 import { PersonalDossierSection } from './components/creative-files/PersonalDossierSection';
 import { ProjectArchiveSection } from './components/creative-files/ProjectArchiveSection';
-import { BrandMarquee } from './components/BrandMarquee';
+import { ManifestoAuroraBand, PartnerLogosBand } from './components/BrandMarquee';
 import { ProcessDeskSection } from './components/creative-files/ProcessDeskSection';
-import { FramesBoardSection } from './components/creative-files/FramesBoardSection';
 import { ServicesTabsSection } from './components/creative-files/ServicesTabsSection';
 import { ContactMailboxSection } from './components/creative-files/ContactMailboxSection';
 import { Footer } from './components/Footer';
-import { ProjectLightbox } from './components/ProjectLightbox';
 import { ContactModal } from './components/ContactModal';
-import { AdminDashboard } from './components/admin/AdminDashboard';
 import { PortfolioDataProvider, usePortfolioData } from './context/PortfolioDataContext';
-import type { PortfolioProject } from './types/portfolio';
-import { getAdjacentProject } from './utils/portfolioLogic';
+import type { ContactPrefill } from './types/portfolio';
+import { BrandLogo } from './components/BrandLogo';
+
+// The admin CMS is a separate, heavy surface: keep it out of the public bundle.
+const AdminDashboard = lazy(() =>
+  import('./components/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
+);
 
 function PortfolioApp() {
-  const { content } = usePortfolioData();
-  const [selectedProject, setSelectedProject] = useState<PortfolioProject | null>(null);
+  const { content, isInitialLoading } = usePortfolioData();
   const [contactOpen, setContactOpen] = useState(false);
+  const [contactPrefill, setContactPrefill] = useState<ContactPrefill | null>(null);
   const [currentPath, setCurrentPath] = useState(() =>
     typeof window !== 'undefined' ? window.location.pathname : '/'
   );
 
-  // Client-side simple routing for Cloudflare Pages (/admin)
+  const openContact = useCallback((prefill?: ContactPrefill) => {
+    setContactPrefill(prefill ?? null);
+    setContactOpen(true);
+  }, []);
+
+  const closeContact = useCallback(() => {
+    setContactOpen(false);
+    setContactPrefill(null);
+  }, []);
+
   useEffect(() => {
     const handlePopState = () => {
       setCurrentPath(window.location.pathname);
@@ -42,107 +53,125 @@ function PortfolioApp() {
     }
   }, []);
 
-  const handleNavigateProject = useCallback(
-    (direction: 'prev' | 'next') => {
-      if (!selectedProject) return;
-      const visibleProjects = content.projects.filter((p) => !p.hidden);
-      const next = getAdjacentProject(visibleProjects, selectedProject.id, direction);
-      if (next) setSelectedProject(next);
-    },
-    [selectedProject, content.projects]
-  );
-
   if (currentPath.startsWith('/admin')) {
     return (
       <MotionConfig reducedMotion="user">
-        <AdminDashboard onNavigateHome={() => navigate('/')} />
+        <Suspense fallback={<div className="studio-ui min-h-screen bg-[var(--app-bg)]" />}>
+          <AdminDashboard onNavigateHome={() => navigate('/')} />
+        </Suspense>
+      </MotionConfig>
+    );
+  }
+
+  if (isInitialLoading) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <div className="studio-ui min-h-screen bg-[var(--app-bg)] font-sans text-[var(--app-text)]">
+          <section
+            id="top"
+            aria-busy="true"
+            aria-label="Đang tải portfolio"
+            className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-5 text-center"
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[42vh] bg-[linear-gradient(180deg,transparent,#030719)]"
+            />
+            <BrandLogo branding={content.branding} height={44} className="relative" />
+            <h1 className="type-title relative mt-5 text-white">
+              {content.branding?.brandName?.trim() || content.profile.shortMark?.trim() || 'Portfolio'}
+            </h1>
+            <p className="type-small relative mt-2.5 font-medium text-[var(--app-text-2)]">
+              Đang tải dự án &amp; hồ sơ…
+            </p>
+            <div
+              className="relative mt-7 grid w-full max-w-[780px] grid-cols-3 gap-3 sm:gap-4"
+              aria-hidden="true"
+            >
+              <div className="aspect-video animate-pulse rounded-[14px] border border-white/10 bg-[#0f0f10]" />
+              <div className="aspect-video animate-pulse rounded-[14px] border border-white/10 bg-[#0f0f10]" />
+              <div className="aspect-video animate-pulse rounded-[14px] border border-white/10 bg-[#0f0f10]" />
+            </div>
+          </section>
+        </div>
       </MotionConfig>
     );
   }
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen paper-surface text-[var(--ink-navy)] selection:bg-[var(--accent-cobalt)] selection:text-[var(--bg-sticker)] font-sans relative">
-        {/* Subtle tactile paper grain overlay */}
-        <div aria-hidden="true" className="fixed inset-0 z-0 paper-grain-overlay" />
+      <div className="studio-ui min-h-screen bg-[var(--app-bg)] font-sans text-[var(--app-text)]">
+        <a
+          href="#main-content"
+          className="type-small sr-only font-medium focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-white focus:px-4 focus:py-2.5 focus:text-black"
+        >
+          Chuyển đến nội dung chính
+        </a>
 
-        <div className="relative z-10">
-          <Navbar
-            profile={content.profile}
-            branding={content.branding}
-            onOpenContact={() => setContactOpen(true)}
-          />
+        <Navbar
+          profile={content.profile}
+          branding={content.branding}
+          onOpenContact={() => openContact()}
+        />
 
-          <main className="w-full [overflow-x:clip]">
-            {/* 00: Editorial Poster Hero */}
-            <HeroDossier
-              profile={content.profile}
-              onOpenContact={() => setContactOpen(true)}
-            />
+        <div className="min-w-0">
+          <main id="main-content" className="min-h-screen w-full overflow-x-clip">
+            <HeroDossier profile={content.profile} stills={content.stills} />
 
-            {/* 01: Dual-Row Highlight Frames Marquee */}
-            <FramesBoardSection stills={content.stills} />
-
-            {/* 02: Kho Video 16:9 & Dải Reels 9:16 */}
-            <ProjectArchiveSection
-              projects={content.projects}
-              categories={content.categories}
-              subtitle={content.profile.projectsSubtitle}
-              onSelectProject={setSelectedProject}
-            />
-
-            {/* Dải Logo Thương Hiệu & Đối Tác */}
-            <BrandMarquee
+            <PartnerLogosBand
               showBrandMarquee={content.profile.showBrandMarquee}
-              collaboratorsText={content.profile.collaboratorsText}
               brandLogos={content.profile.brandLogos}
+              brandLogoNames={content.profile.brandLogoNames}
+              showNames={content.profile.showPartnerNames === true}
             />
 
-            {/* FILE 004: Bìa Hồ Sơ Cá Nhân (3 Tab: Tiểu sử · Kinh nghiệm · Thiết bị & Phần mềm) */}
             <PersonalDossierSection
               profile={content.profile}
               experience={content.experience}
               education={content.education}
               gear={content.gear}
               tools={content.tools}
+              onOpenContact={() => openContact()}
             />
 
-            {/* FILE 005: Bàn Quy Trình Quay Dựng (4 Thẻ Thực Chiến) */}
-            <ProcessDeskSection />
+            <ProjectArchiveSection
+              projects={content.projects}
+              categories={content.categories}
+              onOpenContact={openContact}
+            />
 
-            {/* FILE 006: Tab Dịch Vụ Quay & Dựng (3 Gói Rõ Ràng) */}
+            <ManifestoAuroraBand
+              manifestoQuote={content.profile.manifestoQuote}
+              authorName={content.profile.fullName}
+            />
+
             <ServicesTabsSection
               services={content.services}
-              stills={content.stills}
               subtitle={content.profile.agencySubtitle}
-              onOpenContact={() => setContactOpen(true)}
+              onOpenContact={(prefill) => openContact(prefill)}
             />
 
-            {/* FILE 007: Tuyên Ngôn & Hộp Thư Liên Hệ Tương Tác */}
+            <ProcessDeskSection />
+
             <ContactMailboxSection
               profile={content.profile}
-              onOpenContactModal={() => setContactOpen(true)}
+              onOpenContactModal={() => openContact()}
             />
           </main>
 
           <Footer
             profile={content.profile}
-            onOpenContact={() => setContactOpen(true)}
+            branding={content.branding}
+            onOpenContact={() => openContact()}
             onNavigateAdmin={() => navigate('/admin')}
           />
         </div>
 
-        {/* Case File Modal & Contact Brief Modal */}
-        <ProjectLightbox
-          project={selectedProject}
-          onClose={() => setSelectedProject(null)}
-          onNavigate={handleNavigateProject}
-          onOpenContact={() => setContactOpen(true)}
-        />
-
         <ContactModal
           isOpen={contactOpen}
-          onClose={() => setContactOpen(false)}
+          onClose={closeContact}
+          profile={content.profile}
+          prefill={contactPrefill}
         />
       </div>
     </MotionConfig>

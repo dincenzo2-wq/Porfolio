@@ -1,6 +1,4 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { MapPin, Briefcase, GraduationCap, Check, Compass, Move, Mic, Wrench } from 'lucide-react';
+import { MapPin, Check, Clapperboard } from 'lucide-react';
 import type {
   EducationItem,
   ExperienceItem,
@@ -8,14 +6,9 @@ import type {
   SiteProfileData,
   SoftwareToolType,
 } from '../../types/portfolio';
+import { formatRoleSentence, normalizeRoleList } from '../../utils/portfolioLogic';
 import { parseToolEntry, renderSoftwareIcon } from '../../utils/softwareIcons';
-import {
-  GridSlot,
-  PaperClip,
-  SectionFileHeader,
-  SparkleMark,
-  StickerSurface,
-} from './TactileProps';
+import { Reveal } from '../ui/reveal';
 
 interface PersonalDossierSectionProps {
   profile: SiteProfileData;
@@ -23,16 +16,31 @@ interface PersonalDossierSectionProps {
   education: EducationItem[];
   gear: GearSpecSheetData;
   tools?: SoftwareToolType[];
+  onOpenContact?: () => void;
 }
 
-type DossierTab = 'bio' | 'experience' | 'gear';
-
-function getShortSoftwareDisplayName(rawName: string): string {
+function formatDisplayName(rawName: string): string {
   const trimmed = rawName.trim();
-  if (!trimmed) return '';
-  if (/^davinci\s+resolve\s+studio$/i.test(trimmed)) return 'DaVinci Resolve';
-  if (/^capcut\s+desktop\s*\/\s*pro$/i.test(trimmed)) return 'CapCut Pro';
-  return trimmed.replace(/^adobe\s+/i, '').trim() || trimmed;
+  if (!trimmed) return 'Trần Quốc Vinh';
+  if (trimmed === trimmed.toLocaleUpperCase('vi-VN')) {
+    return trimmed
+      .toLocaleLowerCase('vi-VN')
+      .split(/\s+/)
+      .map((word) => word.charAt(0).toLocaleUpperCase('vi-VN') + word.slice(1))
+      .join(' ');
+  }
+  return trimmed;
+}
+
+function getCompactToolLabel(rawName: string): string {
+  const trimmed = rawName.trim();
+  if (/davinci/i.test(trimmed)) return 'DaVinci';
+  if (/premiere/i.test(trimmed)) return 'Premiere';
+  if (/after\s*effects/i.test(trimmed)) return 'After Effects';
+  if (/photoshop/i.test(trimmed)) return 'Photoshop';
+  if (/illustrator/i.test(trimmed)) return 'Illustrator';
+  if (/capcut/i.test(trimmed)) return 'CapCut';
+  return trimmed.replace(/^adobe\s+/i, '').split(/\s+/)[0] || trimmed;
 }
 
 export function PersonalDossierSection({
@@ -41,17 +49,16 @@ export function PersonalDossierSection({
   education,
   gear,
   tools,
+  onOpenContact,
 }: PersonalDossierSectionProps) {
-  const [activeTab, setActiveTab] = useState<DossierTab>('bio');
-
-  const coreSkills = [
+  const coreSkillGroups = [
     {
-      group: 'Quay phim (Videography)',
-      items: ['Bố cục & góc máy', 'Gimbal / Handheld', 'Ánh sáng cơ bản', 'Thu âm hiện trường'],
+      group: 'Quay phim',
+      items: ['Bố cục & vận hành máy quay', 'Gimbal và handheld', 'Setup ánh sáng & thu âm hiện trường', 'Quản lý source đa máy'],
     },
     {
-      group: 'Dựng phim (Video Editing)',
-      items: ['Cắt dựng nhịp điệu', 'Ghép nhạc & SFX', 'Chạy chữ / Phụ đề', 'Xuất file 16:9 & 9:16'],
+      group: 'Hậu kỳ',
+      items: ['Dựng nhịp & kể chuyện thị giác', 'Chỉnh màu DaVinci Resolve', 'Âm thanh, nhạc nền & SFX', 'Xuất bản ngang 16:9 và dọc 9:16'],
     },
   ];
 
@@ -63,364 +70,248 @@ export function PersonalDossierSection({
     .map(parseToolEntry)
     .filter((t) => Boolean(t.name));
 
-  const gearGroups = [
-    {
-      label: 'Hệ thống ghi hình',
-      icon: Compass,
-      items:
-        gear?.cameraAndLens && gear.cameraAndLens.length > 0
-          ? gear.cameraAndLens
-          : ['Sony ZV-E1 (4K 10-bit)', 'Ống kính zoom đa dụng'],
-    },
-    {
-      label: 'Chống rung',
-      icon: Move,
-      items:
-        gear?.stabilizer && gear.stabilizer.length > 0
-          ? gear.stabilizer
-          : ['Gimbal DJI RS 3'],
-    },
-    {
-      label: 'Âm thanh & Phụ trợ',
-      icon: Mic,
-      items:
-        gear?.audioAndLight && gear.audioAndLight.length > 0
-          ? gear.audioAndLight
-          : ['Micro không dây đôi', 'Filter VND / CPL'],
-    },
-  ].filter((g) => g.items.length > 0);
+  const flatGearItems = [
+    ...(gear?.cameraAndLens && gear.cameraAndLens.length > 0
+      ? gear.cameraAndLens
+      : ['Sony ZV-E1 (4K 10-bit)', 'Ống kính zoom đa dụng']),
+    ...(gear?.stabilizer && gear.stabilizer.length > 0 ? gear.stabilizer : ['Gimbal DJI RS 3']),
+    ...(gear?.audioAndLight && gear.audioAndLight.length > 0
+      ? gear.audioAndLight
+      : ['Micro không dây đôi', 'Filter VND / CPL']),
+  ].filter(Boolean);
 
-  const tabs: { id: DossierTab; label: string }[] = [
-    { id: 'bio', label: '01 · Tiểu sử' },
-    { id: 'experience', label: '02 · Kinh nghiệm' },
-    { id: 'gear', label: '03 · Thiết bị & Phần mềm' },
-  ];
+  const rawLocation = (profile.location || '').trim();
+  const locationLabel = !rawLocation
+    ? 'TP.HCM'
+    : /h[ồo]\s*ch[íi]\s*minh/i.test(rawLocation)
+      ? 'TP.HCM'
+      : rawLocation;
+
+  const metrics = (profile.metrics || [])
+    .filter((m) => m?.value?.trim() && m?.label?.trim())
+    .slice(0, 4);
+
+  const rolesText =
+    normalizeRoleList(profile.roles, profile.roleTitle)
+      .map(formatRoleSentence)
+      .filter(Boolean)
+      .join(' · ') || 'Videographer & Video editor';
+  const bioCopy = (profile.bioDetail || profile.positioning || '').trim();
+  const displayName = formatDisplayName(profile.fullName || '');
+
+  const handleCtaClick = () => {
+    if (onOpenContact) {
+      onOpenContact();
+      return;
+    }
+    const target = document.getElementById('lien-he');
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
-    <section
-      id="ho-so"
-      className="py-[var(--space-xl)] sm:py-[var(--space-2xl)] border-b border-[var(--border-grid)]"
-    >
-      <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] space-y-10">
-        <SectionFileHeader
-          fileCode="03"
-          tag="câu chuyện & công cụ"
-          title="Người đứng sau"
-          accentWord="khung hình."
-          subtitle="Mở từng trang để xem nhanh phong cách làm việc, kinh nghiệm và bộ công cụ quay dựng của tôi."
-        />
-
-        {/* Open Scrapbook Spread: Unboxed Left Polaroid on Washi + Single Crisp White Sheet on Right */}
-        <div className="relative rounded-[var(--radius-sticker)] bg-[var(--accent-washi)]/65 border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker)] p-4 sm:p-6 lg:p-7">
-          <div className="hidden sm:flex items-center gap-2 mb-5 px-1 dinco-meta text-[var(--ink-muted)]">
-            <span>Edition 01: {profile.fullName}</span>
-            <SparkleMark className="w-3 h-3 text-[var(--accent-cobalt)]" />
-            <span>Quay phim &amp; Dựng phim</span>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-[var(--space-lg)] lg:gap-8 items-start">
-            {/* LEFT SPREAD: Polaroid Sticker floats directly on Washi paper (zero nested white box) */}
-            <div className="lg:col-span-5 flex flex-col items-center justify-start gap-5 pt-2">
-              <GridSlot className="w-full max-w-[272px]">
-                <StickerSurface interactive className="relative p-3 pb-4 bg-[var(--bg-sticker)]">
-                  <PaperClip className="w-7 h-16 absolute -top-5 right-4 z-10" />
-                  {/* Locked 3:4 aspect ratio, concentric inner radius */}
-                  <div className="aspect-[3/4] w-full overflow-hidden rounded-[8px] bg-[var(--accent-washi)]">
-                    {profile.portraitUrl ? (
-                      <img
-                        src={profile.portraitUrl}
-                        alt={profile.fullName}
-                        loading="lazy"
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center font-display text-4xl font-bold text-[var(--ink-muted)]">
-                        QV
-                      </div>
-                    )}
-                  </div>
-                  <div className="mt-3 flex items-center justify-between gap-2 px-0.5">
-                    <span className="dinco-handnote truncate">
-                      Trên set, {profile.location === 'TP. Hồ Chí Minh' ? 'TP.HCM' : profile.location || 'TP.HCM'}
-                    </span>
-                    <span className="dinco-meta text-[var(--ink-muted)] shrink-0">
-                      2026
-                    </span>
-                  </div>
-                </StickerSurface>
-              </GridSlot>
-
-              {/* Compact ledger directly under Polaroid */}
-              <div className="w-full max-w-[272px] pt-4 border-t border-dashed border-[var(--border-ink)]/25 space-y-2">
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-[var(--ink-muted)]">Khu vực</span>
-                  <span className="inline-flex items-center gap-1 font-bold text-[var(--ink-navy)]">
-                    <MapPin className="w-3.5 h-3.5 text-[var(--accent-cobalt)] shrink-0" />
-                    <span>{profile.location || 'TP. Hồ Chí Minh'}</span>
-                  </span>
+    <section id="ho-so" className="bg-black px-5 py-14 sm:px-8 sm:py-20 lg:py-24">
+      <div className="mx-auto w-full max-w-[1200px] space-y-16 sm:space-y-20 lg:space-y-24">
+        {/* Beat 1: 50/50 split showcase (Superwhisper Adaptability rhythm) */}
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
+          <Reveal className="lg:col-span-5">
+            <div className="relative mx-auto aspect-[4/5] w-full max-w-[380px] overflow-hidden rounded-[24px] border border-white/10 bg-[#0f0f10] lg:mx-0">
+              {profile.portraitUrl ? (
+                <img
+                  src={profile.portraitUrl}
+                  alt={displayName}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover object-[42%_18%]"
+                />
+              ) : (
+                <div className="type-title flex h-full w-full items-center justify-center text-[var(--app-text-3)]">
+                  QV
                 </div>
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-[var(--ink-muted)]">Hình thức</span>
-                  <span className="font-bold text-[var(--ink-navy)]">
-                    Quay trực tiếp · Dựng Remote
-                  </span>
-                </div>
-              </div>
+              )}
             </div>
+          </Reveal>
 
-            {/* RIGHT SPREAD: Segmented Pill Bar + Uniform 4-Corner Rounded White Sheet */}
-            <div className="lg:col-span-7 flex flex-col min-w-0">
-              {/* Segmented Pill Bar — synced with Archive filter pills, horizontal scroll on mobile */}
-              <div
-                role="tablist"
-                aria-label="Mục hồ sơ cá nhân"
-                className="flex flex-nowrap overflow-x-auto no-scrollbar items-center gap-2 mb-3 pb-0.5"
+          <Reveal delay={0.08} className="min-w-0 lg:col-span-7">
+            <p className="type-small font-medium text-[var(--app-text-2)]">
+              {rolesText} · Quay trực tiếp &amp; Remote
+            </p>
+            <h2 className="type-section mt-3 text-white">{displayName}</h2>
+
+            {bioCopy && (
+              <p className="type-lead mt-5 max-w-[54ch] text-[var(--app-text-2)]">{bioCopy}</p>
+            )}
+
+            {metrics.length > 0 && (
+              <dl
+                className={`mt-8 grid gap-x-8 gap-y-5 border-y border-white/10 py-6 ${
+                  metrics.length === 1
+                    ? 'grid-cols-1'
+                    : metrics.length === 2
+                      ? 'grid-cols-2'
+                      : metrics.length === 3
+                        ? 'grid-cols-2 sm:grid-cols-3'
+                        : 'grid-cols-2 sm:grid-cols-4'
+                }`}
               >
-                {tabs.map((tab) => {
-                  const isActive = activeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`shrink-0 px-4 min-h-[44px] rounded-[var(--radius-pill)] border-2 dinco-meta transition-all duration-[var(--duration-fast)] cursor-pointer whitespace-nowrap ${
-                        isActive
-                          ? 'bg-[var(--accent-cobalt)] border-[var(--border-ink)] text-[var(--bg-sticker)] shadow-[2px_2px_0px_var(--ink-navy)]'
-                          : 'bg-[var(--bg-sticker)]/90 border-[var(--border-ink)]/30 text-[var(--ink-navy)] hover:border-[var(--border-ink)] hover:-translate-y-0.5'
+                {metrics.map((metric, idx) => (
+                  <div key={`${metric.label}-${idx}`}>
+                    <dt className="type-meta text-[var(--app-text-3)]">{metric.label}</dt>
+                    <dd className="type-subtitle tabular-nums mt-1 text-white">{metric.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <button type="button" onClick={handleCtaClick} className="btn-primary">
+                <span>Trao đổi dự án</span>
+                <Clapperboard className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <span className="type-small inline-flex items-center gap-1.5 text-[var(--app-text-2)]">
+                <MapPin className="h-4 w-4 shrink-0 text-[var(--app-text-3)]" aria-hidden="true" />
+                {locationLabel}
+              </span>
+            </div>
+          </Reveal>
+        </div>
+
+        {normalizedTools.length > 0 && (
+          <Reveal className="relative overflow-hidden py-6 text-center sm:py-10">
+            <div className="relative z-10">
+              <h3 className="type-subtitle mx-auto max-w-[18ch] text-white">
+                Công cụ hậu kỳ
+              </h3>
+              <p className="type-body mx-auto mt-4 max-w-[50ch] text-[var(--app-text-2)]">
+                Từ dựng thô, chỉnh màu, motion graphics đến xuất bản đa nền tảng
+              </p>
+
+              <ul
+                aria-label="Phần mềm sử dụng"
+                className="mx-auto mt-10 flex max-w-[780px] flex-wrap items-start justify-center gap-5 sm:gap-7"
+              >
+                {normalizedTools.map((tool, idx) => (
+                  <li
+                    key={`${tool.name}-${idx}`}
+                    className="flex w-[84px] flex-col items-center gap-2.5 text-center sm:w-[92px]"
+                  >
+                    <span className="flex h-16 w-16 items-center justify-center rounded-[18px] border border-white/12 bg-[#0f0f10] sm:h-[72px] sm:w-[72px]">
+                      {renderSoftwareIcon(
+                        tool.name,
+                        'md',
+                        '!h-10 !w-10 !rounded-[10px] sm:!h-11 sm:!w-11 sm:!rounded-[12px]',
+                        tool.customSvg
+                      )}
+                    </span>
+                    <span className="type-meta font-medium text-[var(--app-text-2)]">
+                      {getCompactToolLabel(tool.name)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Reveal>
+        )}
+
+        {/* Beat 3: Open 2-column hairline split (Experience | Skills, Education & Gear) */}
+        <div className="grid grid-cols-1 gap-12 border-t border-white/10 pt-12 lg:grid-cols-12 lg:gap-14 lg:pt-14">
+          <Reveal className="lg:col-span-6">
+            <h3 className="type-subtitle text-white">Kinh nghiệm</h3>
+            {experience.length > 0 ? (
+              <ol className="mt-6 space-y-0 border-l border-white/10 pl-5">
+                {experience.map((exp, index) => (
+                  <li key={exp.id} className="relative pb-7 last:pb-0">
+                    <span
+                      aria-hidden="true"
+                      className={`absolute -left-[25px] top-1.5 h-2 w-2 rounded-full ring-4 ring-black ${
+                        index === 0 ? 'bg-[var(--app-accent)]' : 'bg-white/35'
                       }`}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </div>
+                    />
+                    <div className="type-meta tabular-nums text-[var(--app-text-3)]">{exp.period}</div>
+                    <div className="type-small mt-1 font-medium text-white">{exp.role}</div>
+                    {exp.companyOrClients?.trim() && (
+                      <div className="type-small mt-0.5 text-[var(--app-text-2)]">{exp.companyOrClients}</div>
+                    )}
+                    {exp.scope?.trim() && (
+                      <p className="type-small mt-1.5 max-w-[54ch] leading-relaxed text-[var(--app-text-2)]">
+                        {exp.scope}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="type-small mt-4 text-[var(--app-text-3)]">Đang cập nhật</p>
+            )}
+          </Reveal>
 
-              {/* Single Crisp White Sheet — 4 balanced corners, stable lg:min-h-[480px] */}
-              <div className="flex-1 lg:min-h-[480px] rounded-[var(--radius-sticker)] bg-[var(--bg-sticker)] border-2 border-[var(--border-ink)] p-5 sm:p-7">
-                <AnimatePresence mode="wait">
-                  {activeTab === 'bio' && (
-                    <motion.div
-                      key="bio"
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.18 }}
-                      className="space-y-5"
-                    >
-                      <div className="space-y-2.5 max-w-[65ch]">
-                        <div className="dinco-meta text-[var(--ink-muted)]">
-                          Trang 01 — Tiểu sử &amp; Thế mạnh
-                        </div>
-                        <h3
-                          className="font-display font-bold text-[var(--ink-navy)]"
-                          style={{ fontSize: 'var(--text-title)' }}
+          <Reveal delay={0.08} className="space-y-10 lg:col-span-6">
+            <div>
+              <h3 className="type-subtitle text-white">Kỹ năng</h3>
+              <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
+                {coreSkillGroups.map((group) => (
+                  <div key={group.group}>
+                    <div className="type-small mb-3 font-medium text-white">{group.group}</div>
+                    <ul className="space-y-2.5">
+                      {group.items.map((item) => (
+                        <li
+                          key={item}
+                          className="type-small flex items-start gap-2.5 leading-snug text-[var(--app-text-2)]"
                         >
-                          {profile.fullName}
-                        </h3>
-                        {profile.positioning?.trim() && (
-                          <p className="text-[var(--text-body)] text-[var(--ink-navy)] font-semibold leading-relaxed">
-                            {profile.positioning}
-                          </p>
-                        )}
-                        {profile.bioDetail?.trim() && (
-                          <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
-                            {profile.bioDetail}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-[var(--space-md)] pt-4 border-t border-dashed border-[var(--border-grid)]">
-                        {coreSkills.map((col) => (
-                          <div
-                            key={col.group}
-                            className="p-4 rounded-[var(--radius-tag)] bg-[var(--bg-paper)] border border-[var(--border-grid)] space-y-2.5"
-                          >
-                            <div className="dinco-meta text-[var(--accent-cobalt)]">
-                              {col.group}
-                            </div>
-                            <ul className="space-y-1.5">
-                              {col.items.map((item) => (
-                                <li
-                                  key={item}
-                                  className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-[var(--ink-navy)]"
-                                >
-                                  <Check className="w-3.5 h-3.5 text-[var(--accent-cobalt)] shrink-0" />
-                                  <span>{item}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        ))}
-                      </div>
-                    </motion.div>
-                  )}
-
-                  {activeTab === 'experience' && (
-                    <motion.div
-                      key="experience"
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.18 }}
-                      className="space-y-5"
-                    >
-                      {experience.length > 0 && (
-                        <div>
-                          <div className="dinco-meta text-[var(--ink-muted)] mb-3 flex items-center gap-1.5">
-                            <Briefcase className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
-                            <span>Quá trình làm việc</span>
-                          </div>
-                          <div className="space-y-3">
-                            {experience.map((exp) => (
-                              <div
-                                key={exp.id}
-                                className="pb-3 border-b border-dashed border-[var(--border-grid)] last:border-b-0 last:pb-0"
-                              >
-                                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                  <h4 className="font-display font-bold text-base text-[var(--ink-navy)]">
-                                    {exp.role}
-                                  </h4>
-                                  <span className="dinco-meta px-2.5 py-0.5 rounded-[var(--radius-tag)] bg-[var(--accent-washi)] text-[var(--accent-cobalt)]">
-                                    {exp.period}
-                                  </span>
-                                </div>
-                                {exp.companyOrClients?.trim() && (
-                                  <div className="text-xs font-bold text-[var(--accent-cobalt)] mt-0.5">
-                                    {exp.companyOrClients}
-                                  </div>
-                                )}
-                                {exp.scope?.trim() && (
-                                  <p className="text-xs sm:text-sm text-[var(--ink-muted)] mt-1 leading-relaxed max-w-[65ch]">
-                                    {exp.scope}
-                                  </p>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {education.length > 0 && (
-                        <div className="pt-4 border-t border-[var(--border-grid)]">
-                          <div className="dinco-meta text-[var(--ink-muted)] mb-2.5 flex items-center gap-1.5">
-                            <GraduationCap className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
-                            <span>Học vấn &amp; Đào tạo</span>
-                          </div>
-                          <div className="space-y-2.5">
-                            {education.map((edu) => (
-                              <div key={edu.id} className="flex flex-wrap items-baseline justify-between gap-2">
-                                <div>
-                                  <div className="text-sm font-bold text-[var(--ink-navy)]">
-                                    {edu.degree}
-                                  </div>
-                                  {edu.institution?.trim() && (
-                                    <div className="text-xs font-medium text-[var(--ink-muted)]">
-                                      {edu.institution}
-                                    </div>
-                                  )}
-                                </div>
-                                {edu.period?.trim() && (
-                                  <span className="dinco-meta text-[var(--ink-muted)]">
-                                    {edu.period}
-                                  </span>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </motion.div>
-                  )}
-
-                  {activeTab === 'gear' && (
-                    <motion.div
-                      key="gear"
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.18 }}
-                      className="space-y-5"
-                    >
-                      {/* Compact Gear Checklist — strictly single-line group headings */}
-                      {gearGroups.length > 0 && (
-                        <div className="space-y-3">
-                          <div className="dinco-meta text-[var(--ink-muted)] flex items-center gap-1.5">
-                            <Compass className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
-                            <span>Thiết bị quay (chủ động mang theo)</span>
-                          </div>
-                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-stretch">
-                            {gearGroups.map((group) => {
-                              const Icon = group.icon;
-                              return (
-                                <div
-                                  key={group.label}
-                                  className="p-3.5 rounded-[var(--radius-tag)] bg-[var(--bg-paper)] border border-[var(--border-grid)] space-y-2 flex flex-col"
-                                >
-                                  <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--accent-cobalt)] whitespace-nowrap">
-                                    <Icon className="w-3.5 h-3.5 shrink-0" />
-                                    <span className="truncate">{group.label}</span>
-                                  </div>
-                                  <ul className="space-y-1">
-                                    {group.items.map((item, i) => (
-                                      <li
-                                        key={i}
-                                        className="text-xs font-semibold text-[var(--ink-navy)] leading-snug flex items-start gap-1.5"
-                                      >
-                                        <span className="text-[var(--accent-cobalt)] font-bold">·</span>
-                                        <span>{item}</span>
-                                      </li>
-                                    ))}
-                                  </ul>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Software App Sticker Tray — 3x2 grid (2 cols on 360px mobile) matching Gear columns above */}
-                      {normalizedTools.length > 0 && (
-                        <div className="pt-4 border-t border-dashed border-[var(--border-grid)] space-y-3">
-                          <div className="dinco-meta text-[var(--ink-muted)] flex items-center gap-1.5">
-                            <Wrench className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
-                            <span>Phần mềm sử dụng</span>
-                          </div>
-                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 p-1 overflow-visible">
-                            {normalizedTools.map((tool, idx) => {
-                              const shortLabel = getShortSoftwareDisplayName(tool.name);
-                              const tiltClass =
-                                idx % 2 === 0
-                                  ? 'dinco-mini-sticker--odd'
-                                  : 'dinco-mini-sticker--even';
-                              return (
-                                <div
-                                  key={`${tool.name}-${idx}`}
-                                  title={tool.name}
-                                  className={`dinco-mini-sticker ${tiltClass} flex flex-col items-center justify-center text-center px-3 py-4 gap-2.5 min-w-0 select-none`}
-                                >
-                                  {renderSoftwareIcon(
-                                    tool.name,
-                                    'lg',
-                                    '!w-11 !h-11 !rounded-xl',
-                                    tool.customSvg
-                                  )}
-                                  <span className="font-sans font-bold text-[13px] text-[var(--ink-navy)] line-clamp-1 max-w-full">
-                                    {shortLabel}
-                                  </span>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                          <Check
+                            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--app-text-3)]"
+                            aria-hidden="true"
+                          />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
               </div>
             </div>
-          </div>
+
+            <div className="grid grid-cols-1 gap-8 border-t border-white/10 pt-8 sm:grid-cols-2">
+              <div>
+                <h3 className="type-subtitle text-white">Học vấn</h3>
+                {education.length > 0 ? (
+                  <div className="mt-4 space-y-4">
+                    {education.map((edu) => (
+                      <div key={edu.id}>
+                        <div className="type-small text-balance font-medium leading-snug text-white">
+                          {edu.degree}
+                        </div>
+                        <div className="type-meta tabular-nums mt-1.5 leading-snug text-[var(--app-text-3)]">
+                          {[edu.institution, edu.period].filter(Boolean).join(' · ')}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="type-small mt-4 text-[var(--app-text-3)]">Đang cập nhật.</p>
+                )}
+              </div>
+
+              {flatGearItems.length > 0 && (
+                <div>
+                  <h3 className="type-subtitle text-white">Bộ thiết bị quay</h3>
+                  <ul className="mt-4 space-y-2.5">
+                    {flatGearItems.map((item, idx) => (
+                      <li
+                        key={`${item}-${idx}`}
+                        className="type-small flex items-start gap-2.5 leading-snug text-[var(--app-text-2)]"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-white/35"
+                        />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </Reveal>
         </div>
       </div>
     </section>

@@ -13,7 +13,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Loader2,
-  Sparkles,
+  Eye,
   User,
   Briefcase,
   Mail,
@@ -24,11 +24,24 @@ import {
   Layers,
   ArrowUpRight,
   ChevronDown,
+  Plus,
 } from 'lucide-react';
 import type { SiteProfileData } from '../../types/portfolio';
+import { normalizeRoleList } from '../../utils/portfolioLogic';
 import { parseVideoUrl, formatVideoDuration } from '../../utils/videoEmbed';
 import { compressImageToWebP, resolveSafeUploadedImageUrl } from '../../utils/imageCompression';
 import { convertLogoToWhiteWebP } from '../../utils/logoProcessing';
+import { MarqueeLogoTile } from '../BrandMarquee';
+import { normalizePartnerLogos } from '../../utils/partnerLogos';
+
+function partnerNameFromFile(fileName: string): string {
+  return fileName
+    .replace(/\.[^.]+$/, '')
+    .replace(/[-_]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 60);
+}
 
 interface GeneralInfoTabProps {
   profile: SiteProfileData;
@@ -53,14 +66,12 @@ function CharCounterBadge({
   const isOver = current > recommendedMax;
   return (
     <span
-      className={`dinco-meta px-2 py-0.5 rounded-[var(--radius-tag)] transition-colors ${
-        isOver
-          ? 'bg-amber-100 text-amber-900 border border-amber-300'
-          : 'bg-[var(--bg-paper-sunken)] text-[var(--ink-muted)]'
+      className={`dinco-meta tabular-nums transition-colors ${
+        isOver ? 'text-[#fbbf24]' : 'text-[var(--ink-subtle)]'
       }`}
       title={
         isOver
-          ? `Vượt mức khuyến nghị ${recommendedMax} ký tự theo DESIGN.md (cảnh báo mềm, vẫn lưu bình thường)`
+          ? `Vượt mức khuyến nghị ${recommendedMax} ký tự (cảnh báo mềm, vẫn lưu bình thường)`
           : `Mức khuyến nghị ≤ ${recommendedMax} ký tự`
       }
     >
@@ -106,10 +117,14 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
   const logoDragDepthRef = useRef(0);
   const [isDraggingLogos, setIsDraggingLogos] = useState(false);
   const [processingLogos, setProcessingLogos] = useState(false);
+  const [keepOriginalLogo, setKeepOriginalLogo] = useState(true);
   const [logoUploadProgress, setLogoUploadProgress] = useState<string | null>(null);
   const [logoUploadError, setLogoUploadError] = useState<string | null>(null);
 
-  const brandLogos: string[] = profile.brandLogos || [];
+  const { brandLogos, brandLogoNames } = normalizePartnerLogos(
+    profile.brandLogos,
+    profile.brandLogoNames
+  );
 
   const isSupportedLogoImage = (file: File): boolean => {
     if (file.type && file.type.startsWith('image/')) return true;
@@ -131,20 +146,57 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
       setLogoUploadProgress(`Đang xử lý 0/${imageFiles.length} logo...`);
 
       const processedDataUrls: string[] = [];
+      const processedNames: string[] = [];
       let totalKB = 0;
       const failedNames: string[] = [];
 
       for (let i = 0; i < imageFiles.length; i++) {
         const file = imageFiles[i];
         setLogoUploadProgress(
-          `Đang chuyển sang logo trắng & xén viền (${i + 1}/${imageFiles.length}): ${file.name}...`
+          keepOriginalLogo
+            ? `Đang nén logo gốc (${i + 1}/${imageFiles.length}): ${file.name}...`
+            : `Đang chuyển sang logo trắng & xén viền (${i + 1}/${imageFiles.length}): ${file.name}...`
         );
 
         try {
-          // Process directly via safe Canvas pipeline -> inline WebP/PNG DataURL (3KB-8KB, zero R2 broken links)
-          const processed = await convertLogoToWhiteWebP(file, 4, 140);
-          processedDataUrls.push(processed.dataUrl);
-          totalKB += processed.sizeKB;
+          if (keepOriginalLogo) {
+            const rawUrl = await new Promise<string>((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () =>
+                typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Đọc file thất bại'));
+              reader.onerror = () => reject(new Error('Lỗi đọc file ảnh'));
+              reader.readAsDataURL(file);
+            });
+            if (file.type === 'image/svg+xml' || /\.svg$/i.test(file.name)) {
+              processedDataUrls.push(rawUrl);
+              processedNames.push(partnerNameFromFile(file.name));
+              totalKB += Math.max(0.1, (rawUrl.length * 3) / 4 / 1024);
+            } else {
+              const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+                const el = new window.Image();
+                el.onload = () => resolve(el);
+                el.onerror = () => reject(new Error('Không giải mã được ảnh'));
+                el.src = rawUrl;
+              });
+              const maxH = 140;
+              const scale = img.naturalHeight > maxH ? maxH / img.naturalHeight : 1;
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+              canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+              const ctx = canvas.getContext('2d');
+              if (!ctx) throw new Error('Không khởi tạo được Canvas');
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              const out = canvas.toDataURL('image/webp', 0.9);
+              processedDataUrls.push(out.startsWith('data:image/') ? out : rawUrl);
+              processedNames.push(partnerNameFromFile(file.name));
+              totalKB += Math.max(0.1, (out.length * 3) / 4 / 1024);
+            }
+          } else {
+            const processed = await convertLogoToWhiteWebP(file, 4, 140);
+            processedDataUrls.push(processed.dataUrl);
+            processedNames.push(partnerNameFromFile(file.name));
+            totalKB += processed.sizeKB;
+          }
         } catch (fileErr) {
           console.error(`[Brand Logo] Failed to process ${file.name}:`, fileErr);
           failedNames.push(file.name);
@@ -152,11 +204,15 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
       }
 
       if (processedDataUrls.length > 0) {
-        const updated = [...(profile.brandLogos || []), ...processedDataUrls];
-        onChange({ brandLogos: updated });
+        onChange({
+          brandLogos: [...brandLogos, ...processedDataUrls],
+          brandLogoNames: [...brandLogoNames, ...processedNames],
+        });
         const avgKB = (totalKB / processedDataUrls.length).toFixed(1);
         setLogoUploadProgress(
-          `Đã xử lý thành công ${processedDataUrls.length} logo sang màu trắng (~${avgKB}KB/logo)!`
+          keepOriginalLogo
+            ? `Đã thêm ${processedDataUrls.length} logo gốc (~${avgKB}KB/logo)`
+            : `Đã xử lý ${processedDataUrls.length} logo sang màu trắng (~${avgKB}KB/logo)`
         );
         setTimeout(() => setLogoUploadProgress(null), 4500);
       } else {
@@ -226,25 +282,31 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
     await processBrandLogoFiles(droppedFiles);
   };
 
+  const handleBrandLogoNameChange = (index: number, value: string) => {
+    const nextNames = brandLogos.map((_, idx) => (idx === index ? value : brandLogoNames[idx] || ''));
+    onChange({ brandLogoNames: nextNames });
+  };
+
   const handleRemoveBrandLogo = (indexToRemove: number) => {
-    const current = profile.brandLogos || [];
-    const nextList = current.filter((_, idx) => idx !== indexToRemove);
-    onChange({ brandLogos: nextList });
+    onChange({
+      brandLogos: brandLogos.filter((_, idx) => idx !== indexToRemove),
+      brandLogoNames: brandLogoNames.filter((_, idx) => idx !== indexToRemove),
+    });
   };
 
   const handleMoveBrandLogo = (index: number, direction: 'left' | 'right') => {
-    const current = [...(profile.brandLogos || [])];
     const targetIndex = direction === 'left' ? index - 1 : index + 1;
-    if (targetIndex < 0 || targetIndex >= current.length) return;
-    const temp = current[index];
-    current[index] = current[targetIndex];
-    current[targetIndex] = temp;
-    onChange({ brandLogos: current });
+    if (targetIndex < 0 || targetIndex >= brandLogos.length) return;
+    const nextLogos = [...brandLogos];
+    const nextNames = [...brandLogoNames];
+    [nextLogos[index], nextLogos[targetIndex]] = [nextLogos[targetIndex], nextLogos[index]];
+    [nextNames[index], nextNames[targetIndex]] = [nextNames[targetIndex], nextNames[index]];
+    onChange({ brandLogos: nextLogos, brandLogoNames: nextNames });
   };
 
   const handleClearAllBrandLogos = () => {
     if (window.confirm('Bạn có chắc chắn muốn xóa toàn bộ ảnh logo?')) {
-      onChange({ brandLogos: [] });
+      onChange({ brandLogos: [], brandLogoNames: [] });
     }
   };
 
@@ -315,7 +377,7 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
     if (file.size > MAX_VIDEO_BYTES) {
       const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
       setHeroVideoUploadError(
-        `File video vượt quá 15MB (${sizeMB}MB). Vui lòng nén video dưới 15MB để đảm bảo tải mượt mà và không làm đầy bộ nhớ Cloudflare R2.`
+        `File video vượt quá 15MB (${sizeMB}MB). Vui lòng nén video dưới 15MB để tải nhanh và tiết kiệm dung lượng Cloudflare R2`
       );
       setHeroVideoUploadSuccess(null);
       if (heroVideoFileInputRef.current) heroVideoFileInputRef.current.value = '';
@@ -352,7 +414,7 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
       });
 
       setHeroVideoUploadSuccess(
-        `Đã tải video nền lên Cloudflare R2 thành công (${sizeMB}MB)! Video đã được gắn cache CDN 1 năm (immutable) để chạy lặp tức thì không tốn lượt đọc R2.`
+        `Đã tải video nền lên Cloudflare R2 (${sizeMB}MB), gắn cache CDN 1 năm`
       );
     } catch (err: unknown) {
       console.error('Failed to upload hero video to R2:', err);
@@ -408,7 +470,7 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
       onChange({
         heroPosterUrl: finalUrl,
       });
-      setPosterCaptureSuccess('Đã tải và nén ảnh Poster 0ms lên Cloudflare R2 thành công!');
+      setPosterCaptureSuccess('Đã nén và tải ảnh bìa lên Cloudflare R2');
     } catch (err) {
       console.error('Failed to compress/upload poster image:', err);
       setPosterCaptureError('Lỗi tải ảnh poster.');
@@ -615,7 +677,7 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
       });
 
       setPosterCaptureSuccess(
-        `Đã chụp thành công khung hình tại ${frameTimeStr} (${width}x${height}, WebP) và lưu làm Poster tức thì!`
+        `Đã chụp khung hình tại ${frameTimeStr} (${width}x${height}, WebP) và lưu làm poster`
       );
     } catch (err: unknown) {
       console.error('Failed to capture frame as poster:', err);
@@ -671,20 +733,48 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
   };
 
   const inputClass =
-    'w-full bg-[var(--bg-paper)] border border-[var(--border-grid)] rounded-[var(--radius-tag)] px-4 py-2.5 text-sm text-[var(--ink-navy)] focus:bg-[var(--bg-sticker)] focus:border-[var(--accent-cobalt)] focus:outline-none transition-all placeholder:text-[var(--ink-muted)]/50';
+    'w-full bg-[var(--bg-paper-sunken)] border border-white/15 rounded-[var(--radius-tag)] px-4 py-2.5 text-sm text-white focus:bg-[#202124] focus:border-[var(--accent-cobalt)] focus:outline-none transition-colors placeholder:text-[#888b91]';
   const textareaClass =
-    'w-full bg-[var(--bg-paper)] border border-[var(--border-grid)] rounded-[var(--radius-tag)] px-4 py-3 text-sm text-[var(--ink-navy)] leading-relaxed min-h-[110px] resize-y focus:bg-[var(--bg-sticker)] focus:border-[var(--accent-cobalt)] focus:outline-none transition-all placeholder:text-[var(--ink-muted)]/50';
-  const labelClass = 'dinco-meta text-[var(--ink-navy)]';
-  const helperClass = 'text-xs text-[var(--ink-muted)] mt-1.5';
+    'w-full bg-[var(--bg-paper-sunken)] border border-white/15 rounded-[var(--radius-tag)] px-4 py-3 text-sm text-white leading-relaxed min-h-[110px] resize-y focus:bg-[#202124] focus:border-[var(--accent-cobalt)] focus:outline-none transition-colors placeholder:text-[#888b91]';
+  const labelClass = 'text-xs font-medium text-[#b8babf]';
+  const helperClass = 'text-xs text-[#888b91] mt-1.5';
+
+  const storedRoles =
+    Array.isArray(profile.roles) && profile.roles.length > 0
+      ? profile.roles
+      : normalizeRoleList(undefined, profile.roleTitle);
+  const editableRoles = storedRoles.length > 0 ? storedRoles : [''];
+
+  const updateRoleAt = (index: number, value: string) => {
+    const next = [...editableRoles];
+    next[index] = value;
+    onChange({ roles: next });
+  };
+
+  const removeRoleAt = (index: number) => {
+    if (editableRoles.length <= 1) return;
+    onChange({ roles: editableRoles.filter((_, i) => i !== index) });
+  };
+
+  const addRole = () => {
+    onChange({ roles: [...editableRoles, ''] });
+  };
+
+  const handleRoleBlur = (index: number, value: string) => {
+    const trimmed = value.trim();
+    if (trimmed === value) return;
+    if (!trimmed && editableRoles.length > 1) {
+      removeRoleAt(index);
+      return;
+    }
+    updateRoleAt(index, trimmed);
+  };
 
   return (
-    <div className="w-full py-2 space-y-6">
+    <div className="admin-tab admin-tab--settings w-full space-y-6">
       {/* Quick Jump Anchor Pill Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 py-2 border-b border-[var(--border-grid)]">
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-          <span className="dinco-meta text-[var(--ink-muted)] mr-1 hidden sm:inline">
-            Đi nhanh:
-          </span>
+      <div className="admin-quicknav">
+        <div className="no-scrollbar">
           {NAV_SECTIONS.map((sec) => (
             <button
               key={sec.id}
@@ -693,9 +783,8 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                 if (sec.id === 'section-hero-media') setShowAdvancedHeroMedia(true);
                 scrollToSection(sec.id);
               }}
-              className="px-3 py-1.5 rounded-[var(--radius-pill)] text-xs font-bold text-[var(--ink-muted)] bg-[var(--bg-sticker)] border border-[var(--border-grid)] hover:border-[var(--accent-cobalt)] hover:text-[var(--accent-cobalt)] shrink-0 transition-colors cursor-pointer flex items-center gap-1.5"
+              className="admin-quicknav__item"
             >
-              <span className="dinco-meta text-[var(--accent-cobalt)]">{sec.num}</span>
               <span>{sec.label}</span>
             </button>
           ))}
@@ -705,7 +794,7 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
       {/* 01. ĐỊNH DANH & HỒ SƠ NĂNG LỰC */}
       <section
         id="section-identity"
-        className="scroll-mt-24 bg-[var(--bg-sticker)] rounded-[var(--radius-sticker)] border border-[var(--border-grid)] p-6 sm:p-7 space-y-6"
+        className="admin-panel scroll-mt-24 space-y-6"
       >
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-[var(--border-grid)]">
@@ -715,7 +804,7 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                 01
               </span>
               <h2 className="font-display text-lg font-bold text-[var(--ink-navy)]">
-                Định danh &amp; Hồ sơ Năng lực
+                Định danh &amp; hồ sơ năng lực
               </h2>
             </div>
             <p className="text-xs text-[var(--ink-muted)] leading-relaxed pl-9.5">
@@ -755,22 +844,50 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
 
             <div>
               <div className="flex items-center justify-between gap-2 mb-1.5">
-                <label className={labelClass}>Định danh chuyên môn (Role Title)</label>
+                <label className={labelClass}>Định danh chuyên môn (Roles)</label>
                 <CharCounterBadge current={(profile.roleTitle || '').length} recommendedMax={60} />
               </div>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--ink-muted)]">
-                  <Briefcase className="w-4 h-4" />
-                </div>
-                <input
-                  type="text"
-                  value={profile.roleTitle}
-                  onChange={(e) => onChange({ roleTitle: e.target.value })}
-                  className={`${inputClass} pl-10 font-semibold`}
-                  placeholder="VIDEOGRAPHER · FILM EDITOR · MOTION DESIGNER"
-                />
+              <div className="space-y-2">
+                {editableRoles.map((role, index) => (
+                  <div key={index} className="flex items-center gap-2">
+                    <div className="relative flex-1 min-w-0">
+                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--ink-muted)]">
+                        <Briefcase className="w-4 h-4" />
+                      </div>
+                      <input
+                        type="text"
+                        value={role}
+                        onChange={(e) => updateRoleAt(index, e.target.value)}
+                        onBlur={(e) => handleRoleBlur(index, e.target.value)}
+                        className={`${inputClass} pl-10 font-semibold`}
+                        placeholder="Videographer"
+                        aria-label={`Vai trò ${index + 1}`}
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeRoleAt(index)}
+                      disabled={editableRoles.length <= 1}
+                      aria-label={`Xoá vai trò ${index + 1}`}
+                      title="Xoá vai trò"
+                      className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-tag)] border border-[var(--border-grid)] bg-[var(--bg-paper-sunken)] text-[var(--ink-muted)] transition-colors hover:border-[var(--accent-rec)] hover:text-[var(--accent-rec)] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
               </div>
-              <p className={helperClass}>Dãy vai trò chuyên môn ngăn cách bởi dấu chấm giữa (·).</p>
+              <button
+                type="button"
+                onClick={addRole}
+                className="mt-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--border-grid)] bg-[var(--bg-paper-sunken)] px-3 py-1.5 text-xs font-semibold text-[var(--ink-navy)] transition-colors hover:bg-[var(--bg-sticker)]"
+              >
+                <Plus className="h-3.5 w-3.5 text-[var(--accent-cobalt)]" />
+                Thêm vai trò
+              </button>
+              <p className={helperClass}>
+                Mỗi dòng là một vai trò; hiển thị ngăn cách bởi dấu chấm giữa (·) trên Hero.
+              </p>
             </div>
           </div>
 
@@ -800,502 +917,28 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                 value={profile.bioDetail}
                 onChange={(e) => onChange({ bioDetail: e.target.value })}
                 className={textareaClass}
-                placeholder="Quy trình làm việc thực chiến, đáp ứng brief chuẩn xác. Nhận brief và xuất bản nháp nhanh trong 24–48h."
+                placeholder="Tập trung vào bố cục rõ ý, nhịp dựng chắc tay và bàn giao đúng hẹn"
               />
-              <p className={helperClass}>Khuyến nghị ≤ 280 ký tự theo DESIGN.md để hiển thị gọn trên Hồ sơ cá nhân.</p>
+              <p className={helperClass}>Khuyến nghị ≤ 280 ký tự để hiển thị gọn trên Hồ sơ cá nhân.</p>
             </div>
           </div>
         </div>
-      </section>
-
-      {/* 05 (Collapsed Accordion by default): CÀI ĐẶT NÂNG CAO / NỀN HERO & SHOWREEL DỰ PHÒNG */}
-      <section
-        id="section-hero-media"
-        className="scroll-mt-24 bg-[var(--bg-sticker)] rounded-[var(--radius-sticker)] border border-[var(--border-grid)] overflow-hidden"
-      >
-        <button
-          type="button"
-          onClick={() => setShowAdvancedHeroMedia((v) => !v)}
-          aria-expanded={showAdvancedHeroMedia}
-          className="w-full px-6 py-4 flex items-center justify-between gap-4 text-left hover:bg-[var(--bg-paper)]/70 transition-colors cursor-pointer"
-        >
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="inline-flex items-center justify-center w-7 h-7 rounded-[var(--radius-tag)] bg-[var(--bg-paper-sunken)] text-[var(--ink-muted)] dinco-meta shrink-0">
-              05
-            </span>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="font-display text-base font-bold text-[var(--ink-navy)]">
-                  Cài đặt nâng cao · Nền Hero &amp; Showreel dự phòng
-                </h2>
-                <span className="dinco-meta px-2 py-0.5 rounded-[var(--radius-pill)] bg-[var(--bg-paper-sunken)] text-[var(--ink-muted)]">
-                  Dự phòng (D1/R2)
-                </span>
-              </div>
-              <p className="text-xs text-[var(--ink-muted)] mt-0.5 truncate">
-                Trang chủ hiện dùng Editorial Poster + Dải ảnh trượt; bấm để mở chỉnh sửa video/poster dự phòng.
-              </p>
-            </div>
-          </div>
-          <ChevronDown
-            className={`w-5 h-5 text-[var(--ink-muted)] shrink-0 transition-transform duration-200 ${
-              showAdvancedHeroMedia ? 'rotate-180' : ''
-            }`}
-          />
-        </button>
-
-        {showAdvancedHeroMedia && (
-          <div className="px-6 sm:px-7 pb-7 pt-4 border-t border-[var(--border-grid)] space-y-6">
-            {/* Section Header */}
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-[var(--border-grid)]">
-              <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
-                Lựa chọn 1 trong 2: Ảnh bìa tĩnh nghệ thuật HOẶC Video loop showreel (16:9). Tự động nén WebP &amp; tối ưu 0ms.
-              </p>
-              <div className="flex items-center gap-2 flex-wrap shrink-0">
-                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 border border-emerald-500/20 flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                  Upload Cloudflare R2
-            </span>
-            <span
-              className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${
-                profile.heroBgType === 'image'
-                  ? 'bg-amber-500/15 text-amber-900 border border-amber-500/30'
-                  : 'bg-[#2563EB]/15 text-[#2563EB] border border-[#2563EB]/25'
-              }`}
-            >
-              {profile.heroBgType === 'image'
-                ? '★ Đang chọn: Chỉ dùng Ảnh bìa (Ảnh tĩnh)'
-                : '★ Đang chọn: Video Loop Showreel'}
-            </span>
-          </div>
-        </div>
-
-        {/* Bộ chọn 1 trong 2: Ảnh bìa tĩnh HOẶC Video Loop */}
-        <div className="p-1.5 bg-[#EAEAF0] rounded-2xl flex flex-col sm:flex-row gap-1.5 border border-black/8 shadow-inner">
-          <button
-            type="button"
-            onClick={() => onChange({ heroBgType: 'image' })}
-            className={`flex-1 flex items-center gap-3 py-3 px-4 rounded-xl text-xs transition-all cursor-pointer ${
-              profile.heroBgType === 'image'
-                ? 'bg-white text-[#111111] shadow-sm border border-black/10 scale-[1.01]'
-                : 'text-black/60 hover:text-black hover:bg-white/50'
-            }`}
-          >
-            <div
-              className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                profile.heroBgType === 'image' ? 'bg-[#2563EB] text-white' : 'bg-black/5 text-black/50'
-              }`}
-            >
-              <Image className="w-4 h-4" />
-            </div>
-            <div className="text-left flex-1 min-w-0">
-              <p className="font-bold text-xs truncate">1. Chỉ dùng Ảnh bìa Hero (Ảnh tĩnh 0ms)</p>
-              <p className="text-[10px] text-black/50 truncate">
-                Hiển thị 100% ảnh bìa nghệ thuật, không bị video loop đè lên
-              </p>
-            </div>
-            {profile.heroBgType === 'image' && (
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onChange({ heroBgType: 'video' })}
-            className={`flex-1 flex items-center gap-3 py-3 px-4 rounded-xl text-xs transition-all cursor-pointer ${
-              (profile.heroBgType ?? 'video') === 'video'
-                ? 'bg-white text-[#111111] shadow-sm border border-black/10 scale-[1.01]'
-                : 'text-black/60 hover:text-black hover:bg-white/50'
-            }`}
-          >
-            <div
-              className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                (profile.heroBgType ?? 'video') === 'video' ? 'bg-[#2563EB] text-white' : 'bg-black/5 text-black/50'
-              }`}
-            >
-              <Video className="w-4 h-4" />
-            </div>
-            <div className="text-left flex-1 min-w-0">
-              <p className="font-bold text-xs truncate">2. Video Loop Showreel (Video chuyển động)</p>
-              <p className="text-[10px] text-black/50 truncate">
-                Phát lặp video nền showreel kèm ảnh Poster 0ms lúc khởi động
-              </p>
-            </div>
-            {(profile.heroBgType ?? 'video') === 'video' && (
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
-            )}
-          </button>
-        </div>
-
-        {/* Hai cột song song: Cột 1 là Ảnh bìa Hero, Cột 2 là Video Loop Showreel */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-          {/* KHUNG 1: ẢNH BÌA HERO (POSTER 0MS / NỀN CHÍNH TĨNH) */}
-          <div
-            onDragEnter={handlePosterDragEnter}
-            onDragOver={handlePosterDragOver}
-            onDragLeave={handlePosterDragLeave}
-            onDrop={handlePosterDrop}
-            className={`relative p-4 rounded-2xl border-2 transition-all duration-200 flex flex-col justify-between space-y-3.5 ${
-              profile.heroBgType === 'image'
-                ? 'border-[#2563EB] bg-blue-50/30 shadow-sm ring-2 ring-[#2563EB]/15'
-                : 'border-black/10 bg-[#F4F4F7]'
-            } ${
-              isDraggingPosterZone
-                ? '!border-dashed !border-[#2563EB] !bg-blue-50/90 shadow-[0_0_0_4px_rgba(37,99,235,0.15)]'
-                : ''
-            }`}
-          >
-            {/* Drag Overlay for Poster Box */}
-            {isDraggingPosterZone && (
-              <div
-                onDragOver={handlePosterDragOver}
-                onDrop={handlePosterDrop}
-                className="absolute inset-0 z-30 rounded-2xl border-2 border-dashed border-[#2563EB] bg-[#2563EB]/15 backdrop-blur-[2px] flex flex-col items-center justify-center p-6 text-center cursor-copy [&>*]:pointer-events-none"
-              >
-                <div className="w-12 h-12 rounded-2xl bg-[#2563EB] text-white flex items-center justify-center shadow-lg mb-2">
-                  <Image className="w-6 h-6 animate-bounce" />
-                </div>
-                <p className="text-sm font-bold text-[#111111] bg-white/95 px-4 py-1.5 rounded-xl border border-[#2563EB]/30 shadow-sm">
-                  Thả ảnh vào đây để nén WebP &amp; đặt làm Ảnh bìa Hero (R2)
-                </p>
-              </div>
-            )}
-
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
-                <Image className="w-4 h-4 text-[#2563EB]" />
-                <span className="text-xs font-bold text-[#111111] uppercase tracking-wide">
-                  {profile.heroBgType === 'image' ? '★ Nền Hero chính (Ảnh tĩnh)' : 'Ảnh bìa Poster (Đệm 0ms)'}
-                </span>
-              </div>
-              {profile.heroBgType === 'image' ? (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-600 text-white flex items-center gap-1 shadow-2xs">
-                  <CheckCircle2 className="w-3 h-3 text-white" />
-                  Đang chiếu trang chủ
-                </span>
-              ) : profile.heroPosterUrl ? (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                  Poster đệm 0ms (R2)
-                </span>
-              ) : (
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-black/5 text-black/50">
-                  Chưa có ảnh riêng
-                </span>
-              )}
-            </div>
-
-            {/* 16:9 Image Preview / Drop Target */}
-            <div
-              onClick={() => posterFileInputRef.current?.click()}
-              className="relative aspect-video w-full rounded-xl overflow-hidden bg-black/5 border border-black/15 shadow-inner cursor-pointer group flex items-center justify-center"
-            >
-              {profile.heroPosterUrl ? (
-                <>
-                  <img
-                    src={profile.heroPosterUrl}
-                    alt="Hero Poster Preview"
-                    className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300"
-                  />
-                  <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-4 text-center text-white">
-                    <Upload className="w-6 h-6 mb-1 text-white animate-bounce" />
-                    <span className="text-xs font-bold">Bấm hoặc kéo thả ảnh mới vào để thay thế</span>
-                    <span className="text-[10px] text-white/80 mt-0.5">Tự động nén WebP &lt; 400KB &amp; R2</span>
-                  </div>
-                </>
-              ) : (
-                <div className="p-6 text-center flex flex-col items-center justify-center space-y-2 text-black/60">
-                  <div className="w-10 h-10 rounded-xl bg-white border border-black/10 shadow-xs flex items-center justify-center text-[#2563EB] group-hover:scale-110 transition-transform">
-                    <Image className="w-5 h-5" />
-                  </div>
-                  <p className="text-xs font-bold text-[#111111]">Kéo thả ảnh bìa Hero vào đây</p>
-                  <p className="text-[11px] text-black/50 max-w-[260px] leading-relaxed">
-                    Hỗ trợ .jpg, .png, .webp. Tự động nén chuẩn cinema &lt; 400KB và tải lên Cloudflare R2
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {/* Actions for Poster */}
-            <div className="space-y-2 pt-1">
-              <div className="flex items-center gap-2">
-                <input
-                  type="file"
-                  ref={posterFileInputRef}
-                  accept="image/*"
-                  onChange={handlePosterFileUpload}
-                  className="hidden"
-                />
-                <button
-                  type="button"
-                  onClick={() => posterFileInputRef.current?.click()}
-                  disabled={uploadingPoster}
-                  className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#111111] hover:bg-black/85 disabled:bg-black/30 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs active:scale-98"
-                >
-                  {uploadingPoster ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
-                      <span>Đang nén WebP &amp; R2...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Upload className="w-3.5 h-3.5 text-white" />
-                      <span>📁 Tải ảnh bìa từ máy</span>
-                    </>
-                  )}
-                </button>
-
-                {profile.heroPosterUrl && (
-                  <button
-                    type="button"
-                    onClick={() => onChange({ heroPosterUrl: '' })}
-                    className="px-3 py-2.5 rounded-xl bg-white border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs font-semibold cursor-pointer flex items-center gap-1 shrink-0 transition-all shadow-2xs"
-                    title="Gỡ ảnh Poster hiện tại"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>Gỡ</span>
-                  </button>
-                )}
-              </div>
-
-              <input
-                type="text"
-                value={profile.heroPosterUrl || ''}
-                onChange={(e) => onChange({ heroPosterUrl: e.target.value })}
-                placeholder="Hoặc dán URL ảnh bìa trực tiếp (https://...)"
-                className="w-full px-3 py-2 rounded-lg bg-white border border-black/10 text-xs text-[#111111] font-mono focus:outline-none focus:border-[#2563EB]"
-              />
-            </div>
-          </div>
-
-          {/* KHUNG 2: VIDEO LOOP SHOWREEL NỀN HERO */}
-          <div
-            onDragEnter={handleHeroDragEnter}
-            onDragOver={handleHeroDragOver}
-            onDragLeave={handleHeroDragLeave}
-            onDrop={handleHeroDrop}
-            className={`relative p-4 rounded-2xl border-2 transition-all duration-200 flex flex-col justify-between space-y-3.5 ${
-              (profile.heroBgType ?? 'video') === 'video'
-                ? 'border-[#2563EB] bg-blue-50/30 shadow-sm ring-2 ring-[#2563EB]/15'
-                : 'border-black/10 bg-[#F4F4F7] opacity-80'
-            } ${
-              isDraggingHeroMedia
-                ? '!border-dashed !border-[#2563EB] !bg-blue-50/90 shadow-[0_0_0_4px_rgba(37,99,235,0.15)]'
-                : ''
-            }`}
-          >
-            {/* Drag Overlay for Video Box */}
-            {isDraggingHeroMedia && (
-              <div
-                onDragOver={handleHeroDragOver}
-                onDrop={handleHeroDrop}
-                className="absolute inset-0 z-30 rounded-2xl border-2 border-dashed border-[#2563EB] bg-[#2563EB]/15 backdrop-blur-[2px] flex flex-col items-center justify-center p-6 text-center cursor-copy [&>*]:pointer-events-none"
-              >
-                <div className="w-12 h-12 rounded-2xl bg-[#2563EB] text-white flex items-center justify-center shadow-lg mb-2">
-                  <Upload className="w-6 h-6 animate-bounce" />
-                </div>
-                <p className="text-sm font-bold text-[#111111] bg-white/95 px-4 py-1.5 rounded-xl border border-[#2563EB]/30 shadow-sm">
-                  {heroDragKind === 'video'
-                    ? 'Thả video vào đây để tải lên Cloudflare R2 (< 15MB)'
-                    : 'Thả ảnh vào đây để nén WebP & đặt làm Ảnh bìa Hero (R2)'}
-                </p>
-              </div>
-            )}
-
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
-                <Video className="w-4 h-4 text-[#2563EB]" />
-                <span className="text-xs font-bold text-[#111111] uppercase tracking-wide">
-                  Video Loop Showreel (16:9)
-                </span>
-              </div>
-              {(profile.heroBgType ?? 'video') === 'video' ? (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#2563EB] text-white flex items-center gap-1 shadow-2xs">
-                  <CheckCircle2 className="w-3 h-3 text-white" />
-                  Đang chiếu trang chủ
-                </span>
-              ) : (
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-black/10 text-black/60">
-                  Tạm ngưng (Đang ưu tiên ảnh tĩnh)
-                </span>
-              )}
-            </div>
-
-            {/* 16:9 Video Player Preview */}
-            <div className="relative aspect-video w-full rounded-xl overflow-hidden bg-black border border-black/15 shadow-sm">
-              <div
-                className={`w-full h-full ${
-                  isWindowDragging || isDraggingHeroMedia || isDraggingPosterZone ? 'pointer-events-none' : ''
-                }`}
-              >
-                {(parsedShowreel.type === 'youtube' ||
-                  parsedShowreel.type === 'vimeo' ||
-                  parsedShowreel.type === 'gdrive' ||
-                  parsedShowreel.type === 'vk') &&
-                parsedShowreel.embedUrl ? (
-                  <iframe
-                    src={parsedShowreel.embedUrl}
-                    title="Video Loop Showreel Preview"
-                    className={`w-full h-full border-0 ${
-                      isWindowDragging || isDraggingHeroMedia ? 'pointer-events-none' : ''
-                    }`}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                ) : (
-                  <video
-                    ref={previewVideoRef}
-                    key={currentVideoUrl}
-                    src={parsedShowreel.directUrl || currentVideoUrl}
-                    poster={profile.heroPosterUrl || ''}
-                    crossOrigin="anonymous"
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    controls
-                    onTimeUpdate={handleTimeUpdate}
-                    className={`w-full h-full object-cover ${
-                      isWindowDragging || isDraggingHeroMedia ? 'pointer-events-none' : ''
-                    }`}
-                  />
-                )}
-              </div>
-
-              {profile.heroPosterUrl && (
-                <div className="absolute top-2.5 left-2.5 pointer-events-none">
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/65 backdrop-blur-md text-[10px] font-bold text-white uppercase tracking-wider">
-                    <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                    Poster 0ms gắn kèm
-                  </span>
-                </div>
-              )}
-            </div>
-
-            {/* Actions for Video */}
-            <div className="space-y-2 pt-1">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {/* Nút Chụp Frame làm Poster */}
-                <button
-                  type="button"
-                  onClick={handleCaptureCurrentFrameAsPoster}
-                  disabled={capturingPoster}
-                  className="px-3 py-2.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 disabled:opacity-50 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs active:scale-98"
-                  title="Chụp ngay khung hình đang chiếu làm ảnh Poster 0ms"
-                >
-                  <Camera className="w-3.5 h-3.5 text-white" />
-                  <span className="truncate">
-                    {capturingPoster
-                      ? 'Đang chụp WebP...'
-                      : `📸 Chụp Frame (${formatVideoDuration(currentTime)}) làm Poster`}
-                  </span>
-                </button>
-
-                {/* Nút Tải Video lên R2 */}
-                <input
-                  ref={heroVideoFileInputRef}
-                  type="file"
-                  accept="video/mp4,video/webm"
-                  className="hidden"
-                  onChange={handleUploadHeroVideo}
-                />
-                <button
-                  type="button"
-                  disabled={uploadingHeroVideo}
-                  onClick={() => heroVideoFileInputRef.current?.click()}
-                  className="px-3 py-2.5 rounded-xl bg-white border border-black/15 hover:border-black/30 text-[#111111] font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-2xs hover:bg-[#F9F9FB] active:scale-98"
-                  title="Tải video MP4/WebM < 15MB lên Cloudflare R2"
-                >
-                  {uploadingHeroVideo ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2563EB]" />
-                      <span className="truncate">Tải lên R2 ({heroVideoUploadProgress})...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Upload className="w-3.5 h-3.5 text-black/60" />
-                      <span className="truncate">Tải Video R2 (&lt; 15MB)</span>
-                    </>
-                  )}
-                </button>
-              </div>
-
-              <div className="flex items-center justify-between gap-2 pt-1">
-                <p className="text-[11px] font-mono text-black/45 truncate" title={currentVideoUrl}>
-                  {currentVideoUrl}
-                </p>
-
-                {(profile.showreelUrl || profile.heroBgUrl) &&
-                  ((profile.showreelUrl && profile.showreelUrl !== '/videos/dem-khong-ngu.mp4') ||
-                    (profile.heroBgUrl && profile.heroBgUrl !== '/videos/dem-khong-ngu.mp4')) && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onChange({
-                          showreelUrl: '/videos/dem-khong-ngu.mp4',
-                          heroBgUrl: '/videos/dem-khong-ngu.mp4',
-                          heroBgType: 'video',
-                          heroVideoStart: 0,
-                          heroVideoEnd: 15,
-                        })
-                      }
-                      className="text-[11px] text-black/50 hover:text-[#2563EB] hover:underline flex items-center gap-1 shrink-0 cursor-pointer"
-                    >
-                      <RotateCcw className="w-3 h-3" />
-                      <span>Mặc định</span>
-                    </button>
-                  )}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Status messages for video upload & poster capture */}
-        {heroVideoUploadSuccess && (
-          <div className="flex items-center gap-2.5 p-3.5 bg-emerald-50 border border-emerald-200/80 rounded-xl text-xs text-emerald-900">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span className="font-medium">{heroVideoUploadSuccess}</span>
-          </div>
-        )}
-
-        {heroVideoUploadError && (
-          <div className="flex items-center gap-2.5 p-3.5 bg-rose-50 border border-rose-200/80 rounded-xl text-xs text-rose-900">
-            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-            <span className="font-medium">{heroVideoUploadError}</span>
-          </div>
-        )}
-
-        {posterCaptureSuccess && (
-          <div className="flex items-center gap-2.5 p-3.5 bg-emerald-50 border border-emerald-200/80 rounded-xl text-xs text-emerald-900">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span className="font-medium">{posterCaptureSuccess}</span>
-          </div>
-        )}
-
-        {posterCaptureError && (
-          <div className="flex items-center gap-2.5 p-3.5 bg-amber-50 border border-amber-200/80 rounded-xl text-xs text-amber-900">
-            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
-            <span className="font-medium">{posterCaptureError}</span>
-          </div>
-        )}
-          </div>
-        )}
       </section>
 
       {/* 02. THÔNG TIN LIÊN HỆ & ĐỊA BÀN HOẠT ĐỘNG */}
       <section
         id="section-contact"
-        className="scroll-mt-32 bg-[var(--bg-sticker)] rounded-2xl border border-[var(--border-grid)] p-6 sm:p-8 space-y-6"
+        className="admin-panel scroll-mt-32 space-y-6"
       >
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-5 border-b border-[var(--border-grid)]">
           <div className="space-y-1">
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[var(--ink-navy)] text-[var(--bg-sticker)] font-mono text-xs font-bold shrink-0">
+              <span className="inline-flex items-center justify-center w-7 h-7 rounded-[var(--radius-tag)] bg-[var(--accent-washi)] text-[var(--accent-cobalt)] dinco-meta shrink-0">
                 02
               </span>
               <h2 className="font-display text-lg font-bold text-[var(--ink-navy)] tracking-tight">
-                Kênh liên hệ &amp; Địa bàn hoạt động
+                Kênh liên hệ &amp; địa bàn hoạt động
               </h2>
             </div>
             <p className="text-xs text-[var(--ink-muted)] leading-relaxed pl-9.5">
@@ -1315,12 +958,12 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className={labelClass}>Email công việc</label>
-              <span className="text-[10px] font-medium text-black/45 bg-black/[0.04] px-1.5 py-0.5 rounded">
+              <span className="text-xs font-medium text-[#888b91] bg-[#1c1d1f] px-1.5 py-0.5 rounded">
                 Chính
               </span>
             </div>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-black/40">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-white/45">
                 <Mail className="w-4 h-4" />
               </div>
               <input
@@ -1337,12 +980,12 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className={labelClass}>Số Zalo / Hotline</label>
-              <span className="text-[10px] font-medium text-black/45 bg-black/[0.04] px-1.5 py-0.5 rounded">
+              <span className="text-xs font-medium text-[#888b91] bg-[#1c1d1f] px-1.5 py-0.5 rounded">
                 Hotline
               </span>
             </div>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-black/40">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-white/45">
                 <Phone className="w-4 h-4" />
               </div>
               <input
@@ -1359,12 +1002,12 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className={labelClass}>Telegram Username</label>
-              <span className="text-[10px] font-medium text-black/45 bg-black/[0.04] px-1.5 py-0.5 rounded">
+              <span className="text-xs font-medium text-[#888b91] bg-[#1c1d1f] px-1.5 py-0.5 rounded">
                 Chat
               </span>
             </div>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-black/40">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-white/45">
                 <Send className="w-4 h-4" />
               </div>
               <input
@@ -1381,12 +1024,12 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className={labelClass}>Địa bàn hoạt động</label>
-              <span className="text-[10px] font-medium text-black/45 bg-black/[0.04] px-1.5 py-0.5 rounded">
+              <span className="text-xs font-medium text-[#888b91] bg-[#1c1d1f] px-1.5 py-0.5 rounded">
                 Khu vực
               </span>
             </div>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-black/40">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-white/45">
                 <MapPin className="w-4 h-4" />
               </div>
               <input
@@ -1405,17 +1048,17 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
       {/* 03. DÒNG DẪN & KHỐI CHỐT FOOTER */}
       <section
         id="section-copy-footer"
-        className="scroll-mt-32 bg-[var(--bg-sticker)] rounded-2xl border border-[var(--border-grid)] p-6 sm:p-8 space-y-6"
+        className="admin-panel scroll-mt-32 space-y-6"
       >
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-5 border-b border-[var(--border-grid)]">
           <div className="space-y-1">
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[var(--ink-navy)] text-[var(--bg-sticker)] font-mono text-xs font-bold shrink-0">
+              <span className="inline-flex items-center justify-center w-7 h-7 rounded-[var(--radius-tag)] bg-[var(--accent-washi)] text-[var(--accent-cobalt)] dinco-meta shrink-0">
                 03
               </span>
               <h2 className="font-display text-lg font-bold text-[var(--ink-navy)] tracking-tight">
-                Dòng dẫn &amp; Khối chốt Footer
+                Dòng dẫn &amp; khối chốt footer
               </h2>
             </div>
             <p className="text-xs text-[var(--ink-muted)] leading-relaxed pl-9.5">
@@ -1423,8 +1066,8 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
             </p>
           </div>
           <div className="pl-9.5 sm:pl-0 shrink-0">
-            <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[var(--bg-paper-sunken)] text-[var(--ink-navy)] border border-[var(--border-grid)] flex items-center gap-1">
-              <Sparkles className="w-3 h-3 text-[var(--accent-cobalt)]" />
+            <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-[var(--bg-paper-sunken)] text-[var(--ink-muted)] border border-[var(--border-grid)] flex items-center gap-1.5">
+              <Eye className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
               Kèm Live Preview
             </span>
           </div>
@@ -1437,7 +1080,7 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className={labelClass}>Lời tựa mục &quot;DỰ ÁN ĐÃ THỰC HIỆN&quot;</label>
-                <span className="text-[10px] font-medium text-[var(--ink-muted)] bg-[var(--bg-paper-sunken)] px-2 py-0.5 rounded">
+                <span className="text-xs font-medium text-[var(--ink-muted)] bg-[var(--bg-paper-sunken)] px-2 py-0.5 rounded">
                   Mục Dự án
                 </span>
               </div>
@@ -1458,7 +1101,7 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className={labelClass}>Lời tựa mục &quot;3 ĐẦU VIỆC THỰC CHIẾN&quot;</label>
-                <span className="text-[10px] font-medium text-[var(--ink-muted)] bg-[var(--bg-paper-sunken)] px-2 py-0.5 rounded">
+                <span className="text-xs font-medium text-[var(--ink-muted)] bg-[var(--bg-paper-sunken)] px-2 py-0.5 rounded">
                   Mục Agency
                 </span>
               </div>
@@ -1509,7 +1152,7 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                     placeholder="Báo giá rõ theo từng hạng mục trong 2 giờ. Hỗ trợ nhận file dựng từ xa (Remote) hoặc đi quay trực tiếp tại TP.HCM."
                   />
                   <p className={helperClass}>
-                    Thông điệp giúp đối tác ra quyết định gửi brief ngay lập tức.
+                    Hiển thị dưới tiêu đề khối liên hệ
                   </p>
                 </div>
 
@@ -1544,20 +1187,20 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
 
               {/* Cột phải: Live Preview mô phỏng chân trang thực tế */}
               <div className="md:col-span-6">
-                <div className="p-5 rounded-2xl bg-[var(--ink-navy)] border border-[var(--border-grid)] text-[var(--bg-paper)] space-y-3.5">
+                <div className="p-5 rounded-2xl bg-[#0a0b10] border border-white/10 text-white space-y-3.5">
                   <div className="flex items-center justify-between text-[11px] text-white/60 border-b border-white/10 pb-2.5">
-                    <span className="dinco-meta text-[10px] text-white/55">
+                    <span className="dinco-meta text-xs text-white/55">
                       Mô phỏng hiển thị Chân trang (Live Preview)
                     </span>
-                    <span className="inline-flex items-center gap-1.5 text-emerald-400 font-medium text-[10px]">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="inline-flex items-center gap-1.5 text-[#4ade80] font-medium text-[11px]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80]" />
                       Thời gian thực
                     </span>
                   </div>
 
                   <div className="space-y-1.5 py-1">
-                    <h4 className="font-display text-base sm:text-lg font-bold tracking-tight text-white uppercase leading-snug">
-                      {profile.footerTitle || 'GỬI BRIEF DỰ ÁN CỦA BẠN'}
+                    <h4 className="type-subtitle text-white leading-snug">
+                      {profile.footerTitle || 'Sẵn sàng cho dự án tiếp theo'}
                     </h4>
                     <p className="text-xs text-white/75 leading-relaxed">
                       {profile.footerDescription ||
@@ -1566,11 +1209,11 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                   </div>
 
                   <div className="pt-2 flex items-center justify-between border-t border-white/10">
-                    <div className="px-3.5 py-1.5 rounded-lg bg-[var(--bg-paper)] text-[var(--ink-navy)] font-bold text-xs inline-flex items-center gap-1.5">
-                      <span>GỬI BRIEF CHO VINH</span>
+                    <div className="px-3.5 py-2 rounded-[9px] bg-white text-black font-semibold text-xs inline-flex items-center gap-1.5">
+                      <span>Gửi brief dự án</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </div>
-                    <span className="text-[10px] text-white/55 font-mono">
+                    <span className="text-xs text-white/55 font-mono">
                       {profile.location || 'TP. Hồ Chí Minh'}
                     </span>
                   </div>
@@ -1581,29 +1224,29 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
         </div>
       </section>
 
-      {/* 04. DẢI BĂNG THƯƠNG HIỆU & AGENCY ĐÃ HỢP TÁC (BRAND MARQUEE) */}
+      {/* 04. PARTNER RAIL — thương hiệu & studio đã hợp tác */}
       <section
         id="section-marquee"
-        className="scroll-mt-32 bg-[var(--bg-sticker)] rounded-2xl border border-[var(--border-grid)] p-6 sm:p-8 space-y-6"
+        className="admin-panel scroll-mt-32 space-y-6"
       >
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-[var(--border-grid)]">
           <div className="space-y-1">
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[var(--ink-navy)] text-[var(--bg-sticker)] font-mono text-xs font-bold shrink-0">
+              <span className="inline-flex items-center justify-center w-7 h-7 rounded-[var(--radius-tag)] bg-[var(--accent-washi)] text-[var(--accent-cobalt)] dinco-meta shrink-0">
                 04
               </span>
               <h2 className="font-display text-lg font-bold text-[var(--ink-navy)] tracking-tight">
-                Dải băng Thương hiệu &amp; Agency đã hợp tác
+                Thương hiệu &amp; studio đã hợp tác
               </h2>
             </div>
             <p className="text-xs text-[var(--ink-muted)] leading-relaxed pl-9.5">
-              Dải băng chạy ngang vô tận giới thiệu các đối tác, thương hiệu uy tín bạn từng cộng tác. Tải lên trực tiếp nhiều file ảnh Logo (.png) để tự động đồng bộ tông mực xanh than trên nền giấy kem.
+              Partner rail chuyển động chậm, lặp liền mạch trên trang chủ, phù hợp khi hợp tác nhiều nhãn hàng. Tải lên <strong>.jpg</strong>, <strong>.png</strong>, <strong>.webp</strong> hoặc <strong>.svg</strong> — mặc định giữ nguyên màu thật trong plate tối, kể cả ảnh JPEG nền trắng. Tên thương hiệu là tùy chọn.
             </p>
           </div>
 
           {/* Toggle Bật / Tắt Marquee */}
-          <div className="pl-9.5 sm:pl-0 shrink-0">
-            <label className="inline-flex items-center gap-2.5 cursor-pointer bg-[var(--bg-paper)] px-3.5 py-2 rounded-xl border border-[var(--border-grid)] hover:border-[var(--ink-navy)]/30 transition-all">
+          <div className="pl-9.5 sm:pl-0 shrink-0 flex flex-col items-start sm:items-end gap-2">
+            <label className="inline-flex items-center gap-2.5 cursor-pointer bg-[var(--bg-paper)] px-3.5 py-2 rounded-xl border border-[var(--border-grid)] hover:border-[var(--ink-navy)]/30 transition-colors">
               <input
                 type="checkbox"
                 checked={profile.showBrandMarquee !== false}
@@ -1611,7 +1254,18 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                 className="w-4 h-4 rounded text-[var(--accent-cobalt)] focus:ring-[var(--accent-cobalt)] border-[var(--border-grid)] cursor-pointer"
               />
               <span className="text-xs font-semibold text-[var(--ink-navy)]">
-                Hiển thị dải băng trên trang chủ
+                Hiển thị dải logo trên trang chủ
+              </span>
+            </label>
+            <label className="inline-flex items-center gap-2.5 cursor-pointer bg-[var(--bg-paper)] px-3.5 py-2 rounded-xl border border-[var(--border-grid)] hover:border-[var(--ink-navy)]/30 transition-colors">
+              <input
+                type="checkbox"
+                checked={profile.showPartnerNames === true}
+                onChange={(e) => onChange({ showPartnerNames: e.target.checked })}
+                className="w-4 h-4 rounded text-[var(--accent-cobalt)] focus:ring-[var(--accent-cobalt)] border-[var(--border-grid)] cursor-pointer"
+              />
+              <span className="text-xs font-semibold text-[var(--ink-navy)]">
+                Hiển thị tên thương hiệu dưới logo
               </span>
             </label>
           </div>
@@ -1636,33 +1290,46 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
               onDragOver={handleLogoDragOver}
               onDragLeave={handleLogoDragLeave}
               onDrop={handleLogoDrop}
-              className={`relative p-5 rounded-2xl border-2 transition-all duration-200 space-y-4 ${
+              className={`relative p-5 rounded-2xl border-2 transition-colors duration-200 space-y-4 ${
                 isDraggingLogos
-                  ? 'border-dashed border-blue-500 bg-blue-500/10 shadow-[0_0_0_4px_rgba(59,130,246,0.12)]'
-                  : 'border-black/[0.07] bg-[#F9F9FB]'
+                  ? 'border-dashed border-[#0088ff] bg-[#0088ff]/10'
+                  : 'border-white/10 bg-[#1c1d1f]'
               }`}
             >
               {/* Drag & Drop Active Overlay */}
               {isDraggingLogos && (
-                <div className="pointer-events-none absolute inset-0 z-20 rounded-2xl border-2 border-dashed border-blue-500 bg-blue-500/10 backdrop-blur-[2px] flex flex-col items-center justify-center p-6 text-center">
-                  <div className="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-lg mb-3">
+                <div className="pointer-events-none absolute inset-0 z-20 rounded-2xl border-2 border-dashed border-[#0088ff] bg-[#0088ff]/10 backdrop-blur-[2px] flex flex-col items-center justify-center p-6 text-center">
+                  <div className="w-12 h-12 rounded-2xl bg-[#0088ff] text-white flex items-center justify-center mb-3">
                     <Upload className="w-6 h-6" />
                   </div>
-                  <p className="text-sm sm:text-base font-bold text-[#111111] bg-white/95 px-4 py-2 rounded-xl border border-blue-500/30 shadow-sm">
-                    Thả các file Logo (.png) vào đây để tự động chuyển sang màu trắng
+                  <p className="text-sm sm:text-base font-medium text-white bg-[#0f0f10]/95 px-4 py-2 rounded-xl border border-[#0088ff]/30">
+                    {keepOriginalLogo
+                      ? 'Thả file logo (.jpg, .png, .webp, .svg) vào đây — màu thật, không tách nền'
+                      : 'Thả file logo (.jpg, .png, .webp, .svg) vào đây để chuyển sang màu trắng'}
                   </p>
                 </div>
               )}
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-xs font-bold text-[#111111] uppercase tracking-wider flex items-center gap-2">
-                    <Image className="w-4 h-4 text-[#3B82F6]" />
-                    <span>Quản lý Logo PNG màu trắng ({brandLogos.length})</span>
+                  <h3 className="text-xs font-semibold text-white flex items-center gap-2">
+                    <Image className="w-4 h-4 text-[var(--app-text-3)]" />
+                    <span>Logo đối tác ({brandLogos.length})</span>
                   </h3>
-                  <p className="text-[11px] text-black/60 mt-0.5">
-                    Kéo thả trực tiếp nhiều file .png vào khung này hoặc bấm nút tải lên. Hệ thống tự động nén chiều cao tối đa 140px, khoét âm bản, chuyển trắng tinh (#FFFFFF), xén sát viền và lưu dạng WebP siêu nhẹ (3–8KB) hiển thị tức thì.
+                  <p className="text-[11px] text-[#b8babf] mt-0.5">
+                    {keepOriginalLogo
+                      ? 'Hiển thị nguyên màu trong partner plate tối — phù hợp cả ảnh JPEG nền trắng, không cần logo trong suốt. Điền tên thương hiệu để làm chú thích & alt text.'
+                      : 'Tự tách nền trắng và chuyển sang logo trắng (#FFFFFF). Điền tên thương hiệu để làm chú thích & alt text.'}
                   </p>
+                  <label className="mt-2 inline-flex cursor-pointer items-center gap-2 text-[11px] font-medium text-white/80">
+                    <input
+                      type="checkbox"
+                      checked={keepOriginalLogo}
+                      onChange={(e) => setKeepOriginalLogo(e.target.checked)}
+                      className="h-3.5 w-3.5 rounded accent-[#0088ff] cursor-pointer"
+                    />
+                    <span>Giữ logo gốc (màu thật, không tách nền)</span>
+                  </label>
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
@@ -1670,7 +1337,7 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                     type="button"
                     disabled={processingLogos}
                     onClick={() => brandLogoFileInputRef.current?.click()}
-                    className="px-4 py-2 bg-[#111111] hover:bg-black/85 disabled:bg-black/30 text-white rounded-xl text-xs font-semibold transition-all shadow-xs cursor-pointer flex items-center gap-1.5 active:scale-98"
+                    className="px-4 py-2 bg-[#0088ff] hover:bg-[#2b9bff] disabled:opacity-40 text-white rounded-xl text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 active:scale-[0.985]"
                   >
                     {processingLogos ? (
                       <>
@@ -1680,7 +1347,7 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                     ) : (
                       <>
                         <Upload className="w-3.5 h-3.5" />
-                        <span>Tải nhiều Logo (.png)</span>
+                        <span>Tải logo (.jpg, .png, .webp)</span>
                       </>
                     )}
                   </button>
@@ -1689,8 +1356,8 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                     <button
                       type="button"
                       onClick={handleClearAllBrandLogos}
-                      className="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1"
-                      title="Xóa tất cả logo (tự động ẩn dải băng trên trang chủ)"
+                      className="px-3 py-2 bg-[#ff8a8a]/10 hover:bg-[#ff8a8a]/18 text-[#ff8a8a] border border-[#ff8a8a]/30 rounded-xl text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1"
+                      title="Xóa tất cả logo (tự động ẩn dải logo trên trang chủ)"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span className="hidden sm:inline">Xóa tất cả logo</span>
@@ -1701,37 +1368,37 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
 
               {/* Status notifications */}
               {processingLogos && (
-                <div className="flex items-center gap-2.5 p-3.5 bg-blue-50 border border-blue-200/80 rounded-xl text-xs text-blue-900">
-                  <Loader2 className="w-4 h-4 text-blue-600 animate-spin shrink-0" />
+                <div className="flex items-center gap-2.5 p-3.5 bg-[#0088ff]/12 border border-[#0088ff]/30 rounded-xl text-xs text-[#4da6ff]">
+                  <Loader2 className="w-4 h-4 text-[var(--app-text-3)] animate-spin shrink-0" />
                   <span className="font-medium">{logoUploadProgress}</span>
                 </div>
               )}
 
               {logoUploadError && (
-                <div className="flex items-center gap-2.5 p-3.5 bg-rose-50 border border-rose-200/80 rounded-xl text-xs text-rose-900">
-                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                <div className="flex items-center gap-2.5 p-3.5 bg-[#ff8a8a]/10 border border-[#ff8a8a]/30 rounded-xl text-xs text-[#ff8a8a]">
+                  <AlertCircle className="w-4 h-4 text-[#ff8a8a] shrink-0" />
                   <span className="font-medium">{logoUploadError}</span>
                 </div>
               )}
 
               {!processingLogos && logoUploadProgress && (
-                <div className="flex items-center gap-2.5 p-3 bg-emerald-50 border border-emerald-200/80 rounded-xl text-xs text-emerald-900">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <div className="flex items-center gap-2.5 p-3 bg-[#4ade80]/10 border border-[#4ade80]/25 rounded-xl text-xs text-[#4ade80]">
+                  <CheckCircle2 className="w-4 h-4 text-[#4ade80] shrink-0" />
                   <span className="font-medium">{logoUploadProgress}</span>
                 </div>
               )}
 
-              {/* Gallery of Uploaded White Logos (also accepts direct Drag & Drop) */}
+              {/* Partner gallery: real colour plates, editable names, reorder and remove */}
               {brandLogos.length > 0 ? (
                 <div className="space-y-3">
                   <div
-                    className={`p-4 bg-[#0B0B0D] rounded-xl border transition-colors ${
-                      isDraggingLogos ? 'border-blue-500 bg-blue-950/40' : 'border-white/10'
+                    className={`p-4 bg-[#0a0a0c] rounded-xl border transition-colors ${
+                      isDraggingLogos ? 'border-[#0088ff] bg-blue-950/40' : 'border-white/10'
                     }`}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3 text-[11px] text-white/60">
                       <span className="font-medium">
-                        Xem trước trên nền đen thực tế (có thể kéo thả thêm file .png trực tiếp vào đây):
+                        Partner plate màu thật (hỗ trợ .jpg, .png, .webp, .svg). Tên chỉ hiện khi bật công tắc phía trên:
                       </span>
                       <span>Dùng mũi tên để đổi vị trí, dấu X để xóa</span>
                     </div>
@@ -1740,18 +1407,30 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                       {brandLogos.map((url, idx) => (
                         <div
                           key={`brand-logo-${idx}-${url.slice(-24)}`}
-                          className="relative group bg-[#16161A] hover:bg-[#1E1E24] rounded-lg border border-white/10 hover:border-white/20 p-2.5 flex flex-col items-center justify-between w-32 h-24 shrink-0 transition-all shadow-xs"
+                          className="relative group bg-[#0f0f10] hover:bg-[#16171a] rounded-2xl border border-white/10 hover:border-white/20 p-2.5 flex flex-col gap-2 w-48 shrink-0 transition-colors"
                         >
-                          <div className="flex-1 w-full flex items-center justify-center p-1 overflow-hidden">
-                            <img
-                              src={url}
-                              alt={`Logo ${idx + 1}`}
-                              className="max-h-10 w-auto max-w-[100px] object-contain drop-shadow select-none"
-                              draggable={false}
+                          <div className="partner-plate w-full">
+                            <MarqueeLogoTile
+                              url={url}
+                              name={brandLogoNames[idx]}
+                              index={idx}
+                              showName={profile.showPartnerNames === true}
                             />
                           </div>
 
-                          <div className="w-full flex items-center justify-between pt-1 border-t border-white/10 text-[10px] text-white/50">
+                          {profile.showPartnerNames === true ? (
+                            <input
+                              type="text"
+                              value={brandLogoNames[idx] || ''}
+                              onChange={(e) => handleBrandLogoNameChange(idx, e.target.value)}
+                              aria-label={`Tên thương hiệu cho logo ${idx + 1}`}
+                              placeholder="Tên thương hiệu"
+                              maxLength={60}
+                              className="w-full bg-[#0a0a0c] border border-white/10 rounded px-2 py-1.5 text-[11px] text-white placeholder:text-white/30 focus:border-[#0088ff] focus:outline-none transition-colors"
+                            />
+                          ) : null}
+
+                          <div className="w-full flex items-center justify-between pt-1.5 border-t border-white/10 text-xs text-white/50">
                             <div className="flex items-center gap-1">
                               <button
                                 type="button"
@@ -1762,7 +1441,7 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                               >
                                 <ArrowLeft className="w-3 h-3" />
                               </button>
-                              <span className="font-mono text-[9px] text-white/40 tabular-nums">#{idx + 1}</span>
+                              <span className="font-mono text-[11px] text-white/40 tabular-nums">#{idx + 1}</span>
                               <button
                                 type="button"
                                 disabled={idx === brandLogos.length - 1}
@@ -1788,23 +1467,23 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                     </div>
                   </div>
 
-                  {/* Marquee Simulation Preview */}
-                  <div className="p-3 bg-[#0B0B0D] rounded-xl border border-white/10 overflow-hidden">
-                    <p className="text-[10px] uppercase tracking-wider text-white/40 mb-2 font-mono">
-                      Mô phỏng hiển thị trên trang chủ:
+                  {/* Live colour-true plate preview matching the public rail */}
+                  <div className="p-4 bg-[#0a0a0c] rounded-xl border border-white/10 overflow-hidden">
+                    <p className="text-xs text-[var(--app-text-3)] mb-3">
+                      Xem trước trên trang chủ (màu thật, nền tối · #141518):
                     </p>
-                    <div className="flex items-center overflow-x-auto py-2 scrollbar-none gap-0">
+                    <div className="flex flex-wrap items-start gap-3">
                       {brandLogos.map((url, idx) => (
-                        <div key={`sim-${idx}-${url.slice(-24)}`} className="flex items-center shrink-0">
-                          <img
-                            src={url}
-                            alt="Logo preview"
-                            className="h-8 w-auto max-w-[120px] object-contain opacity-90"
-                            draggable={false}
+                        <div
+                          key={`sim-${idx}-${url.slice(-24)}`}
+                          className="partner-plate w-48 shrink-0"
+                        >
+                          <MarqueeLogoTile
+                            url={url}
+                            name={brandLogoNames[idx]}
+                            index={idx}
+                            showName={profile.showPartnerNames === true}
                           />
-                          <span className="flex items-center mx-6 text-[#3B82F6] text-lg font-bold leading-none select-none">
-                            *
-                          </span>
                         </div>
                       ))}
                     </div>
@@ -1821,26 +1500,499 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                       brandLogoFileInputRef.current?.click();
                     }
                   }}
-                  className={`p-7 rounded-xl border-2 border-dashed text-center space-y-2 transition-all cursor-pointer ${
+                  className={`p-7 rounded-xl border-2 border-dashed text-center space-y-2 transition-colors cursor-pointer ${
                     isDraggingLogos
-                      ? 'border-blue-500 bg-blue-500/10'
-                      : 'border-black/15 bg-white hover:border-blue-500/60 hover:bg-blue-50/40'
+                      ? 'border-[#0088ff] bg-[#0088ff]/10'
+                      : 'border-white/15 bg-[#0f0f10] hover:border-[#0088ff]/60 hover:bg-[#0088ff]/18'
                   }`}
                 >
-                  <Upload className="w-8 h-8 text-blue-600/70 mx-auto" />
-                  <p className="text-xs font-semibold text-[#111111]">
-                    Kéo thả các file Logo (.png) vào đây hoặc bấm để chọn từ máy tính
+                  <Upload className="w-8 h-8 text-[#4da6ff]/70 mx-auto" />
+                  <p className="text-xs font-semibold text-white">
+                    Kéo thả các file logo (.jpg, .png, .webp, .svg) vào đây hoặc bấm để chọn từ máy tính
                   </p>
-                  <p className="text-[11px] text-black/55 max-w-md mx-auto">
-                    Chưa có file Logo .PNG nào — Dải băng đang tự động ẩn trên trang chủ. Khi bạn thả ít nhất 1 logo vào đây, dải băng sẽ tự động xuất hiện với logo màu trắng sắc nét.
+                  <p className="text-[11px] text-[#888b91] max-w-md mx-auto">
+                    Chưa có logo nào — dải logo đang tự động ẩn trên trang chủ. Khi bạn thả ít nhất 1 logo vào đây, dải logo chuyển động màu thật sẽ xuất hiện.
                   </p>
                 </div>
               )}
             </div>
           </div>
         ) : (
-          <div className="p-4 rounded-xl bg-black/[0.02] border border-black/[0.06] text-xs text-black/50 text-center">
-            Dải băng đang tắt. Trang chủ sẽ không hiển thị khối &quot;THƯƠNG HIỆU &amp; AGENCY ĐÃ HỢP TÁC&quot;.
+          <div className="p-4 rounded-xl bg-[#1c1d1f] border border-white/10 text-xs text-[#888b91] text-center">
+            Partner rail đang tắt. Trang chủ sẽ không hiển thị khối “Thương hiệu &amp; studio đã hợp tác”.
+          </div>
+        )}
+      </section>
+      {/* 05 (Collapsed Accordion by default): CÀI ĐẶT NÂNG CAO / NỀN HERO & SHOWREEL DỰ PHÒNG */}
+      <section
+        id="section-hero-media"
+        className="admin-panel admin-panel--flush scroll-mt-24 overflow-hidden"
+      >
+        <button
+          type="button"
+          onClick={() => setShowAdvancedHeroMedia((v) => !v)}
+          aria-expanded={showAdvancedHeroMedia}
+          className="w-full px-6 py-4 flex items-center justify-between gap-4 text-left hover:bg-[var(--bg-paper)]/70 transition-colors cursor-pointer"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="inline-flex items-center justify-center w-7 h-7 rounded-[var(--radius-tag)] bg-[var(--bg-paper-sunken)] text-[var(--ink-muted)] dinco-meta shrink-0">
+              05
+            </span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-display text-base font-bold text-[var(--ink-navy)]">
+                  Cài đặt nâng cao · Nền Hero &amp; Showreel dự phòng
+                </h2>
+                <span className="dinco-meta px-2 py-0.5 rounded-[var(--radius-pill)] bg-[var(--bg-paper-sunken)] text-[var(--ink-muted)]">
+                  Dự phòng (D1/R2)
+                </span>
+              </div>
+              <p className="text-xs text-[var(--ink-muted)] mt-0.5 truncate">
+                Trang chủ hiện dùng dải ảnh trượt 3D ở Hero; bấm để mở chỉnh sửa video/poster dự phòng.
+              </p>
+            </div>
+          </div>
+          <ChevronDown
+            className={`w-5 h-5 text-[var(--ink-muted)] shrink-0 transition-colors duration-200 ${
+              showAdvancedHeroMedia ? 'rotate-180' : ''
+            }`}
+          />
+        </button>
+
+        {showAdvancedHeroMedia && (
+          <div className="px-6 sm:px-7 pb-7 pt-4 border-t border-[var(--border-grid)] space-y-6">
+            {/* Section Header */}
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-[var(--border-grid)]">
+              <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
+                Chọn 1 trong 2: ảnh bìa tĩnh hoặc video loop 16:9 (tự nén WebP khi tải lên)
+              </p>
+              <div className="flex items-center gap-2 flex-wrap shrink-0">
+                <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#4ade80]/10 text-[#4ade80] border border-[#4ade80]/20 flex items-center gap-1">
+                  <CheckCircle2 className="w-3 h-3 text-[#4ade80]" />
+                  Upload Cloudflare R2
+            </span>
+            <span
+              className={`text-[11px] font-medium px-2.5 py-1 rounded-full ${
+                profile.heroBgType === 'image'
+                  ? 'bg-[#fbbf24]/15 text-[#fbbf24] border border-[#fbbf24]/30'
+                  : 'bg-[#0088ff]/15 text-[#4da6ff] border border-[#0088ff]/25'
+              }`}
+            >
+              {profile.heroBgType === 'image'
+                ? 'Đang chọn: Ảnh bìa tĩnh'
+                : 'Đang chọn: Video loop'}
+            </span>
+          </div>
+        </div>
+
+        {/* Bộ chọn 1 trong 2: Ảnh bìa tĩnh HOẶC Video Loop */}
+        <div className="p-1.5 bg-[#0a0a0c] rounded-2xl flex flex-col sm:flex-row gap-1.5 border border-white/10">
+          <button
+            type="button"
+            onClick={() => onChange({ heroBgType: 'image' })}
+            className={`flex-1 flex items-center gap-3 py-3 px-4 rounded-xl text-xs transition-colors cursor-pointer ${
+              profile.heroBgType === 'image'
+                ? 'bg-[#0f0f10] text-white border border-white/10 '
+                : 'text-[#b8babf] hover:text-white hover:bg-white/10'
+            }`}
+          >
+            <div
+              className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                profile.heroBgType === 'image' ? 'bg-[#0088ff] text-white' : 'bg-[#1c1d1f] text-[#888b91]'
+              }`}
+            >
+              <Image className="w-4 h-4" />
+            </div>
+            <div className="text-left flex-1 min-w-0">
+              <p className="font-bold text-xs truncate">1. Chỉ dùng Ảnh bìa Hero (Ảnh tĩnh 0ms)</p>
+              <p className="text-xs text-[#888b91] truncate">
+                Hiển thị 100% ảnh bìa nghệ thuật, không bị video loop đè lên
+              </p>
+            </div>
+            {profile.heroBgType === 'image' && (
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onChange({ heroBgType: 'video' })}
+            className={`flex-1 flex items-center gap-3 py-3 px-4 rounded-xl text-xs transition-colors cursor-pointer ${
+              (profile.heroBgType ?? 'video') === 'video'
+                ? 'bg-[#0f0f10] text-white border border-white/10 '
+                : 'text-[#b8babf] hover:text-white hover:bg-white/10'
+            }`}
+          >
+            <div
+              className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                (profile.heroBgType ?? 'video') === 'video' ? 'bg-[#0088ff] text-white' : 'bg-[#1c1d1f] text-[#888b91]'
+              }`}
+            >
+              <Video className="w-4 h-4" />
+            </div>
+            <div className="text-left flex-1 min-w-0">
+              <p className="font-bold text-xs truncate">2. Video Loop Showreel (Video chuyển động)</p>
+              <p className="text-xs text-[#888b91] truncate">
+                Phát lặp video nền showreel kèm ảnh Poster 0ms lúc khởi động
+              </p>
+            </div>
+            {(profile.heroBgType ?? 'video') === 'video' && (
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
+            )}
+          </button>
+        </div>
+
+        {/* Hai cột song song: Cột 1 là Ảnh bìa Hero, Cột 2 là Video Loop Showreel */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          {/* KHUNG 1: ẢNH BÌA HERO (POSTER 0MS / NỀN CHÍNH TĨNH) */}
+          <div
+            onDragEnter={handlePosterDragEnter}
+            onDragOver={handlePosterDragOver}
+            onDragLeave={handlePosterDragLeave}
+            onDrop={handlePosterDrop}
+            className={`relative p-4 rounded-2xl border transition-colors duration-200 flex flex-col justify-between space-y-3.5 ${
+              profile.heroBgType === 'image'
+                ? 'border-[#0088ff] bg-[#0088ff]/10'
+                : 'border-white/10 bg-[#1c1d1f]'
+            } ${
+              isDraggingPosterZone
+                ? '!border-dashed !border-[#0088ff] !bg-[#0088ff]/12'
+                : ''
+            }`}
+          >
+            {/* Drag Overlay for Poster Box */}
+            {isDraggingPosterZone && (
+              <div
+                onDragOver={handlePosterDragOver}
+                onDrop={handlePosterDrop}
+                className="absolute inset-0 z-30 rounded-2xl border-2 border-dashed border-[#0088ff] bg-[#0088ff]/15 backdrop-blur-[2px] flex flex-col items-center justify-center p-6 text-center cursor-copy [&>*]:pointer-events-none"
+              >
+                <div className="w-12 h-12 rounded-2xl bg-[#0088ff] text-white flex items-center justify-center mb-2">
+                  <Image className="w-6 h-6" />
+                </div>
+                <p className="text-sm font-medium text-white bg-[#0f0f10]/95 px-4 py-1.5 rounded-xl border border-[#0088ff]/30">
+                  Thả ảnh vào đây để nén WebP và đặt làm ảnh bìa Hero
+                </p>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <Image className="w-4 h-4 text-[var(--app-text-3)]" />
+                <span className="text-xs font-medium text-white">
+                  {profile.heroBgType === 'image' ? 'Nền Hero chính (Ảnh tĩnh)' : 'Ảnh bìa poster'}
+                </span>
+              </div>
+              {profile.heroBgType === 'image' ? (
+                <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#4ade80]/15 text-[#4ade80] flex items-center gap-1">
+                  <CheckCircle2 className="w-3 h-3" />
+                  Đang dùng
+                </span>
+              ) : profile.heroPosterUrl ? (
+                <span className="text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-[#4ade80] flex items-center gap-1">
+                  <CheckCircle2 className="w-3 h-3 text-[#4ade80]" />
+                  Poster đệm 0ms (R2)
+                </span>
+              ) : (
+                <span className="text-xs font-semibold px-2 py-0.5 rounded bg-[#1c1d1f] text-[#888b91]">
+                  Chưa có ảnh riêng
+                </span>
+              )}
+            </div>
+
+            {/* 16:9 Image Preview / Drop Target */}
+            <div
+              onClick={() => posterFileInputRef.current?.click()}
+              className="relative aspect-video w-full rounded-xl overflow-hidden bg-[#1c1d1f] border border-white/15 shadow-inner cursor-pointer group flex items-center justify-center"
+            >
+              {profile.heroPosterUrl ? (
+                <>
+                  <img
+                    src={profile.heroPosterUrl}
+                    alt="Hero Poster Preview"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-4 text-center text-white">
+                    <Upload className="w-5 h-5 mb-1.5 text-white" />
+                    <span className="text-xs font-medium">Bấm hoặc kéo thả ảnh mới</span>
+                    <span className="text-[11px] text-white/75 mt-0.5">Tự nén WebP dưới 400KB</span>
+                  </div>
+                </>
+              ) : (
+                <div className="p-6 text-center flex flex-col items-center justify-center space-y-2 text-[#b8babf]">
+                  <div className="w-10 h-10 rounded-xl bg-[#0f0f10] border border-white/10 flex items-center justify-center text-[#4da6ff] transition-colors">
+                    <Image className="w-5 h-5" />
+                  </div>
+                  <p className="text-xs font-bold text-white">Kéo thả ảnh bìa Hero vào đây</p>
+                  <p className="text-[11px] text-[#888b91] max-w-[260px] leading-relaxed">
+                    Hỗ trợ .jpg, .png, .webp. Tự động nén chuẩn cinema &lt; 400KB và tải lên Cloudflare R2
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Actions for Poster */}
+            <div className="space-y-2 pt-1">
+              <div className="flex items-center gap-2">
+                <input
+                  type="file"
+                  ref={posterFileInputRef}
+                  accept="image/*"
+                  onChange={handlePosterFileUpload}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => posterFileInputRef.current?.click()}
+                  disabled={uploadingPoster}
+                  className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#0088ff] hover:bg-[#2b9bff] disabled:opacity-40 text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer active:scale-[0.985]"
+                >
+                  {uploadingPoster ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
+                      <span>Đang nén WebP &amp; R2...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="w-3.5 h-3.5 text-white" />
+                      <span>Tải ảnh bìa từ máy</span>
+                    </>
+                  )}
+                </button>
+
+                {profile.heroPosterUrl && (
+                  <button
+                    type="button"
+                    onClick={() => onChange({ heroPosterUrl: '' })}
+                    className="px-3 py-2.5 rounded-xl bg-[#0f0f10] border border-[#ff8a8a]/30 hover:bg-[#ff8a8a]/18 text-[#ff8a8a] text-xs font-semibold cursor-pointer flex items-center gap-1 shrink-0 transition-colors "
+                    title="Gỡ ảnh Poster hiện tại"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Gỡ</span>
+                  </button>
+                )}
+              </div>
+
+              <input
+                type="text"
+                value={profile.heroPosterUrl || ''}
+                onChange={(e) => onChange({ heroPosterUrl: e.target.value })}
+                placeholder="Hoặc dán URL ảnh bìa trực tiếp (https://...)"
+                className="w-full px-3 py-2 rounded-lg bg-[#0f0f10] border border-white/10 text-xs text-white font-mono focus:outline-none focus:border-[#0088ff]"
+              />
+            </div>
+          </div>
+
+          {/* KHUNG 2: VIDEO LOOP SHOWREEL NỀN HERO */}
+          <div
+            onDragEnter={handleHeroDragEnter}
+            onDragOver={handleHeroDragOver}
+            onDragLeave={handleHeroDragLeave}
+            onDrop={handleHeroDrop}
+            className={`relative p-4 rounded-2xl border transition-colors duration-200 flex flex-col justify-between space-y-3.5 ${
+              (profile.heroBgType ?? 'video') === 'video'
+                ? 'border-[#0088ff] bg-[#0088ff]/10'
+                : 'border-white/10 bg-[#1c1d1f] opacity-85'
+            } ${
+              isDraggingHeroMedia
+                ? '!border-dashed !border-[#0088ff] !bg-[#0088ff]/12'
+                : ''
+            }`}
+          >
+            {/* Drag Overlay for Video Box */}
+            {isDraggingHeroMedia && (
+              <div
+                onDragOver={handleHeroDragOver}
+                onDrop={handleHeroDrop}
+                className="absolute inset-0 z-30 rounded-2xl border-2 border-dashed border-[#0088ff] bg-[#0088ff]/15 backdrop-blur-[2px] flex flex-col items-center justify-center p-6 text-center cursor-copy [&>*]:pointer-events-none"
+              >
+                <div className="w-12 h-12 rounded-2xl bg-[#0088ff] text-white flex items-center justify-center mb-2">
+                  <Upload className="w-6 h-6" />
+                </div>
+                <p className="text-sm font-medium text-white bg-[#0f0f10]/95 px-4 py-1.5 rounded-xl border border-[#0088ff]/30">
+                  {heroDragKind === 'video'
+                    ? 'Thả video vào đây để tải lên R2 (dưới 15MB)'
+                    : 'Thả ảnh vào đây để nén WebP và đặt làm ảnh bìa'}
+                </p>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <Video className="w-4 h-4 text-[var(--app-text-3)]" />
+                <span className="text-xs font-medium text-white">
+                  Video loop showreel (16:9)
+                </span>
+              </div>
+              {(profile.heroBgType ?? 'video') === 'video' ? (
+                <span className="text-xs font-bold px-2 py-0.5 rounded bg-[#0088ff] text-white flex items-center gap-1 ">
+                  <CheckCircle2 className="w-3 h-3 text-white" />
+                  Đang chiếu trang chủ
+                </span>
+              ) : (
+                <span className="text-xs font-semibold px-2 py-0.5 rounded bg-white/10 text-[#b8babf]">
+                  Tạm ngưng (Đang ưu tiên ảnh tĩnh)
+                </span>
+              )}
+            </div>
+
+            {/* 16:9 Video Player Preview */}
+            <div className="relative aspect-video w-full rounded-xl overflow-hidden bg-black border border-white/15 ">
+              <div
+                className={`w-full h-full ${
+                  isWindowDragging || isDraggingHeroMedia || isDraggingPosterZone ? 'pointer-events-none' : ''
+                }`}
+              >
+                {(parsedShowreel.type === 'youtube' ||
+                  parsedShowreel.type === 'vimeo' ||
+                  parsedShowreel.type === 'gdrive' ||
+                  parsedShowreel.type === 'vk') &&
+                parsedShowreel.embedUrl ? (
+                  <iframe
+                    src={parsedShowreel.embedUrl}
+                    title="Video Loop Showreel Preview"
+                    className={`w-full h-full border-0 ${
+                      isWindowDragging || isDraggingHeroMedia ? 'pointer-events-none' : ''
+                    }`}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                ) : (
+                  <video
+                    ref={previewVideoRef}
+                    key={currentVideoUrl}
+                    src={parsedShowreel.directUrl || currentVideoUrl}
+                    poster={profile.heroPosterUrl || ''}
+                    crossOrigin="anonymous"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    controls
+                    onTimeUpdate={handleTimeUpdate}
+                    className={`w-full h-full object-cover ${
+                      isWindowDragging || isDraggingHeroMedia ? 'pointer-events-none' : ''
+                    }`}
+                  />
+                )}
+              </div>
+
+              {profile.heroPosterUrl && (
+                <div className="absolute top-2.5 left-2.5 pointer-events-none">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/70 backdrop-blur-md text-[11px] font-medium text-white">
+                    <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                    Poster 0ms gắn kèm
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Actions for Video */}
+            <div className="space-y-2 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {/* Nút Chụp Frame làm Poster */}
+                <button
+                  type="button"
+                  onClick={handleCaptureCurrentFrameAsPoster}
+                  disabled={capturingPoster}
+                  className="px-3 py-2.5 rounded-xl bg-[#0088ff] hover:bg-[#0088ff] disabled:opacity-50 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer active:scale-[0.985]"
+                  title="Chụp ngay khung hình đang chiếu làm ảnh Poster 0ms"
+                >
+                  <Camera className="w-3.5 h-3.5 text-white" />
+                  <span className="truncate">
+                    {capturingPoster
+                      ? 'Đang chụp WebP…'
+                      : `Chụp frame (${formatVideoDuration(currentTime)}) làm poster`}
+                  </span>
+                </button>
+
+                {/* Nút Tải Video lên R2 */}
+                <input
+                  ref={heroVideoFileInputRef}
+                  type="file"
+                  accept="video/mp4,video/webm"
+                  className="hidden"
+                  onChange={handleUploadHeroVideo}
+                />
+                <button
+                  type="button"
+                  disabled={uploadingHeroVideo}
+                  onClick={() => heroVideoFileInputRef.current?.click()}
+                  className="px-3 py-2.5 rounded-xl bg-[#0f0f10] border border-white/15 hover:border-white/25 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer hover:bg-white/[0.08] active:scale-[0.985]"
+                  title="Tải video MP4/WebM < 15MB lên Cloudflare R2"
+                >
+                  {uploadingHeroVideo ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-[#4da6ff]" />
+                      <span className="truncate">Tải lên R2 ({heroVideoUploadProgress})...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="w-3.5 h-3.5 text-[#b8babf]" />
+                      <span className="truncate">Tải Video R2 (&lt; 15MB)</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <p className="text-[11px] font-mono text-[#888b91] truncate" title={currentVideoUrl}>
+                  {currentVideoUrl}
+                </p>
+
+                {(profile.showreelUrl || profile.heroBgUrl) &&
+                  ((profile.showreelUrl && profile.showreelUrl !== '/videos/dem-khong-ngu.mp4') ||
+                    (profile.heroBgUrl && profile.heroBgUrl !== '/videos/dem-khong-ngu.mp4')) && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onChange({
+                          showreelUrl: '/videos/dem-khong-ngu.mp4',
+                          heroBgUrl: '/videos/dem-khong-ngu.mp4',
+                          heroBgType: 'video',
+                          heroVideoStart: 0,
+                          heroVideoEnd: 15,
+                        })
+                      }
+                      className="text-[11px] text-[#888b91] hover:text-[#4da6ff] hover:underline flex items-center gap-1 shrink-0 cursor-pointer"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      <span>Mặc định</span>
+                    </button>
+                  )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Status messages for video upload & poster capture */}
+        {heroVideoUploadSuccess && (
+          <div className="flex items-center gap-2.5 p-3.5 bg-[#4ade80]/10 border border-[#4ade80]/25 rounded-xl text-xs text-[#4ade80]">
+            <CheckCircle2 className="w-4 h-4 text-[#4ade80] shrink-0" />
+            <span className="font-medium">{heroVideoUploadSuccess}</span>
+          </div>
+        )}
+
+        {heroVideoUploadError && (
+          <div className="flex items-center gap-2.5 p-3.5 bg-[#ff8a8a]/10 border border-[#ff8a8a]/30 rounded-xl text-xs text-[#ff8a8a]">
+            <AlertCircle className="w-4 h-4 text-[#ff8a8a] shrink-0" />
+            <span className="font-medium">{heroVideoUploadError}</span>
+          </div>
+        )}
+
+        {posterCaptureSuccess && (
+          <div className="flex items-center gap-2.5 p-3.5 bg-[#4ade80]/10 border border-[#4ade80]/25 rounded-xl text-xs text-[#4ade80]">
+            <CheckCircle2 className="w-4 h-4 text-[#4ade80] shrink-0" />
+            <span className="font-medium">{posterCaptureSuccess}</span>
+          </div>
+        )}
+
+        {posterCaptureError && (
+          <div className="flex items-center gap-2.5 p-3.5 bg-[#fbbf24]/10 border border-[#fbbf24]/30 rounded-xl text-xs text-[#fbbf24]">
+            <AlertCircle className="w-4 h-4 text-[#fbbf24] shrink-0" />
+            <span className="font-medium">{posterCaptureError}</span>
+          </div>
+        )}
           </div>
         )}
       </section>

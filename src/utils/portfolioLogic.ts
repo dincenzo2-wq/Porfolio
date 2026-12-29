@@ -4,6 +4,7 @@ import type {
   InquiryFormInput,
   PortfolioProject,
   ProjectCategory,
+  ProjectMetric,
 } from '../types/portfolio';
 
 export function filterProjects(
@@ -27,6 +28,47 @@ export function getAdjacentProject(
   const offset = direction === 'next' ? 1 : -1;
   const targetIdx = (idx + offset + projects.length) % projects.length;
   return projects[targetIdx];
+}
+
+/** Only real, filled outcome metrics — never placeholders. */
+export function getCaseMetrics(project?: PortfolioProject | null): ProjectMetric[] {
+  if (!project || !Array.isArray(project.metrics)) return [];
+  return project.metrics
+    .map((m) => ({
+      label: (m?.label || '').trim(),
+      value: (m?.value || '').trim(),
+      note: (m?.note || '').trim(),
+    }))
+    .filter((m) => m.label.length > 0 && m.value.length > 0)
+    .slice(0, 4);
+}
+
+/** True when a project has any structured case-study content. */
+export function hasCaseStudy(project?: PortfolioProject | null): boolean {
+  if (!project) return false;
+  return Boolean(
+    project.challenge?.trim() ||
+      project.approach?.trim() ||
+      project.result?.trim() ||
+      project.testimonial?.quote?.trim() ||
+      getCaseMetrics(project).length > 0
+  );
+}
+
+/** Map a project category or service title to the closest inquiry form format. */
+export function mapCategoryToInquiryType(category?: string): string {
+  const cat = (category || '').trim();
+  if (!cat) return 'TVC';
+  if (/chỉnh màu|color\s*grad/i.test(cat)) return 'Chỉnh màu';
+  if (/social|9\s*:\s*16|reels?|tiktok|shorts?/i.test(cat)) return 'Social 9:16';
+  if (/event|sự kiện|recap|aftermovie/i.test(cat)) return 'Event Recap';
+  if (/wedding|cưới/i.test(cat)) return 'Wedding';
+  if (/motion/i.test(cat)) return 'Motion';
+  if (/cá nhân|personal|travel|chỉ quay|chỉ dựng|trọn gói|editing|shooting/i.test(cat)) {
+    return 'Cá Nhân';
+  }
+  if (/tvc|commercial|quảng cáo/i.test(cat)) return 'TVC';
+  return 'TVC';
 }
 
 export function validateInquiryForm(input: InquiryFormInput): InquiryFormErrors {
@@ -93,6 +135,76 @@ export function formatDeliverableRoles(roles: string | string[] | undefined | nu
       .join(' · ');
   }
   return String(roles).trim();
+}
+
+/**
+ * Chuẩn hóa danh sách vai trò chuyên môn của profile.
+ * - Dùng mảng `roles` nếu có.
+ * - Nếu chưa có, tách chuỗi `roleTitle` cũ theo các dấu phân cách · / • / |.
+ * - Trim, bỏ rỗng và loại trùng không phân biệt hoa thường.
+ */
+export function normalizeRoleList(
+  roles: string[] | undefined | null,
+  fallbackTitle?: string | null
+): string[] {
+  const source: string[] = [];
+  if (Array.isArray(roles)) {
+    source.push(...roles);
+  }
+  if (source.every((item) => typeof item !== 'string' || item.trim().length === 0) && fallbackTitle) {
+    source.push(String(fallbackTitle));
+  }
+
+  const result: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of source) {
+    if (typeof raw !== 'string') continue;
+    for (const part of raw.split(/[·•|]/)) {
+      const value = part.trim().replace(/\s+/g, ' ');
+      if (!value) continue;
+      const key = value.toLocaleLowerCase('vi');
+      if (seen.has(key)) continue;
+      seen.add(key);
+      result.push(value);
+    }
+  }
+  return result;
+}
+
+export function formatRoleList(roles: string[] | undefined | null): string {
+  return normalizeRoleList(roles).join(' · ');
+}
+
+/**
+ * Sentence-case a role for quiet credit lines: "Film Editor" → "Film editor",
+ * "MOTION DESIGNER" → "Motion designer". Short uppercase acronyms in mixed-case
+ * source values (AI, VFX, DOP…) survive; source data itself is never mutated.
+ */
+export function formatRoleSentence(raw: string): string {
+  const value = (raw || '').trim().replace(/\.+$/, '');
+  if (!value) return '';
+  const letters = value.replace(/[^A-Za-zÀ-ỹ]/g, '');
+  const wholeAllCaps =
+    letters.length > 0 &&
+    letters === letters.toUpperCase() &&
+    letters !== letters.toLowerCase();
+  let started = false;
+  return value
+    .split(/(\s+)/)
+    .map((token) => {
+      if (!token.trim()) return token;
+      if (!wholeAllCaps && /^[A-Z\d][A-Z\d&/.-]+$/.test(token) && token.length <= 5) {
+        started = true;
+        return token;
+      }
+      const lower = token.toLocaleLowerCase('vi');
+      if (!started) {
+        started = true;
+        return lower.charAt(0).toLocaleUpperCase('vi') + lower.slice(1);
+      }
+      return lower;
+    })
+    .join('');
 }
 
 const AGENCY_KEYWORDS = [

@@ -1,151 +1,79 @@
-import { useEffect, useRef, useState } from 'react';
-import { motion } from 'motion/react';
-import {
-  GridSlot,
-  MaskingTape,
-  PushPin,
-  SectionFileHeader,
-  SparkleMark,
-  StickerSurface,
-} from './TactileProps';
+import { Reveal } from '../ui/reveal';
 
 const PROCESS_STEPS = [
   {
-    num: '01',
     title: 'Nhận yêu cầu & Báo giá',
-    subtitle: 'thống nhất rõ ngay từ đầu',
-    desc: 'Trao đổi mục tiêu video, phong cách mong muốn, thời lượng và deadline để chốt báo giá minh bạch theo từng hạng mục.',
-    tags: 'brief · báo giá · lịch quay',
-    pinColor: 'cobalt' as const,
+    desc: 'Trao đổi mục tiêu video, phong cách mong muốn, thời lượng và deadline để báo giá theo từng hạng mục.',
   },
   {
-    num: '02',
     title: 'Quay phim / Nhận source',
-    subtitle: 'ghi hình gọn gàng, chắc khung',
-    desc: 'Đi quay trực tiếp với thiết bị gọn nhẹ theo shotlist đã chốt, hoặc nhận toàn bộ file gốc từ xa qua Drive/Cloud để bắt tay dựng.',
-    tags: 'shotlist · ghi hình · source',
-    pinColor: 'azure' as const,
+    desc: 'Quay trực tiếp với thiết bị gọn nhẹ theo shotlist đã chốt, hoặc nhận file gốc qua Drive/Cloud để bắt đầu dựng.',
   },
   {
-    num: '03',
     title: 'Dựng & Chỉnh sửa',
-    subtitle: 'chắc nhịp, đúng cảm xúc',
-    desc: 'Cắt dựng mạch câu chuyện, ghép nhạc, hiệu ứng âm thanh, chạy chữ cơ bản và gửi bản dựng nháp trong 24–48 giờ để bạn góp ý.',
-    tags: 'offline cut · feedback · tinh chỉnh',
-    pinColor: 'cobalt' as const,
+    desc: 'Cắt dựng mạch câu chuyện, ghép nhạc, hiệu ứng âm thanh, chạy chữ cơ bản và gửi bản dựng nháp để bạn góp ý.',
   },
   {
-    num: '04',
     title: 'Bàn giao thành phẩm',
-    subtitle: 'đúng định dạng, sẵn sàng đăng',
-    desc: 'Xuất file chất lượng cao chuẩn ngang 16:9 và dọc 9:16 theo đúng nền tảng đăng tải, lưu trữ backup an toàn sau bàn giao.',
-    tags: 'master 4k · 16:9 & 9:16 · backup',
-    pinColor: 'azure' as const,
+    desc: 'Xuất file theo chuẩn từng nền tảng đăng tải và gửi link tải.',
   },
 ];
 
 export function ProcessDeskSection() {
-  const deskRef = useRef<HTMLDivElement>(null);
-  // Only enable pointer-drag on fine-pointer desktop devices so mobile vertical touch scroll is NEVER blocked
-  const [canDrag, setCanDrag] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(min-width: 1024px) and (pointer: fine)');
-    const update = () => setCanDrag(mq.matches);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, []);
-
   return (
-    <section
-      id="quy-trinh"
-      className="py-[var(--space-xl)] sm:py-[var(--space-2xl)] border-b border-[var(--border-grid)]"
-    >
-      <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] space-y-10">
-        <SectionFileHeader
-          fileCode="04"
-          tag="nhịp làm việc thực chiến"
-          title="Quy trình"
-          accentWord="rõ ràng."
-          subtitle={
-            canDrag
-              ? '4 bước gọn gàng giúp dự án đi từ ý tưởng đến file hoàn thiện. Bạn có thể kéo nhẹ các tờ ghi chú trên bàn.'
-              : '4 bước gọn gàng giúp dự án đi từ ý tưởng đến file hoàn thiện nhanh chóng và đúng hẹn.'
-          }
-        />
+    <section id="quy-trinh" className="bg-black px-5 py-16 sm:px-8 sm:py-24 lg:py-28">
+      <div className="mx-auto w-full max-w-[1200px]">
+        <Reveal className="mb-10 max-w-[54ch] sm:mb-12">
+          <h2 className="type-section text-white">Quy trình làm việc</h2>
+        </Reveal>
 
-        <div
-          ref={deskRef}
-          className="relative rounded-[var(--radius-sticker)] bg-[var(--accent-washi)]/60 border-2 border-[var(--border-ink)] p-4 sm:p-7 md:p-9"
-        >
-          {/* Equal height cards (items-stretch) wrapped in GridSlot + StickerSurface */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[var(--space-lg)] items-stretch">
-            {PROCESS_STEPS.map((step, idx) => (
-              <GridSlot key={step.num} className="h-full">
-                <motion.div
-                  drag={canDrag}
-                  dragConstraints={deskRef}
-                  dragElastic={0.15}
-                  whileDrag={
-                    canDrag ? { scale: 1.03, zIndex: 30, cursor: 'grabbing' } : undefined
-                  }
-                  style={{
-                    touchAction: canDrag ? 'none' : 'pan-y',
-                  }}
-                  className={`h-full ${canDrag ? 'cursor-grab select-none' : ''}`}
-                >
-                  <StickerSurface
-                    interactive
-                    className="relative h-full p-5 pt-7 flex flex-col justify-between min-h-[250px]"
-                  >
-                    {idx % 2 === 0 ? (
-                      <PushPin
-                        color={step.pinColor}
-                        className="w-6 h-6 absolute -top-3 left-1/2 -translate-x-1/2"
-                      />
-                    ) : (
-                      <MaskingTape
-                        className="absolute -top-3 left-1/2 -translate-x-1/2"
-                        rotation={idx === 1 ? '-4deg' : '3deg'}
-                      />
-                    )}
-
-                    <div className="space-y-3">
-                      <div className="space-y-1">
-                        <span className="dinco-meta text-[var(--accent-cobalt)]">
-                          BƯỚC {step.num}
-                        </span>
-                        <div className="text-xs text-[var(--ink-muted)] font-semibold truncate">
-                          {step.subtitle}
-                        </div>
-                      </div>
-                      <h3 className="font-display text-lg font-bold text-[var(--ink-navy)] leading-snug">
-                        {step.title}
-                      </h3>
-                      <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
-                        {step.desc}
-                      </p>
-                    </div>
-
-                    <div className="mt-5 pt-3 border-t border-dashed border-[var(--border-grid)] dinco-meta text-[var(--ink-muted)]">
-                      {step.tags}
-                    </div>
-                  </StickerSurface>
-                </motion.div>
-              </GridSlot>
+        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
+          <Reveal delay={0.06} className="lg:col-span-7">
+          <ol className="divide-y divide-white/10 border-y border-white/10">
+            {PROCESS_STEPS.map((step, index) => (
+              <li
+                key={step.title}
+                className="flex flex-col gap-2 py-6 sm:flex-row sm:items-start sm:gap-6 sm:py-7"
+              >
+                <span className="type-meta tabular-nums shrink-0 font-semibold text-[var(--app-text-3)] sm:pt-1">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <div>
+                  <h3 className="type-subtitle text-white">{step.title}</h3>
+                  <p className="type-body mt-2 max-w-[54ch] text-[var(--app-text-2)]">
+                    {step.desc}
+                  </p>
+                </div>
+              </li>
             ))}
-          </div>
+          </ol>
+          </Reveal>
 
-          <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
-            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[var(--radius-tag)] bg-[var(--bg-paper)] border-2 border-[var(--border-ink)] shadow-[2px_2px_0px_var(--ink-navy)]">
-              <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
-              <span className="dinco-handnote">
-                “Luôn sao lưu source 2 nơi ngay sau khi đóng máy!”
-              </span>
-            </div>
-          </div>
+          <Reveal delay={0.12} className="lg:col-span-5 lg:sticky lg:top-28">
+            <aside className="rounded-[20px] border border-white/10 bg-[#0f0f10] p-6 sm:p-7">
+              <p className="type-lead text-white">
+                Từ nhận brief đến lúc gửi file cuối
+              </p>
+              <p className="type-small mt-3 leading-relaxed text-[var(--app-text-2)]">
+                Duyệt bản dựng nháp trực tiếp theo từng vòng góp ý trước khi xuất bản cuối đúng tỷ lệ 16:9 hoặc 9:16.
+              </p>
+
+              <dl className="mt-6 space-y-4 border-t border-white/10 pt-5">
+                <div className="flex items-baseline justify-between gap-4">
+                  <dt className="type-meta text-[var(--app-text-3)]">Phản hồi nháp</dt>
+                  <dd className="type-small tabular-nums font-medium text-white">Theo mốc thống nhất</dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-4">
+                  <dt className="type-meta text-[var(--app-text-3)]">Định dạng bàn giao</dt>
+                  <dd className="type-small tabular-nums font-medium text-white">16:9 &amp; 9:16</dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-4">
+                  <dt className="type-meta text-[var(--app-text-3)]">Hình thức nhận việc</dt>
+                  <dd className="type-small font-medium text-white">On-set &amp; Remote</dd>
+                </div>
+              </dl>
+            </aside>
+          </Reveal>
         </div>
       </div>
     </section>

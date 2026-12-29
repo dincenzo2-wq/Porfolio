@@ -219,7 +219,7 @@ export function ProjectsTab({
     setNewCategoryInput('');
     setNewCategorySubtitleInput('');
     setCategoryActionError(null);
-    setCategoryActionSuccess(`Đã thêm danh mục "${trimmed}" thành công!`);
+    setCategoryActionSuccess(`Đã thêm danh mục "${trimmed}"`);
   };
 
   // Update subtitle for a category
@@ -291,8 +291,8 @@ export function ProjectsTab({
     setCategoryActionError(null);
     setCategoryActionSuccess(
       migratedCount > 0
-        ? `Đã đổi tên thành "${trimmed}" và cập nhật cho ${migratedCount} dự án!`
-        : `Đã đổi tên thành "${trimmed}"!`
+        ? `Đã đổi tên thành "${trimmed}" và cập nhật cho ${migratedCount} dự án`
+        : `Đã đổi tên thành "${trimmed}"`
     );
   };
 
@@ -311,16 +311,13 @@ export function ProjectsTab({
     }
   };
 
-  // Close Category Management Modal & trigger unsaved warning
+  // Close Category Management Modal without falsely marking unsaved when nothing changed
   const handleCloseCategoryModal = () => {
     setIsCategoryModalOpen(false);
     setRenamingCategory(null);
     setDeletingCategory(null);
     setCategoryActionError(null);
     setCategoryActionSuccess(null);
-    if (onMarkUnsaved) {
-      onMarkUnsaved();
-    }
   };
 
   // Delete category (only allowed if 0 projects)
@@ -350,7 +347,7 @@ export function ProjectsTab({
 
     setDeletingCategory(null);
     setCategoryActionError(null);
-    setCategoryActionSuccess(`Đã xóa danh mục "${catToDelete}" thành công!`);
+    setCategoryActionSuccess(`Đã xóa danh mục "${catToDelete}"`);
     if (onMarkUnsaved) {
       onMarkUnsaved();
     }
@@ -376,7 +373,7 @@ export function ProjectsTab({
     }
     setNewRoleInput('');
     setRoleActionError(null);
-    setRoleActionSuccess(`Đã thêm vai trò "${trimmed}" thành công!`);
+    setRoleActionSuccess(`Đã thêm vai trò "${trimmed}"`);
   };
 
   // Move role Up / Down
@@ -450,8 +447,8 @@ export function ProjectsTab({
     setRoleActionError(null);
     setRoleActionSuccess(
       migratedCount > 0
-        ? `Đã đổi tên thành "${trimmed}" và cập nhật cho ${migratedCount} dự án!`
-        : `Đã đổi tên thành "${trimmed}"!`
+        ? `Đã đổi tên thành "${trimmed}" và cập nhật cho ${migratedCount} dự án`
+        : `Đã đổi tên thành "${trimmed}"`
     );
   };
 
@@ -483,19 +480,16 @@ export function ProjectsTab({
 
     setDeletingRole(null);
     setRoleActionError(null);
-    setRoleActionSuccess(`Đã xóa vai trò "${roleToDelete}" thành công!`);
+    setRoleActionSuccess(`Đã xóa vai trò "${roleToDelete}"`);
   };
 
-  // Close Role Management Modal & trigger unsaved warning
+  // Close Role Management Modal without falsely marking unsaved when nothing changed
   const handleCloseRoleModal = () => {
     setIsRoleModalOpen(false);
     setRenamingRole(null);
     setDeletingRole(null);
     setRoleActionError(null);
     setRoleActionSuccess(null);
-    if (onMarkUnsaved) {
-      onMarkUnsaved();
-    }
   };
 
   const filteredProjects =
@@ -527,6 +521,12 @@ export function ProjectsTab({
       coverImage: '',
       videoUrl: '',
       agencyBrief: '',
+      turnaroundTime: '',
+      challenge: '',
+      approach: '',
+      result: '',
+      metrics: [],
+      testimonial: { quote: '', author: '', role: '' },
       hidden: false,
     };
     setEditingProject(emptyProject);
@@ -654,7 +654,7 @@ export function ProjectsTab({
       // Update editing project cover image
       setEditingProject((prev) => (prev ? { ...prev, coverImage: finalUrl } : null));
 
-      setCaptureSuccessMsg(`Đã chụp frame tại [${formattedTime}] làm ảnh bìa thành công!`);
+      setCaptureSuccessMsg(`Đã chụp frame tại ${formattedTime} làm ảnh bìa`);
       if (onMarkUnsaved) {
         onMarkUnsaved();
       }
@@ -869,7 +869,7 @@ export function ProjectsTab({
         setEditingProject((prev) => (prev ? { ...prev, coverImage: finalUrl } : null));
         setFailedCoverUrl(null);
       }
-      setCaptureSuccessMsg('Đã nén WebP và tải ảnh bìa lên Cloudflare R2 thành công!');
+      setCaptureSuccessMsg('Đã nén WebP và tải ảnh bìa lên Cloudflare R2');
       if (onMarkUnsaved) {
         onMarkUnsaved();
       }
@@ -1002,20 +1002,20 @@ export function ProjectsTab({
     }
   };
 
+  const allVerticalMode =
+    selectedCategory.toLowerCase().includes('social') ||
+    (filteredProjects.length > 0 && filteredProjects.every((p) => p.aspectRatio === '9:16'));
+
   return (
-    <div className="space-y-6">
+    <div className="admin-tab admin-tab--projects space-y-6">
       {/* 1. Top Action Bar: Flat row with Dinco grid border */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-grid)] pb-4">
+      <div className="admin-toolbar">
         {/* Category Filters */}
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setSelectedCategory('Tất cả')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-              selectedCategory === 'Tất cả'
-                ? 'bg-[var(--ink-navy)] text-[var(--bg-sticker)]'
-                : 'bg-[var(--bg-sticker)] hover:bg-[var(--bg-paper-sunken)] text-[var(--ink-muted)] hover:text-[var(--ink-navy)] border border-[var(--border-grid)]'
-            }`}
+            className={`admin-filter${selectedCategory === 'Tất cả' ? ' is-active' : ''}`}
           >
             Tất cả ({projects.length})
           </button>
@@ -1026,11 +1026,7 @@ export function ProjectsTab({
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                  selectedCategory === cat
-                    ? 'bg-[var(--ink-navy)] text-[var(--bg-sticker)]'
-                    : 'bg-[var(--bg-sticker)] hover:bg-[var(--bg-paper-sunken)] text-[var(--ink-muted)] hover:text-[var(--ink-navy)] border border-[var(--border-grid)]'
-                }`}
+                className={`admin-filter${selectedCategory === cat ? ' is-active' : ''}`}
               >
                 {cat} ({count})
               </button>
@@ -1045,7 +1041,7 @@ export function ProjectsTab({
               setCategoryActionSuccess(null);
               setIsCategoryModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--ink-navy)] bg-[var(--bg-paper-sunken)] hover:bg-[var(--border-grid)]/60 transition-all cursor-pointer ml-1"
+            className="admin-toolbar__action"
             title="Quản lý & Chỉnh sửa phân loại danh mục"
           >
             <Edit3 className="w-3.5 h-3.5" />
@@ -1053,22 +1049,21 @@ export function ProjectsTab({
           </button>
         </div>
 
-        {/* Add Project Button in Dinco Cobalt */}
+        {/* Add Project Primary White Button (Midnight Aurora) */}
         <button
           type="button"
           onClick={handleOpenCreate}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[var(--accent-cobalt)] text-white hover:bg-[var(--accent-cobalt-deep)] text-xs font-semibold transition-all shrink-0 cursor-pointer"
+          className="admin-button admin-button--primary shrink-0"
         >
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="w-4 h-4" aria-hidden="true" />
           <span>Thêm dự án mới</span>
         </button>
       </div>
 
-      {/* 2. Projects Grid List: Smart Grid - 4 columns for vertical/social, 3 columns for mixed/horizontal */}
+      {/* 2. Projects Grid List: 4 columns when all vertical, uniform 16:9 frame in mixed 3-col grid (zero row-height voids) */}
       <div
         className={`grid gap-5 ${
-          selectedCategory.toLowerCase().includes('social') ||
-          (filteredProjects.length > 0 && filteredProjects.every((p) => p.aspectRatio === '9:16'))
+          allVerticalMode
             ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4'
             : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
         }`}
@@ -1082,22 +1077,22 @@ export function ProjectsTab({
           return (
             <div
               key={project.id}
-              className={`bg-white rounded-2xl border overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md flex flex-col justify-between transition-all group ${
+              className={`admin-project-card flex flex-col justify-between transition-colors group ${
                 project.hidden
-                  ? 'border-black/[0.07] opacity-75 hover:opacity-100'
-                  : 'border-black/[0.07] hover:border-black/25'
+                  ? 'border-white/10 opacity-75 hover:opacity-100'
+                  : 'border-white/10 hover:border-white/25'
               }`}
             >
               <div>
-                {/* Thumbnail Preview: True 9:16 for vertical or 16:9 for horizontal, supports Drag & Drop */}
+                {/* Thumbnail Preview: uniform aspect-video in mixed grid, 9:16 when viewing vertical-only */}
                 <div
                   onDragOver={(e) => handleCardDragOver(e, project.id)}
                   onDragLeave={(e) => handleCardDragLeave(e, project.id)}
                   onDrop={(e) => handleCardDrop(e, project)}
                   className={`relative ${
-                    isVertical ? 'h-80 sm:h-96 bg-[#0B0B0D]' : 'aspect-[16/9] bg-[#141414]'
+                    isVertical && allVerticalMode ? 'h-72 sm:h-80 bg-black' : 'aspect-[16/9] bg-black'
                   } overflow-hidden flex items-center justify-center w-full group/thumb ${
-                    draggingCardProjectId === project.id ? 'ring-4 ring-[#2563EB] ring-inset' : ''
+                    draggingCardProjectId === project.id ? 'ring-4 ring-[#0088ff] ring-inset' : ''
                   }`}
                   title="Có thể kéo thả ảnh trực tiếp vào đây để đổi ảnh bìa Cloudflare R2"
                 >
@@ -1106,18 +1101,18 @@ export function ProjectsTab({
                     <div
                       onDragOver={(e) => handleCardDragOver(e, project.id)}
                       onDrop={(e) => handleCardDrop(e, project)}
-                      className="absolute inset-0 z-40 bg-[#2563EB]/90 backdrop-blur-[2px] flex flex-col items-center justify-center p-3 text-white text-center cursor-copy pointer-events-auto"
+                      className="absolute inset-0 z-40 bg-[#0088ff]/90 backdrop-blur-[2px] flex flex-col items-center justify-center p-3 text-white text-center cursor-copy pointer-events-auto"
                     >
-                      <Upload className="w-8 h-8 animate-bounce mb-1" />
+                      <Upload className="w-8 h-8 mb-1" />
                       <span className="text-xs font-bold leading-tight">Thả ảnh đổi bìa R2</span>
-                      <span className="text-[10px] opacity-90 truncate max-w-[90%] mt-0.5">{project.title}</span>
+                      <span className="text-xs opacity-90 truncate max-w-[90%] mt-0.5">{project.title}</span>
                     </div>
                   )}
 
                   {/* Card Uploading Spinner Overlay */}
                   {uploadingCardProjectId === project.id && (
                     <div className="absolute inset-0 z-40 bg-black/85 backdrop-blur-[2px] flex flex-col items-center justify-center p-3 text-white text-center pointer-events-auto">
-                      <Loader2 className="w-7 h-7 animate-spin text-[#2563EB] mb-1.5" />
+                      <Loader2 className="w-7 h-7 animate-spin text-[#4da6ff] mb-1.5" />
                       <span className="text-xs font-bold">Đang nén WebP &amp; tải lên R2...</span>
                     </div>
                   )}
@@ -1136,7 +1131,7 @@ export function ProjectsTab({
                         <img
                           src={project.coverImage}
                           alt={project.title}
-                          className="relative z-1 h-full w-auto aspect-[9/16] object-cover rounded-md shadow-2xl border border-white/10 group-hover:scale-[1.02] transition-transform duration-300"
+                          className="relative z-1 h-[92%] w-auto aspect-[9/16] object-cover rounded-md border border-white/15"
                         />
                       ) : (
                         <div className="relative z-1 w-full h-full flex flex-col items-center justify-center text-white/35 text-xs font-medium gap-1">
@@ -1150,7 +1145,7 @@ export function ProjectsTab({
                       <img
                         src={project.coverImage}
                         alt={project.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        className="w-full h-full object-cover transition-colors duration-300"
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-white/30 text-xs font-medium">
@@ -1161,14 +1156,14 @@ export function ProjectsTab({
 
                   {/* Top-left Badges: Category & Aspect Ratio */}
                   <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 z-10">
-                    <span className="px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-wider">
+                    <span className="px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-md text-white text-xs font-medium">
                       {project.category}
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded-md backdrop-blur-md text-[10px] font-bold tabular-nums ${
+                      className={`px-2 py-0.5 rounded-md backdrop-blur-md text-xs font-bold tabular-nums ${
                         isVertical
-                          ? 'bg-[#2563EB] text-white shadow-xs'
-                          : 'bg-white/90 text-[#111111]'
+                          ? 'bg-[#0088ff] text-white'
+                          : 'bg-black/75 border border-white/15 text-white'
                       }`}
                     >
                       {project.aspectRatio}
@@ -1177,7 +1172,7 @@ export function ProjectsTab({
 
                   {/* Top-right Draft/Hidden Badge */}
                   {project.hidden && (
-                    <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-amber-500/90 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-wider shadow-xs z-10">
+                    <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-amber-500/90 backdrop-blur-md text-white text-xs font-medium z-10">
                       Tạm ẩn
                     </div>
                   )}
@@ -1186,22 +1181,22 @@ export function ProjectsTab({
                 {/* Project Info */}
                 <div className="p-4 sm:p-5 space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-bricolage text-base font-bold text-[#111111] line-clamp-1">
+                    <h3 className="font-sans text-base font-bold text-white line-clamp-1">
                       {project.title}
                     </h3>
-                    <span className="text-xs text-black/50 font-bold tabular-nums shrink-0">
+                    <span className="text-xs text-[#888b91] font-bold tabular-nums shrink-0">
                       {project.year}
                     </span>
                   </div>
 
-                  <p className="text-xs text-black/60 font-medium line-clamp-1">
+                  <p className="text-xs text-[#b8babf] font-medium line-clamp-1">
                     {project.clientOrAgency?.trim() ? (
                       <>
                         <span>{project.clientOrAgency.trim()}</span>
                         {project.deliverableRole && (
                           <>
-                            <span className="mx-1.5 text-black/30">·</span>
-                            <span className="text-black/75">
+                            <span className="mx-1.5 text-white/30">·</span>
+                            <span className="text-white/80">
                               {formatDeliverableRoles(project.deliverableRole)}
                             </span>
                           </>
@@ -1209,29 +1204,29 @@ export function ProjectsTab({
                       </>
                     ) : (
                       project.deliverableRole && (
-                        <span className="text-black/75">
+                        <span className="text-white/80">
                           {formatDeliverableRoles(project.deliverableRole)}
                         </span>
                       )
                     )}
                   </p>
 
-                  <p className="text-xs text-black/75 line-clamp-2 leading-relaxed">
+                  <p className="text-xs text-white/80 line-clamp-2 leading-relaxed">
                     {project.agencyBrief}
                   </p>
 
                   {/* Meta Line: Duration & Video Source Badge */}
-                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-black/6 text-xs">
-                    <span className="text-black/50 font-medium tabular-nums text-[11px]">
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/10 text-xs">
+                    <span className="text-[#888b91] font-medium tabular-nums text-[11px]">
                       {project.duration}
                     </span>
 
                     {/* Clean Video Source Badge with Emerald Dot */}
-                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#F9F9FB] border border-black/8 text-[10px] font-semibold text-black/75">
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#1c1d1f] border border-white/10 text-xs font-semibold text-white/80">
                       <span
                         className={`w-1.5 h-1.5 rounded-full ${
                           videoMeta.hasValid
-                            ? 'bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.5)]'
+                            ? 'bg-[#4ade80]'
                             : 'bg-black/30'
                         }`}
                       />
@@ -1242,16 +1237,16 @@ export function ProjectsTab({
               </div>
 
               {/* 3. Bottom Quick Action Bar */}
-              <div className="px-4 py-3 bg-[#F9F9FB] border-t border-black/[0.07] flex items-center justify-between text-xs">
+              <div className="px-4 py-3 bg-[#1c1d1f] border-t border-white/10 flex items-center justify-between text-xs">
                 {/* Left: Reorder Up/Down + Toggle Visibility */}
                 <div className="flex items-center gap-2">
                   {/* Up / Down Order Buttons */}
-                  <div className="inline-flex items-center rounded-lg border border-black/12 bg-white overflow-hidden shadow-2xs">
+                  <div className="inline-flex items-center rounded-lg border border-white/10 bg-[#0f0f10] overflow-hidden ">
                     <button
                       type="button"
                       disabled={isFirst}
                       onClick={() => handleMoveProject(project.id, 'up')}
-                      className="p-1.5 text-black/60 hover:text-[#111111] hover:bg-black/5 disabled:opacity-25 disabled:hover:bg-transparent transition-colors cursor-pointer"
+                      className="p-1.5 text-[#b8babf] hover:text-white hover:bg-white/10 disabled:opacity-25 disabled:hover:bg-transparent transition-colors cursor-pointer"
                       title="Di chuyển lên trên (Ưu tiên hiển thị)"
                     >
                       <ArrowUp className="w-3.5 h-3.5" />
@@ -1261,7 +1256,7 @@ export function ProjectsTab({
                       type="button"
                       disabled={isLast}
                       onClick={() => handleMoveProject(project.id, 'down')}
-                      className="p-1.5 text-black/60 hover:text-[#111111] hover:bg-black/5 disabled:opacity-25 disabled:hover:bg-transparent transition-colors cursor-pointer"
+                      className="p-1.5 text-[#b8babf] hover:text-white hover:bg-white/10 disabled:opacity-25 disabled:hover:bg-transparent transition-colors cursor-pointer"
                       title="Di chuyển xuống dưới"
                     >
                       <ArrowDown className="w-3.5 h-3.5" />
@@ -1272,21 +1267,21 @@ export function ProjectsTab({
                   <button
                     type="button"
                     onClick={() => handleToggleVisibility(project.id)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition-all cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer ${
                       project.hidden
-                        ? 'bg-amber-50 border-amber-200 text-amber-900 hover:bg-amber-100 shadow-2xs'
-                        : 'bg-white border-black/12 text-black/80 hover:text-[#111111] hover:border-black/25 shadow-2xs'
+                        ? 'bg-[#fbbf24]/10 border-[#fbbf24]/30 text-[#fbbf24] hover:bg-[#fbbf24]/18 '
+                        : 'bg-[#0f0f10] border-white/10 text-white/90 hover:text-white hover:border-white/25 '
                     }`}
                     title={project.hidden ? 'Dự án đang ẩn (Bấm để hiển thị ngoài trang chủ)' : 'Dự án đang hiển thị (Bấm để tạm ẩn)'}
                   >
                     {project.hidden ? (
                       <>
-                        <EyeOff className="w-3.5 h-3.5 text-amber-600" />
+                        <EyeOff className="w-3.5 h-3.5 text-[#fbbf24]" />
                         <span>Tạm ẩn</span>
                       </>
                     ) : (
                       <>
-                        <Eye className="w-3.5 h-3.5 text-emerald-600" />
+                        <Eye className="w-3.5 h-3.5 text-[#4ade80]" />
                         <span>Hiển thị</span>
                       </>
                     )}
@@ -1298,7 +1293,7 @@ export function ProjectsTab({
                   <button
                     type="button"
                     onClick={() => handleOpenEdit(project)}
-                    className="p-1.5 rounded-lg text-black/65 hover:text-[#111111] hover:bg-black/5 border border-transparent hover:border-black/10 transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg text-[#b8babf] hover:text-white hover:bg-white/10 border border-transparent hover:border-white/10 transition-colors cursor-pointer"
                     title="Chỉnh sửa dự án"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
@@ -1310,7 +1305,7 @@ export function ProjectsTab({
                         onDeleteProject(project.id);
                       }
                     }}
-                    className="p-1.5 rounded-lg text-red-500 hover:text-red-700 hover:bg-red-50 border border-transparent hover:border-red-200 transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg text-red-500 hover:text-[#ff8a8a] hover:bg-[#ff8a8a]/18 border border-transparent hover:border-[#ff8a8a]/30 transition-colors cursor-pointer"
                     title="Xóa dự án"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -1324,64 +1319,47 @@ export function ProjectsTab({
 
       {/* 4. Edit / Create Project Modal */}
       {editingProject && (
-        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 md:p-6 animate-in fade-in duration-200">
-          <div className="w-full max-w-3xl bg-white border border-black/[0.08] rounded-2xl shadow-2xl text-[#111111] my-auto flex flex-col h-[92vh] max-h-[92vh] overflow-hidden">
-            {/* Header: Pinned at top */}
-            <div className="shrink-0 border-b border-black/[0.08] px-6 py-4 bg-white flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3 min-w-0">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB] shadow-[0_0_8px_rgba(37,99,235,0.4)] shrink-0" />
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <h2 className="font-bricolage text-lg sm:text-xl font-bold text-[#111111] uppercase tracking-tight truncate">
-                      {isCreatingNew ? 'Thêm dự án mới' : 'Chỉnh sửa dự án'}
-                    </h2>
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-black/5 text-black/60 border border-black/10 shrink-0">
-                      {isCreatingNew ? 'MỚI' : `ID: ${editingProject.id || '—'}`}
-                    </span>
-                  </div>
-                  {!isCreatingNew && editingProject.title && (
-                    <p className="text-xs text-black/50 truncate font-medium">
-                      {editingProject.title} {editingProject.category ? `· ${editingProject.category}` : ''}
-                    </p>
-                  )}
-                </div>
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 md:p-6">
+          <div className="w-full max-w-3xl bg-[#0f0f10] border border-white/10 rounded-[20px] shadow-[0_24px_64px_rgba(0,0,0,0.65)] text-white my-auto flex flex-col h-[92vh] max-h-[92vh] overflow-hidden">
+            {/* Header: Pinned at top — clean sentence case, zero debug ID / Esc pills */}
+            <div className="shrink-0 border-b border-white/10 px-6 py-4 bg-[#0f0f10] flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <h2 className="text-lg font-semibold text-white truncate">
+                  {isCreatingNew ? 'Thêm dự án mới' : 'Chỉnh sửa dự án'}
+                </h2>
+                {!isCreatingNew && editingProject.title && (
+                  <p className="text-xs text-[#888b91] truncate mt-0.5">
+                    {editingProject.title}{editingProject.category ? ` · ${editingProject.category}` : ''}
+                  </p>
+                )}
               </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <span className="hidden sm:inline-block text-[11px] font-mono text-black/40 bg-black/5 px-2 py-0.5 rounded">
-                  Esc để đóng
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setEditingProject(null)}
-                  className="p-1.5 rounded-xl hover:bg-black/5 text-black/50 hover:text-[#111111] transition-colors cursor-pointer"
-                  title="Đóng (Esc)"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setEditingProject(null)}
+                aria-label="Đóng hộp thoại chỉnh sửa"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 text-[#b8babf] hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
 
             {/* Form with scrollable body and pinned footer */}
             <form onSubmit={handleSaveModal} className="flex-1 min-h-0 flex flex-col overflow-hidden">
-              <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-7 py-5 space-y-6 text-xs sm:text-sm">
-                {/* KHỐI 1: THÔNG TIN CƠ BẢN & PHÂN LOẠI */}
-                <div className="rounded-2xl border border-black/[0.08] bg-[#F9F9FB] p-5 sm:p-6 space-y-5">
-                  <div className="flex items-center justify-between pb-3 border-b border-black/[0.06]">
-                    <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-black/5 flex items-center justify-center text-[#111111]">
-                        <FileText className="w-3.5 h-3.5" />
-                      </span>
-                      <h3 className="font-semibold text-sm text-[#111111] tracking-tight">
-                        Thông tin cơ bản &amp; Phân loại
-                      </h3>
-                    </div>
-                    <span className="text-[11px] font-medium text-black/45">Bắt buộc nhập tên &amp; danh mục</span>
+              <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-7 py-6 space-y-6 text-xs sm:text-sm">
+                {/* KHỐI 1: THÔNG TIN CƠ BẢN & PHÂN LOẠI (flat hairline section, zero nested boxes) */}
+                <div className="space-y-5 pb-6 border-b border-white/10">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-[#4da6ff]" aria-hidden="true" />
+                      Thông tin cơ bản &amp; Phân loại
+                    </h3>
+                    <span className="text-xs text-[#888b91]">Bắt buộc nhập tên &amp; danh mục</span>
                   </div>
 
                   {/* Tên dự án */}
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <label className="block text-xs font-semibold text-[#111111]">
+                      <label className="block text-xs font-semibold text-white">
                         Tên dự án <span className="text-rose-500">*</span>
                       </label>
                       <button
@@ -1394,10 +1372,10 @@ export function ProjectsTab({
                             });
                           }
                         }}
-                        className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-black/60 hover:text-[#111111] hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#b8babf] hover:text-white hover:underline cursor-pointer"
                         title="Bấm để tự động viết hoa chữ cái đầu của mỗi từ"
                       >
-                        <span className="font-mono bg-black/5 px-1.5 py-0.5 rounded border border-black/10 text-[10px] font-bold">
+                        <span className="font-mono bg-[#1c1d1f] px-1.5 py-0.5 rounded border border-white/10 text-xs font-bold">
                           Aa
                         </span>
                         <span>Viết hoa từng chữ</span>
@@ -1418,7 +1396,7 @@ export function ProjectsTab({
                         }
                       }}
                       placeholder="VD: Pepsi Electric Blue — Summer Launch..."
-                      className="w-full px-4 py-2.5 rounded-xl bg-white border border-black/10 text-sm font-semibold text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-2 focus:ring-black/5 transition-all shadow-2xs placeholder:text-black/30 placeholder:font-normal"
+                      className="w-full px-4 py-2.5 rounded-xl bg-[#0f0f10] border border-white/10 text-sm font-semibold text-white focus:outline-none focus:border-[#0088ff] focus:ring-2 focus:ring-white/10 transition-colors placeholder:text-white/30 placeholder:font-normal"
                     />
                   </div>
 
@@ -1426,23 +1404,23 @@ export function ProjectsTab({
                   <div className="space-y-3 pt-1">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                       <div>
-                        <label className="block text-xs font-semibold text-[#111111]">
+                        <label className="block text-xs font-semibold text-white">
                           Khách hàng / Thương hiệu
                         </label>
-                        <span className="text-[11px] text-black/50 font-medium">
+                        <span className="text-[11px] text-[#888b91] font-medium">
                           Tách biệt giữa nhóm Khách lẻ (Đám cưới / Cá nhân) và Brand thương mại
                         </span>
                       </div>
 
                       {/* Segmented Switch */}
-                      <div className="inline-flex p-1 bg-black/[0.06] rounded-xl border border-black/5 text-xs font-semibold shrink-0">
+                      <div className="inline-flex p-1 bg-[#1c1d1f] rounded-[10px] border border-white/10 text-xs font-medium shrink-0">
                         <button
                           type="button"
                           onClick={() => setClientTypeMode('independent')}
-                          className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                          className={`px-3 py-1.5 rounded-[7px] transition-colors cursor-pointer ${
                             clientTypeMode === 'independent'
-                              ? 'bg-white text-[#111111] shadow-2xs'
-                              : 'text-black/60 hover:text-black'
+                              ? 'bg-[#0088ff] text-white'
+                              : 'text-[#b8babf] hover:text-white'
                           }`}
                         >
                           Khách lẻ / Độc lập
@@ -1450,10 +1428,10 @@ export function ProjectsTab({
                         <button
                           type="button"
                           onClick={() => setClientTypeMode('commercial')}
-                          className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                          className={`px-3 py-1.5 rounded-[7px] transition-colors cursor-pointer ${
                             clientTypeMode === 'commercial'
-                              ? 'bg-white text-[#111111] shadow-2xs'
-                              : 'text-black/60 hover:text-black'
+                              ? 'bg-[#0088ff] text-white'
+                              : 'text-[#b8babf] hover:text-white'
                           }`}
                         >
                           Thương hiệu &amp; Agency
@@ -1462,18 +1440,18 @@ export function ProjectsTab({
                     </div>
 
                     {clientTypeMode === 'independent' ? (
-                      <div className="space-y-2 p-3.5 rounded-xl bg-white border border-black/[0.06]">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-black/45 block">
+                      <div className="space-y-2 p-3.5 rounded-xl bg-[#0f0f10] border border-white/10">
+                        <span className="text-xs font-medium text-[#888b91] block">
                           Tùy chọn hiển thị Khách lẻ / Đám cưới:
                         </span>
                         <div className="flex flex-wrap items-center gap-2">
                           <button
                             type="button"
                             onClick={() => setEditingProject({ ...editingProject, clientOrAgency: '' })}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer active:scale-98 inline-flex items-center gap-1.5 ${
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer active:scale-[0.985] inline-flex items-center gap-1.5 ${
                               !editingProject.clientOrAgency?.trim()
-                                ? 'bg-rose-50 text-rose-700 border border-rose-300 shadow-2xs'
-                                : 'bg-[#FAFAFC] border border-black/10 text-black/75 hover:border-black hover:text-[#111111]'
+                                ? 'bg-[#ff8a8a]/10 text-[#ff8a8a] border border-[#ff8a8a]/30 '
+                                : 'bg-[#16171a] border border-white/10 text-white/80 hover:border-white/25 hover:text-white'
                             }`}
                           >
                             <EyeOff className="w-3.5 h-3.5" />
@@ -1492,10 +1470,10 @@ export function ProjectsTab({
                                     clientOrAgency: isActive ? '' : preset,
                                   });
                                 }}
-                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer active:scale-98 inline-flex items-center gap-1.5 ${
+                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer active:scale-[0.985] inline-flex items-center gap-1.5 ${
                                   isActive
-                                    ? 'bg-[#111111] text-white shadow-xs'
-                                    : 'bg-[#FAFAFC] border border-black/10 text-black/75 hover:border-black hover:text-[#111111]'
+                                    ? 'bg-[#0088ff] text-white '
+                                    : 'bg-[#16171a] border border-white/10 text-white/80 hover:border-white/25 hover:text-white'
                                 }`}
                               >
                                 <span>{preset}</span>
@@ -1505,9 +1483,9 @@ export function ProjectsTab({
                         </div>
                       </div>
                     ) : (
-                      <div className="space-y-2.5 p-3.5 rounded-xl bg-white border border-black/[0.06]">
+                      <div className="space-y-2.5 p-3.5 rounded-xl bg-[#0f0f10] border border-white/10">
                         <div className="space-y-1">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-black/45 block">
+                          <span className="text-xs font-medium text-[#888b91] block">
                             Tên Thương hiệu / Doanh nghiệp / Agency đối tác:
                           </span>
                           <input
@@ -1526,12 +1504,12 @@ export function ProjectsTab({
                               }
                             }}
                             placeholder="VD: Dentsu Redder · PepsiCo Vietnam hoặc VinFast..."
-                            className="w-full px-3.5 py-2 rounded-lg bg-[#FAFAFC] border border-black/10 text-xs sm:text-sm text-[#111111] focus:bg-white focus:outline-none focus:border-[#111111] focus:ring-2 focus:ring-black/5 transition-all font-medium"
+                            className="w-full px-3.5 py-2 rounded-lg bg-[#16171a] border border-white/10 text-xs sm:text-sm text-white focus:bg-[#0f0f10] focus:outline-none focus:border-[#0088ff] focus:ring-2 focus:ring-white/10 transition-colors font-medium"
                           />
                         </div>
 
                         <div className="space-y-1.5">
-                          <span className="text-[11px] text-black/50 font-medium block">
+                          <span className="text-[11px] text-[#888b91] font-medium block">
                             Bấm chọn nhanh hoặc kết hợp Agency + Brand:
                           </span>
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -1546,10 +1524,10 @@ export function ProjectsTab({
                                     const next = toggleClientOrAgency(editingProject.clientOrAgency, brand);
                                     setEditingProject({ ...editingProject, clientOrAgency: next });
                                   }}
-                                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer active:scale-98 inline-flex items-center gap-1.5 ${
+                                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer active:scale-[0.985] inline-flex items-center gap-1.5 ${
                                     isActive
-                                      ? 'bg-[#111111] text-white shadow-xs'
-                                      : 'bg-[#FAFAFC] border border-black/10 text-black/75 hover:border-black hover:text-[#111111]'
+                                      ? 'bg-[#0088ff] text-white '
+                                      : 'bg-[#16171a] border border-white/10 text-white/80 hover:border-white/25 hover:text-white'
                                   }`}
                                 >
                                   <span>{brand}</span>
@@ -1567,8 +1545,8 @@ export function ProjectsTab({
                   <div className="space-y-2 pt-1">
                     <div className="flex items-center justify-between">
                       <div>
-                        <label className="block text-xs font-semibold text-[#111111]">Phân loại danh mục</label>
-                        <span className="text-[11px] text-black/50 font-medium">
+                        <label className="block text-xs font-semibold text-white">Phân loại danh mục</label>
+                        <span className="text-[11px] text-[#888b91] font-medium">
                           Bấm chọn để tự động gợi ý tỷ lệ khung hình tương ứng
                         </span>
                       </div>
@@ -1579,7 +1557,7 @@ export function ProjectsTab({
                           setCategoryActionSuccess(null);
                           setIsCategoryModalOpen(true);
                         }}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-black/60 hover:text-[#111111] transition-colors cursor-pointer shrink-0"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#b8babf] hover:text-white transition-colors cursor-pointer shrink-0"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                         <span>Quản lý danh mục</span>
@@ -1601,16 +1579,16 @@ export function ProjectsTab({
                                 aspectRatio: suggestedRatio,
                               });
                             }}
-                            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer active:scale-98 inline-flex items-center gap-1.5 ${
+                            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer active:scale-[0.985] inline-flex items-center gap-1.5 ${
                               isSelected
-                                ? 'bg-[#111111] text-white shadow-xs'
-                                : 'bg-white border border-black/12 text-black/75 hover:border-black hover:text-[#111111]'
+                                ? 'bg-[#0088ff] text-white '
+                                : 'bg-[#0f0f10] border border-white/10 text-white/80 hover:border-white/25 hover:text-white'
                             }`}
                           >
                             <span>{c}</span>
                             <span
-                              className={`text-[10px] px-1.5 py-0.5 rounded font-mono font-bold ${
-                                isSelected ? 'bg-white/20 text-white' : 'bg-black/5 text-black/50'
+                              className={`text-xs px-1.5 py-0.5 rounded font-mono font-bold ${
+                                isSelected ? 'bg-white/20 text-white' : 'bg-[#1c1d1f] text-[#888b91]'
                               }`}
                             >
                               {suggestedRatio}
@@ -1621,17 +1599,12 @@ export function ProjectsTab({
                     </div>
                   </div>
 
-                  {/* 3 Technical Meta Columns: Aspect Ratio (Mandatory), Year, Duration */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
-                    <div className="space-y-2 p-3 rounded-xl bg-[var(--bg-sticker)] border border-[var(--accent-cobalt)]/35">
-                      <div className="flex items-center justify-between gap-2">
-                        <label className="block text-xs font-bold text-[var(--ink-navy)]">
-                          Tỷ lệ khung hình <span className="text-red-600">*</span>
-                        </label>
-                        <span className="text-[10px] font-bold text-[var(--accent-cobalt)] bg-[var(--accent-washi)] px-1.5 py-0.5 rounded">
-                          {editingProject.aspectRatio === '9:16' ? 'Khay 4 cột dọc' : 'Lưới 3 cột ngang'}
-                        </span>
-                      </div>
+                  {/* 3 Technical Meta Columns: clean aligned fields (no cramped mini-cards) */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-medium text-[#b8babf]">
+                        Tỷ lệ khung hình <span className="text-[#ff8a8a]">*</span>
+                      </label>
                       <div className="grid grid-cols-2 gap-1.5">
                         {(['16:9', '9:16'] as AspectRatioType[]).map((ratio) => {
                           const active = editingProject.aspectRatio === ratio;
@@ -1645,59 +1618,50 @@ export function ProjectsTab({
                                   aspectRatio: ratio,
                                 })
                               }
-                              className={`px-2.5 py-2 rounded-lg text-xs font-bold border transition-all cursor-pointer text-center ${
+                              className={`h-10 rounded-[9px] text-xs font-medium border transition-colors cursor-pointer text-center ${
                                 active
-                                  ? 'bg-[var(--ink-navy)] text-[var(--bg-sticker)] border-[var(--ink-navy)]'
-                                  : 'bg-[var(--bg-paper)] text-[var(--ink-muted)] border-[var(--border-grid)] hover:text-[var(--ink-navy)]'
+                                  ? 'bg-[#0088ff] text-white border-[#0088ff]'
+                                  : 'bg-[#1c1d1f] text-[#b8babf] border-white/15 hover:text-white hover:border-white/25'
                               }`}
                             >
-                              {ratio} {ratio === '16:9' ? 'Ngang' : 'Reels'}
+                              {ratio} {ratio === '16:9' ? 'Ngang' : 'Dọc'}
                             </button>
                           );
                         })}
                       </div>
-                      <p className="text-[10px] text-[var(--ink-muted)] leading-snug">
-                        Bắt buộc chọn đúng để phân tuyến chuẩn giữa lưới 16:9 và dải Reels 9:16.
-                      </p>
                     </div>
 
-                    <div className="space-y-1.5 p-3 rounded-xl bg-[var(--bg-sticker)] border border-[var(--border-grid)]">
-                      <div className="flex items-center justify-between">
-                        <label className="block text-xs font-semibold text-[var(--ink-navy)]">Năm thực hiện</label>
-                        <Calendar className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
-                      </div>
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-medium text-[#b8babf]">Năm thực hiện</label>
                       <input
                         type="text"
                         value={editingProject.year}
                         onChange={(e) =>
                           setEditingProject({ ...editingProject, year: e.target.value })
                         }
-                        placeholder="2025"
-                        className="w-full px-3 py-2 rounded-lg bg-[var(--bg-paper)] border border-[var(--border-grid)] text-xs sm:text-sm text-[var(--ink-navy)] focus:bg-[var(--bg-sticker)] focus:outline-none focus:border-[var(--accent-cobalt)] focus:ring-2 focus:ring-[var(--accent-cobalt)]/15 transition-all font-medium"
+                        placeholder="2026"
+                        className="h-10 w-full px-3 rounded-[9px] bg-[#1c1d1f] border border-white/15 text-sm text-white tabular-nums focus:outline-none focus:border-[#0088ff] transition-colors"
                       />
                     </div>
 
-                    <div className="space-y-1.5 p-3 rounded-xl bg-[var(--bg-sticker)] border border-[var(--border-grid)]">
-                      <div className="flex items-center justify-between">
-                        <label className="block text-xs font-semibold text-[var(--ink-navy)]">Thời lượng video</label>
-                        <Clock className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
-                      </div>
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-medium text-[#b8babf]">Thời lượng</label>
                       <input
                         type="text"
                         value={editingProject.duration}
                         onChange={(e) =>
                           setEditingProject({ ...editingProject, duration: e.target.value })
                         }
-                        placeholder="00:30, 04:14..."
-                        className="w-full px-3 py-2 rounded-lg bg-[var(--bg-paper)] border border-[var(--border-grid)] text-xs sm:text-sm text-[var(--ink-navy)] focus:bg-[var(--bg-sticker)] focus:outline-none focus:border-[var(--accent-cobalt)] focus:ring-2 focus:ring-[var(--accent-cobalt)]/15 transition-all font-medium font-mono"
+                        placeholder="04:14"
+                        className="h-10 w-full px-3 rounded-[9px] bg-[#1c1d1f] border border-white/15 text-sm text-white tabular-nums focus:outline-none focus:border-[#0088ff] transition-colors"
                       />
                     </div>
                   </div>
                 </div>
 
-                {/* KHỐI 2: ĐƯỜNG LINK VIDEO (YOUTUBE / DROPBOX / MP4) */}
-                <div className="rounded-2xl border border-[var(--border-grid)] bg-[var(--bg-paper)] p-5 sm:p-6 space-y-4">
-                  <div className="flex items-center justify-between pb-3 border-b border-[var(--border-grid)]">
+                {/* KHỐI 2: ĐƯỜNG LINK VIDEO */}
+                <div className="space-y-4 pb-6 border-b border-white/10">
+                  <div className="flex items-center justify-between pb-2">
                     <div className="flex items-center gap-2">
                       <span className="w-6 h-6 rounded-lg bg-[var(--accent-washi)] flex items-center justify-center text-[var(--accent-cobalt)]">
                         <Film className="w-3.5 h-3.5" />
@@ -1728,7 +1692,7 @@ export function ProjectsTab({
                         const parsed = parseVideoUrl(rawUrl);
                         if (parsed.type === 'none') {
                           return (
-                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300">
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#fbbf24]/10 text-[#fbbf24] border border-[#fbbf24]/30">
                               URL chưa nhận diện được
                             </span>
                           );
@@ -1748,7 +1712,7 @@ export function ProjectsTab({
                                     ? 'Hợp lệ · Dropbox MP4'
                                     : 'Hợp lệ · Direct MP4 / R2';
                         return (
-                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#4ade80]/10 text-[#4ade80] border border-[#4ade80]/25">
                             {sourceLabel}
                           </span>
                         );
@@ -1761,7 +1725,7 @@ export function ProjectsTab({
                       onChange={(e) => handleVideoUrlChange(e.target.value)}
                       onBlur={(e) => handleVideoUrlChange(e.target.value)}
                       placeholder="https://youtu.be/... hoặc Dropbox MP4 / link file MP4 từ Cloudflare R2"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-sticker)] border border-[var(--border-grid)] text-xs sm:text-sm text-[var(--ink-navy)] focus:outline-none focus:border-[var(--accent-cobalt)] focus:ring-2 focus:ring-[var(--accent-cobalt)]/15 transition-all font-mono"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-sticker)] border border-[var(--border-grid)] text-xs sm:text-sm text-[var(--ink-navy)] focus:outline-none focus:border-[var(--accent-cobalt)] focus:ring-2 focus:ring-[var(--accent-cobalt)]/15 transition-colors font-mono"
                     />
                     <p className="text-[11px] text-[var(--ink-muted)] leading-relaxed">
                       Hỗ trợ <strong>YouTube</strong> (tự nhận diện 9:16 Shorts &amp; tự lấy ảnh bìa HD 0MB dung lượng), <strong>Dropbox MP4</strong> (trình phát Plyr), <strong>Vimeo</strong>, <strong>Google Drive</strong> và file <strong>.mp4 / .webm</strong> trực tiếp.
@@ -1783,13 +1747,13 @@ export function ProjectsTab({
                     return (
                       <div className="pt-2 space-y-3">
                         {/* Stream status bar above preview */}
-                        <div className="flex items-center justify-between p-2.5 px-3.5 rounded-xl bg-white border border-black/[0.06] flex-wrap gap-2.5">
+                        <div className="flex items-center justify-between p-2.5 px-3.5 rounded-xl bg-[#0f0f10] border border-white/10 flex-wrap gap-2.5">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-xs font-bold text-[#111111] flex items-center gap-1.5">
-                              <Play className="w-3.5 h-3.5 text-[#2563EB]" />
+                            <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                              <Play className="w-3.5 h-3.5 text-[#4da6ff]" />
                               <span>Xem trước:</span>
                             </span>
-                            <span className="text-[11px] font-semibold text-black/75 bg-black/5 px-2 py-0.5 rounded-md">
+                            <span className="text-[11px] font-semibold text-white/80 bg-[#1c1d1f] px-2 py-0.5 rounded-md">
                               {parsed.type === 'youtube'
                                 ? (parsed.isShorts ? 'YouTube Shorts' : 'YouTube')
                                 : parsed.type === 'vimeo'
@@ -1805,10 +1769,10 @@ export function ProjectsTab({
                                 : 'Video'}
                             </span>
                             <span
-                              className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
+                              className={`text-xs font-bold px-2 py-0.5 rounded-md ${
                                 editingProject.aspectRatio === '9:16'
-                                  ? 'bg-blue-100 text-blue-800 border border-blue-200'
-                                  : 'bg-black/5 text-black/60 border border-black/10'
+                                  ? 'bg-[#0088ff]/12 text-[#4da6ff] border border-[#0088ff]/30'
+                                  : 'bg-[#1c1d1f] text-[#b8babf] border border-white/10'
                               }`}
                             >
                               {editingProject.aspectRatio === '9:16' ? 'Dọc 9:16' : 'Ngang 16:9'}
@@ -1824,9 +1788,9 @@ export function ProjectsTab({
                                   const ytCover = `https://img.youtube.com/vi/${parsed.videoId}/maxresdefault.jpg`;
                                   setEditingProject((prev) => (prev ? { ...prev, coverImage: ytCover } : null));
                                   setFailedCoverUrl(null);
-                                  setCaptureSuccessMsg('Đã lấy ảnh bìa HD từ YouTube (0MB dung lượng lưu trữ)!');
+                                  setCaptureSuccessMsg('Đã lấy ảnh bìa HD từ YouTube');
                                 }}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-700 text-white shadow-xs cursor-pointer active:scale-98 transition-all"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-700 text-white cursor-pointer active:scale-[0.985] transition-colors"
                                 title="Lấy ảnh bìa gốc chất lượng cao từ YouTube (tiết kiệm 100% dung lượng)"
                               >
                                 <Camera className="w-3.5 h-3.5" />
@@ -1840,10 +1804,10 @@ export function ProjectsTab({
                                 type="button"
                                 disabled={!isFrameCapturable}
                                 onClick={handleCaptureFrameAsCover}
-                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                                   isFrameCapturable
-                                    ? 'bg-[#111111] hover:bg-black/85 text-white shadow-xs cursor-pointer active:scale-98'
-                                    : 'bg-black/5 text-black/35 cursor-not-allowed'
+                                    ? 'bg-[#0088ff] hover:bg-[#2b9bff] text-white cursor-pointer active:scale-[0.985]'
+                                    : 'bg-[#1c1d1f] text-white/45 cursor-not-allowed'
                                 }`}
                                 title={
                                   isFrameCapturable
@@ -1856,8 +1820,8 @@ export function ProjectsTab({
                               </button>
                             )}
 
-                            <span className="text-[11px] text-emerald-700 font-semibold flex items-center gap-1.5 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60">
-                              <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.5)] animate-pulse" />
+                            <span className="text-[11px] text-[#4ade80] font-semibold flex items-center gap-1.5 bg-[#4ade80]/10 px-2 py-0.5 rounded-md border border-[#4ade80]/25">
+                              <span className="w-2 h-2 rounded-full bg-[#4ade80]" />
                               <span>Sẵn sàng phát</span>
                             </span>
                           </div>
@@ -1869,7 +1833,7 @@ export function ProjectsTab({
                             editingProject.aspectRatio === '9:16'
                               ? 'max-w-[240px] aspect-[9/16]'
                               : 'max-w-md aspect-video'
-                          } mx-auto rounded-xl overflow-hidden bg-black border border-black/10 shadow-lg transition-all`}
+                          } mx-auto rounded-xl overflow-hidden bg-black border border-white/10 transition-colors`}
                         >
                           {parsed.type === 'youtube' || parsed.type === 'vimeo' || parsed.type === 'gdrive' || parsed.type === 'vk' ? (
                             <div className="relative w-full h-full">
@@ -1904,12 +1868,12 @@ export function ProjectsTab({
                 </div>
 
                 {/* Row 4: Cover Image with Horizontal 2-Column Split */}
-                <div className="space-y-3 bg-[#F9F9FB] p-4 sm:p-5 rounded-xl border border-black/[0.07]">
+                <div className="space-y-3 bg-[#1c1d1f] p-4 sm:p-5 rounded-xl border border-white/10">
                   <div className="flex items-center justify-between">
-                    <label className="block font-semibold text-[#111111]">
+                    <label className="block font-semibold text-white">
                       Ảnh bìa dự án (Cover Image)
                     </label>
-                    <span className="text-[11px] text-black/50 font-medium">Kéo thả ảnh hoặc tải file (Tự động nén WebP &lt; 500KB)</span>
+                    <span className="text-[11px] text-[#888b91] font-medium">Kéo thả ảnh hoặc tải file (Tự động nén WebP &lt; 500KB)</span>
                   </div>
 
                   <div
@@ -1917,10 +1881,10 @@ export function ProjectsTab({
                     onDragOver={handleCoverDragOver}
                     onDragLeave={handleCoverDragLeave}
                     onDrop={handleCoverDrop}
-                    className={`relative p-3.5 rounded-2xl border-2 transition-all duration-200 flex flex-col sm:flex-row items-start gap-4 ${
+                    className={`relative p-3.5 rounded-2xl border-2 transition-colors duration-200 flex flex-col sm:flex-row items-start gap-4 ${
                       isDraggingCover
-                        ? 'border-dashed border-[#2563EB] bg-blue-50/80 shadow-[0_0_0_4px_rgba(37,99,235,0.12)]'
-                        : 'border-black/[0.08] bg-[#FAFAFC]'
+                        ? 'border-dashed border-[#0088ff] bg-[#0088ff]/12'
+                        : 'border-white/10 bg-[#16171a]'
                     }`}
                   >
                     {/* Drag & Drop Visual Overlay */}
@@ -1928,12 +1892,12 @@ export function ProjectsTab({
                       <div
                         onDragOver={handleCoverDragOver}
                         onDrop={handleCoverDrop}
-                        className="absolute inset-0 z-30 rounded-2xl border-2 border-dashed border-[#2563EB] bg-[#2563EB]/15 backdrop-blur-[2px] flex flex-col items-center justify-center p-4 text-center cursor-copy pointer-events-auto"
+                        className="absolute inset-0 z-30 rounded-2xl border-2 border-dashed border-[#0088ff] bg-[#0088ff]/15 backdrop-blur-[2px] flex flex-col items-center justify-center p-4 text-center cursor-copy pointer-events-auto"
                       >
-                        <div className="w-10 h-10 rounded-xl bg-[#2563EB] text-white flex items-center justify-center shadow-md mb-2">
-                          <Upload className="w-5 h-5 animate-bounce" />
+                        <div className="w-10 h-10 rounded-xl bg-[#0088ff] text-white flex items-center justify-center shadow-md mb-2">
+                          <Upload className="w-5 h-5" />
                         </div>
-                        <p className="text-xs font-bold text-[#111111] bg-white/95 px-3 py-1.5 rounded-lg border border-[#2563EB]/30 shadow-xs">
+                        <p className="text-xs font-bold text-white bg-[#0f0f10]/95 px-3 py-1.5 rounded-lg border border-[#0088ff]/30 ">
                           Thả ảnh vào đây để nén WebP &amp; tải lên R2
                         </p>
                       </div>
@@ -1945,7 +1909,7 @@ export function ProjectsTab({
                         editingProject.aspectRatio === '9:16'
                           ? 'w-28 h-48 sm:w-32 sm:h-56 aspect-[9/16]'
                           : 'w-40 h-24 sm:w-48 sm:h-28 aspect-[16/9]'
-                      } rounded-xl overflow-hidden border border-black/10 bg-black/5 shrink-0 relative flex items-center justify-center shadow-md transition-all`}
+                      } rounded-xl overflow-hidden border border-white/10 bg-[#1c1d1f] shrink-0 relative flex items-center justify-center shadow-md transition-colors`}
                     >
                       {editingProject.coverImage && failedCoverUrl !== editingProject.coverImage ? (
                         <img
@@ -1972,18 +1936,18 @@ export function ProjectsTab({
                           className="w-full h-full object-cover"
                         />
                       ) : editingProject.coverImage && failedCoverUrl === editingProject.coverImage ? (
-                        <div className="flex flex-col items-center justify-center text-rose-600 text-[10px] font-semibold gap-1 text-center p-2 bg-rose-50 w-full h-full">
+                        <div className="flex flex-col items-center justify-center text-[#ff8a8a] text-xs font-semibold gap-1 text-center p-2 bg-[#ff8a8a]/10 w-full h-full">
                           <AlertCircle className="w-4 h-4 shrink-0" />
                           <span>Ảnh không tồn tại (404)</span>
                         </div>
                       ) : (
-                        <div className="flex flex-col items-center justify-center text-black/35 text-[10px] font-medium gap-1 text-center p-1">
+                        <div className="flex flex-col items-center justify-center text-white/45 text-xs font-medium gap-1 text-center p-1">
                           <Upload className="w-4 h-4 opacity-50" />
                           <span>Chưa có ảnh</span>
                         </div>
                       )}
                       {editingProject.aspectRatio === '9:16' && (
-                        <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-[#2563EB]/90 text-white text-[9px] font-bold shadow-xs">
+                        <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-[#0088ff]/90 text-white text-[11px] font-bold ">
                           9:16 Dọc
                         </span>
                       )}
@@ -1992,7 +1956,7 @@ export function ProjectsTab({
                     {/* Bên phải: Nút tải ảnh từ máy + Nút lấy từ YouTube (nếu có) + Ô nhập link URL bên dưới */}
                     <div className="flex-1 w-full space-y-2">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <label className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#111111] hover:bg-black/85 text-white text-xs font-semibold transition-all cursor-pointer shadow-xs shrink-0 active:scale-98">
+                        <label className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0088ff] hover:bg-[#2b9bff] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 active:scale-[0.985]">
                           <Upload className="w-3.5 h-3.5 text-white" />
                           <span>{uploadingImage ? 'Đang nén WebP...' : 'Tải ảnh từ máy (Tự nén WebP)'}</span>
                           <input
@@ -2016,12 +1980,12 @@ export function ProjectsTab({
                               onClick={() => {
                                 setEditingProject((prev) => (prev ? { ...prev, coverImage: ytCover } : null));
                                 setFailedCoverUrl(null);
-                                setCaptureSuccessMsg('Đã lấy ảnh bìa HD từ YouTube (0MB dung lượng lưu trữ)!');
+                                setCaptureSuccessMsg('Đã lấy ảnh bìa HD từ YouTube');
                               }}
-                              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer active:scale-98 ${
+                              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer active:scale-[0.985] ${
                                 isAlreadyUsing
-                                  ? 'bg-red-50 text-red-700 border-red-200 shadow-xs'
-                                  : 'bg-white text-red-600 hover:bg-red-50 border-red-200'
+                                  ? 'bg-[#ff8a8a]/10 text-[#ff8a8a] border-[#ff8a8a]/30 '
+                                  : 'bg-[#0f0f10] text-[#ff8a8a] hover:bg-[#ff8a8a]/18 border-[#ff8a8a]/30'
                               }`}
                               title="Tự động lấy ảnh bìa gốc của video YouTube này (tiết kiệm 100% dung lượng)"
                             >
@@ -2040,23 +2004,23 @@ export function ProjectsTab({
                           setEditingProject({ ...editingProject, coverImage: e.target.value })
                         }
                         placeholder="Hoặc dán URL ảnh trực tiếp (VD: https://...)"
-                        className="w-full px-3.5 py-2 rounded-lg bg-white border border-black/10 text-xs text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-2 focus:ring-black/5 transition-all"
+                        className="w-full px-3.5 py-2 rounded-lg bg-[#0f0f10] border border-white/10 text-xs text-white focus:outline-none focus:border-[#0088ff] focus:ring-2 focus:ring-white/10 transition-colors"
                       />
                     </div>
                   </div>
 
                   {/* Capture Success notice */}
                   {captureSuccessMsg && (
-                    <div className="flex items-center gap-2 text-xs bg-emerald-50 text-emerald-800 p-2.5 rounded-lg border border-emerald-200">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <div className="flex items-center gap-2 text-xs bg-[#4ade80]/10 text-[#4ade80] p-2.5 rounded-lg border border-[#4ade80]/25">
+                      <CheckCircle2 className="w-4 h-4 text-[#4ade80] shrink-0" />
                       <span>{captureSuccessMsg}</span>
                     </div>
                   )}
 
                   {/* Compression stats notice */}
                   {compressionInfo && (
-                    <div className="flex items-center gap-2 text-xs bg-emerald-50 text-emerald-800 p-2.5 rounded-lg border border-emerald-200">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <div className="flex items-center gap-2 text-xs bg-[#4ade80]/10 text-[#4ade80] p-2.5 rounded-lg border border-[#4ade80]/25">
+                      <CheckCircle2 className="w-4 h-4 text-[#4ade80] shrink-0" />
                       <span>
                         Đã tự động nén sang WebP: {formatBytes(compressionInfo.originalSize)} →{' '}
                         <strong>{formatBytes(compressionInfo.compressedSize)}</strong> (Giảm{' '}
@@ -2066,26 +2030,26 @@ export function ProjectsTab({
                   )}
 
                   {uploadError && (
-                    <div className="flex items-center gap-2 text-xs bg-amber-50 text-amber-800 p-2.5 rounded-lg border border-amber-200">
-                      <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                    <div className="flex items-center gap-2 text-xs bg-[#fbbf24]/10 text-[#fbbf24] p-2.5 rounded-lg border border-[#fbbf24]/30">
+                      <AlertCircle className="w-4 h-4 text-[#fbbf24] shrink-0" />
                       <span>{uploadError}</span>
                     </div>
                   )}
                 </div>
 
                 {/* Row 5: Deliverable Roles (Multi-select Pills) */}
-                <div className="space-y-2.5 col-span-full bg-[#F9F9FB] p-4 sm:p-5 rounded-xl border border-black/[0.07]">
+                <div className="space-y-2.5 col-span-full bg-[#1c1d1f] p-4 sm:p-5 rounded-xl border border-white/10">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <div>
-                      <label className="block font-semibold text-[#111111]">
+                      <label className="block font-semibold text-white">
                         Vai trò đảm nhiệm (Deliverable Roles)
                       </label>
-                      <span className="text-[11px] text-black/50 font-medium">
+                      <span className="text-[11px] text-[#888b91] font-medium">
                         Bấm để chọn nhiều vai trò cùng lúc (Không tự chọn sẵn ép buộc)
                       </span>
                     </div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="bg-black/5 text-[#111111] border border-black/10 px-2.5 py-0.5 rounded-md text-[11px] font-semibold uppercase tracking-wider">
+                      <span className="bg-[#1c1d1f] text-white border border-white/10 px-2.5 py-0.5 rounded-md text-[11px] font-medium">
                         {selectedRoles.length} vai trò đã chọn
                       </span>
 
@@ -2097,7 +2061,7 @@ export function ProjectsTab({
                               setEditingProject({ ...editingProject, deliverableRole: [] });
                             }
                           }}
-                          className="px-2 py-0.5 text-[11px] font-semibold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100/60 rounded-md border border-red-200/60 transition-colors cursor-pointer"
+                          className="px-2 py-0.5 text-[11px] font-medium text-[#ff8a8a] bg-[#ff8a8a]/10 hover:bg-[#ff8a8a]/20 rounded-md border border-[#ff8a8a]/30 transition-colors cursor-pointer"
                           title="Bỏ chọn toàn bộ vai trò"
                         >
                           Bỏ chọn tất cả
@@ -2113,7 +2077,7 @@ export function ProjectsTab({
                               });
                             }
                           }}
-                          className="px-2 py-0.5 text-[11px] font-semibold text-black/75 hover:text-[#111111] bg-black/5 hover:bg-black/10 rounded-md border border-black/10 transition-colors cursor-pointer"
+                          className="px-2 py-0.5 text-[11px] font-semibold text-white/80 hover:text-white bg-[#1c1d1f] hover:bg-white/10 rounded-md border border-white/10 transition-colors cursor-pointer"
                           title="Chọn nhanh vai trò phổ biến"
                         >
                           + Mặc định (Quay & Dựng)
@@ -2127,7 +2091,7 @@ export function ProjectsTab({
                           setRoleActionSuccess(null);
                           setIsRoleModalOpen(true);
                         }}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-black/60 hover:text-[#111111] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#b8babf] hover:text-white transition-colors cursor-pointer"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                         <span>Quản lý vai trò</span>
@@ -2144,10 +2108,10 @@ export function ProjectsTab({
                           key={role}
                           type="button"
                           onClick={() => toggleRole(role)}
-                          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer select-none active:scale-98 ${
+                          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer select-none active:scale-[0.985] ${
                             isSelected
-                              ? 'bg-[#111111] text-white shadow-xs'
-                              : 'bg-white border border-black/12 text-black/75 hover:border-black hover:text-[#111111]'
+                              ? 'bg-[#0088ff] text-white '
+                              : 'bg-[#0f0f10] border border-white/10 text-white/80 hover:border-white/25 hover:text-white'
                           }`}
                         >
                           {isSelected && <Check className="w-3.5 h-3.5 text-white stroke-[2.5]" />}
@@ -2158,7 +2122,7 @@ export function ProjectsTab({
 
                     {/* Inline Add Custom Role Button / Form */}
                     {isAddingCustomRole ? (
-                      <div className="inline-flex items-center gap-1.5 bg-white p-1 rounded-xl border border-black/20 shadow-xs">
+                      <div className="inline-flex items-center gap-1.5 bg-[#0f0f10] p-1 rounded-xl border border-white/15 ">
                         <input
                           type="text"
                           autoFocus
@@ -2174,12 +2138,12 @@ export function ProjectsTab({
                               setCustomRoleInput('');
                             }
                           }}
-                          className="px-2.5 py-1 text-xs text-[#111111] font-medium bg-transparent focus:outline-none w-36 sm:w-44"
+                          className="px-2.5 py-1 text-xs text-white font-medium bg-transparent focus:outline-none w-36 sm:w-44"
                         />
                         <button
                           type="button"
                           onClick={handleAddCustomRole}
-                          className="p-1.5 rounded-lg bg-[#111111] hover:bg-black/85 text-white transition-colors cursor-pointer"
+                          className="p-1.5 rounded-lg bg-[#0088ff] hover:bg-[#2b9bff] text-white transition-colors cursor-pointer"
                           title="Lưu vai trò mới"
                         >
                           <Check className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -2190,7 +2154,7 @@ export function ProjectsTab({
                             setIsAddingCustomRole(false);
                             setCustomRoleInput('');
                           }}
-                          className="p-1.5 rounded-lg text-black/50 hover:text-black hover:bg-black/5 transition-colors cursor-pointer"
+                          className="p-1.5 rounded-lg text-[#888b91] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
                           title="Hủy"
                         >
                           <X className="w-3.5 h-3.5" />
@@ -2203,7 +2167,7 @@ export function ProjectsTab({
                           setIsAddingCustomRole(true);
                           setCustomRoleInput('');
                         }}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-dashed border-black/25 text-xs font-semibold text-black/60 hover:text-black hover:border-black/50 bg-white/60 hover:bg-white transition-all cursor-pointer active:scale-98"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-dashed border-white/25 text-xs font-semibold text-[#b8babf] hover:text-white hover:border-white/25 bg-[#0f0f10]/[0.06] hover:bg-[#0f0f10] transition-colors cursor-pointer active:scale-[0.985]"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Thêm vai trò</span>
@@ -2212,9 +2176,9 @@ export function ProjectsTab({
                   </div>
 
                   {/* Visual preview of formatted roles */}
-                  <div className="pt-1 text-[11px] text-black/55 flex items-center gap-1.5">
-                    <span className="text-black/40">Hiển thị thực tế:</span>
-                    <span className="font-semibold text-black/85">
+                  <div className="pt-1 text-[11px] text-[#888b91] flex items-center gap-1.5">
+                    <span className="text-white/45">Hiển thị thực tế:</span>
+                    <span className="font-semibold text-white/90">
                       {selectedRoles.length > 0
                         ? selectedRoles.join(' · ')
                         : 'Chưa có vai trò nào được chọn'}
@@ -2224,7 +2188,7 @@ export function ProjectsTab({
 
                 {/* Row 6: Agency Brief */}
                 <div className="space-y-1.5">
-                  <label className="block font-semibold text-[#111111]">Brief tóm tắt từ Agency</label>
+                  <label className="block font-semibold text-white">Brief tóm tắt từ Agency</label>
                   <textarea
                     rows={3}
                     value={editingProject.agencyBrief}
@@ -2232,13 +2196,179 @@ export function ProjectsTab({
                       setEditingProject({ ...editingProject, agencyBrief: e.target.value })
                     }
                     placeholder="Mô tả ngắn gọn yêu cầu và kết quả bàn giao của dự án..."
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#F9F9FB] border border-black/10 text-sm text-[#111111] leading-relaxed focus:bg-white focus:outline-none focus:border-[#111111] focus:ring-2 focus:ring-black/5 transition-all"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#1c1d1f] border border-white/10 text-sm text-white leading-relaxed focus:bg-[#0f0f10] focus:outline-none focus:border-[#0088ff] focus:ring-2 focus:ring-white/10 transition-colors"
                   />
+                </div>
+
+                {/* Row 6b: Case study */}
+                <div className="space-y-4 border-t border-white/10 pt-5">
+                  <div>
+                    <h4 className="text-xs font-medium text-white">
+                      Case study
+                    </h4>
+                    <p className="mt-1 text-[11px] leading-relaxed text-[#888b91]">
+                      Điền các mục dưới đây để dự án hiển thị như một case study (Thử thách → Cách
+                      làm → Kết quả + chỉ số). Mục nào để trống sẽ ẩn trên web. Chỉ điền số liệu
+                      thật.
+                    </p>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="block font-semibold text-white">
+                      Thời gian thực hiện
+                    </label>
+                    <input
+                      type="text"
+                      value={editingProject.turnaroundTime || ''}
+                      onChange={(e) =>
+                        setEditingProject({ ...editingProject, turnaroundTime: e.target.value })
+                      }
+                      placeholder="VD: 3 tuần · 2 buổi quay"
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-[#1c1d1f] border border-white/10 text-sm text-white focus:bg-[#0f0f10] focus:outline-none focus:border-[#0088ff] focus:ring-2 focus:ring-white/10 transition-colors"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="block font-semibold text-white">
+                      Thử thách / bối cảnh
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={editingProject.challenge || ''}
+                      onChange={(e) =>
+                        setEditingProject({ ...editingProject, challenge: e.target.value })
+                      }
+                      placeholder="Khách cần gì, ràng buộc gì (deadline, ngân sách, kênh đăng, phong cách...)?"
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-[#1c1d1f] border border-white/10 text-sm text-white leading-relaxed focus:bg-[#0f0f10] focus:outline-none focus:border-[#0088ff] focus:ring-2 focus:ring-white/10 transition-colors"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="block font-semibold text-white">Cách làm</label>
+                    <textarea
+                      rows={3}
+                      value={editingProject.approach || ''}
+                      onChange={(e) =>
+                        setEditingProject({ ...editingProject, approach: e.target.value })
+                      }
+                      placeholder="Vai trò của bạn, hướng triển khai, cách xử lý ràng buộc..."
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-[#1c1d1f] border border-white/10 text-sm text-white leading-relaxed focus:bg-[#0f0f10] focus:outline-none focus:border-[#0088ff] focus:ring-2 focus:ring-white/10 transition-colors"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="block font-semibold text-white">Kết quả</label>
+                    <textarea
+                      rows={3}
+                      value={editingProject.result || ''}
+                      onChange={(e) =>
+                        setEditingProject({ ...editingProject, result: e.target.value })
+                      }
+                      placeholder="Kết quả thực tế: số liệu, phản hồi khách hàng, sản phẩm bàn giao..."
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-[#1c1d1f] border border-white/10 text-sm text-white leading-relaxed focus:bg-[#0f0f10] focus:outline-none focus:border-[#0088ff] focus:ring-2 focus:ring-white/10 transition-colors"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="block font-semibold text-white">
+                      Chỉ số kết quả (mỗi dòng: Nhãn | Giá trị | Ghi chú)
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={(editingProject.metrics || [])
+                        .map((m) =>
+                          [m.label, m.value, m.note]
+                            .filter((part) => (part || '').trim().length > 0)
+                            .join(' | ')
+                        )
+                        .join('\n')}
+                      onChange={(e) => {
+                        const metrics = e.target.value
+                          .split('\n')
+                          .map((line) => line.trim())
+                          .filter(Boolean)
+                          .map((line) => {
+                            const [label = '', value = '', ...rest] = line
+                              .split('|')
+                              .map((part) => part.trim());
+                            return { label, value, note: rest.join(' | ').trim() };
+                          })
+                          .filter((m) => m.label && m.value);
+                        setEditingProject({ ...editingProject, metrics });
+                      }}
+                      placeholder={'Views | 1.2M | 30 ngày đầu\nCTR | 3.4% | so với benchmark 1.8%\nĐơn hàng | 86 | từ link bio'}
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-[#1c1d1f] border border-white/10 text-xs font-mono text-white leading-relaxed focus:bg-[#0f0f10] focus:outline-none focus:border-[#0088ff] focus:ring-2 focus:ring-white/10 transition-colors"
+                    />
+                    <p className="text-[11px] text-[#888b91]">
+                      Tối đa 4 chỉ số được hiển thị. Dòng thiếu Nhãn hoặc Giá trị sẽ bị bỏ qua.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <label className="block font-semibold text-white">
+                        Feedback khách hàng (trích dẫn)
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={editingProject.testimonial?.quote || ''}
+                        onChange={(e) =>
+                          setEditingProject({
+                            ...editingProject,
+                            testimonial: {
+                              ...(editingProject.testimonial || { quote: '', author: '', role: '' }),
+                              quote: e.target.value,
+                            },
+                          })
+                        }
+                        placeholder="Câu nói thật của khách hàng về dự án..."
+                        className="w-full px-3.5 py-2.5 rounded-lg bg-[#1c1d1f] border border-white/10 text-sm text-white leading-relaxed focus:bg-[#0f0f10] focus:outline-none focus:border-[#0088ff] focus:ring-2 focus:ring-white/10 transition-colors"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="block font-semibold text-white">Người nói</label>
+                      <input
+                        type="text"
+                        value={editingProject.testimonial?.author || ''}
+                        onChange={(e) =>
+                          setEditingProject({
+                            ...editingProject,
+                            testimonial: {
+                              ...(editingProject.testimonial || { quote: '', author: '', role: '' }),
+                              author: e.target.value,
+                            },
+                          })
+                        }
+                        placeholder="VD: Chị Ngọc — Brand Manager"
+                        className="w-full px-3.5 py-2.5 rounded-lg bg-[#1c1d1f] border border-white/10 text-sm text-white focus:bg-[#0f0f10] focus:outline-none focus:border-[#0088ff] focus:ring-2 focus:ring-white/10 transition-colors"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="block font-semibold text-white">
+                        Vai trò / Công ty
+                      </label>
+                      <input
+                        type="text"
+                        value={editingProject.testimonial?.role || ''}
+                        onChange={(e) =>
+                          setEditingProject({
+                            ...editingProject,
+                            testimonial: {
+                              ...(editingProject.testimonial || { quote: '', author: '', role: '' }),
+                              role: e.target.value,
+                            },
+                          })
+                        }
+                        placeholder="VD: Marketing Manager, Lotus Wedding House"
+                        className="w-full px-3.5 py-2.5 rounded-lg bg-[#1c1d1f] border border-white/10 text-sm text-white focus:bg-[#0f0f10] focus:outline-none focus:border-[#0088ff] focus:ring-2 focus:ring-white/10 transition-colors"
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 {/* Row 7: Gallery Still Frames (cho dự án dùng frame hình đẹp) */}
                 <div className="space-y-1.5">
-                  <label className="block font-semibold text-[#111111]">
+                  <label className="block font-semibold text-white">
                     Bộ ảnh Frame phụ (mỗi dòng 1 link ảnh — dùng trong Hồ sơ dự án)
                   </label>
                   <textarea
@@ -2252,23 +2382,23 @@ export function ProjectsTab({
                       setEditingProject({ ...editingProject, galleryImages: lines });
                     }}
                     placeholder="/media/uploads/.../frame-1.webp&#10;/media/uploads/.../frame-2.webp"
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#F9F9FB] border border-black/10 text-xs font-mono text-[#111111] leading-relaxed focus:bg-white focus:outline-none focus:border-[#111111] focus:ring-2 focus:ring-black/5 transition-all"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#1c1d1f] border border-white/10 text-xs font-mono text-white leading-relaxed focus:bg-[#0f0f10] focus:outline-none focus:border-[#0088ff] focus:ring-2 focus:ring-white/10 transition-colors"
                   />
                 </div>
               </div>
 
               {/* Footer: Pinned at bottom */}
-              <div className="shrink-0 border-t border-black/[0.07] px-6 py-4 bg-[#F9F9FB] flex items-center justify-end gap-3">
+              <div className="shrink-0 border-t border-white/10 px-6 py-4 bg-[#1c1d1f] flex items-center justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setEditingProject(null)}
-                  className="px-4 py-2 rounded-xl border border-black/10 bg-white hover:bg-black/5 text-xs font-semibold text-[#555555] transition-colors cursor-pointer"
+                  className="btn-secondary !h-10"
                 >
                   Hủy bỏ
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2 rounded-xl bg-[#111111] hover:bg-black/85 text-white text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-98"
+                  className="btn-primary btn-primary--compact"
                 >
                   {isCreatingNew ? 'Thêm vào danh sách' : 'Cập nhật dự án'}
                 </button>
@@ -2280,22 +2410,22 @@ export function ProjectsTab({
 
       {/* MODAL: QUẢN LÝ PHÂN LOẠI DANH MỤC (CATEGORY MANAGEMENT) */}
       {isCategoryModalOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-[60] flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl border border-black/[0.07] shadow-2xl max-w-lg w-full overflow-hidden flex flex-col max-h-[85vh]">
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-xs z-[60] flex items-center justify-center p-4 sm:p-6">
+          <div className="bg-[#0f0f10] rounded-[20px] border border-white/10 shadow-[0_24px_64px_rgba(0,0,0,0.65)] max-w-lg w-full overflow-hidden flex flex-col max-h-[85vh]">
             {/* Header: Pinned at top */}
-            <div className="shrink-0 bg-white border-b border-black/[0.07] px-6 py-4 flex items-center justify-between">
+            <div className="shrink-0 bg-[#0f0f10] border-b border-white/10 px-6 py-4 flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold tracking-wider text-[#111111] uppercase">
-                  QUẢN LÝ PHÂN LOẠI DANH MỤC
+                <h3 className="text-base font-semibold text-white">
+                  Quản lý phân loại danh mục
                 </h3>
-                <p className="text-[11px] text-black/50 mt-0.5">
-                  Tự động đồng bộ với bộ lọc trang chủ và danh sách dự án.
+                <p className="text-xs text-[#888b91] mt-0.5">
+                  Đồng bộ với bộ lọc trên trang chủ và danh sách dự án.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleCloseCategoryModal}
-                className="w-8 h-8 rounded-full border border-black/10 flex items-center justify-center text-black/60 hover:text-black hover:bg-black/5 transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center text-[#b8babf] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2305,13 +2435,13 @@ export function ProjectsTab({
             <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
               {/* Alert Feedback Banners */}
               {categoryActionSuccess && (
-                <div className="flex items-center gap-2 text-xs bg-emerald-50 text-emerald-800 p-3 rounded-xl border border-emerald-200">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <div className="flex items-center gap-2 text-xs bg-[#4ade80]/10 text-[#4ade80] p-3 rounded-xl border border-[#4ade80]/25">
+                  <CheckCircle2 className="w-4 h-4 text-[#4ade80] shrink-0" />
                   <span className="flex-1">{categoryActionSuccess}</span>
                   <button
                     type="button"
                     onClick={() => setCategoryActionSuccess(null)}
-                    className="text-emerald-700 hover:text-emerald-900 cursor-pointer"
+                    className="text-[#4ade80] hover:text-[#4ade80] cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -2319,13 +2449,13 @@ export function ProjectsTab({
               )}
 
               {categoryActionError && (
-                <div className="flex items-center gap-2 text-xs bg-amber-50 text-amber-800 p-3 rounded-xl border border-amber-200">
-                  <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                <div className="flex items-center gap-2 text-xs bg-[#fbbf24]/10 text-[#fbbf24] p-3 rounded-xl border border-[#fbbf24]/30">
+                  <AlertCircle className="w-4 h-4 text-[#fbbf24] shrink-0" />
                   <span className="flex-1">{categoryActionError}</span>
                   <button
                     type="button"
                     onClick={() => setCategoryActionError(null)}
-                    className="text-amber-700 hover:text-amber-900 cursor-pointer"
+                    className="text-[#fbbf24] hover:text-[#fbbf24] cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -2333,12 +2463,12 @@ export function ProjectsTab({
               )}
 
               {/* Add New Category Box */}
-              <div className="bg-[#F9F9FB] p-4 rounded-xl border border-black/[0.07] space-y-3 shadow-2xs">
+              <div className="bg-[#1c1d1f] p-4 rounded-xl border border-white/10 space-y-3 ">
                 <div className="flex items-center justify-between">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-black/70">
+                  <label className="block text-xs font-medium text-white/80">
                     Thêm phân loại mới
                   </label>
-                  <span className="text-[11px] text-black/40">
+                  <span className="text-[11px] text-white/45">
                     Kèm thuật ngữ sản xuất chuyên ngành
                   </span>
                 </div>
@@ -2351,7 +2481,7 @@ export function ProjectsTab({
                       if (categoryActionError) setCategoryActionError(null);
                     }}
                     placeholder="Tên danh mục (VD: Documentary, 3D Animation, Music Video...)"
-                    className="w-full px-3.5 py-2 rounded-lg bg-white border border-black/10 text-xs text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-2 focus:ring-black/5 transition-all font-semibold"
+                    className="w-full px-3.5 py-2 rounded-lg bg-[#0f0f10] border border-white/10 text-xs text-white focus:outline-none focus:border-[#0088ff] focus:ring-2 focus:ring-white/10 transition-colors font-semibold"
                   />
                   <div className="flex items-center gap-2">
                     <input
@@ -2368,12 +2498,12 @@ export function ProjectsTab({
                         }
                       }}
                       placeholder="Mô tả phụ chuyên ngành (để trống nếu muốn ẩn dấu —)"
-                      className="flex-1 px-3.5 py-2 rounded-lg bg-white border border-black/10 text-xs text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-2 focus:ring-black/5 transition-all"
+                      className="flex-1 px-3.5 py-2 rounded-lg bg-[#0f0f10] border border-white/10 text-xs text-white focus:outline-none focus:border-[#0088ff] focus:ring-2 focus:ring-white/10 transition-colors"
                     />
                     <button
                       type="button"
                       onClick={handleAddCategory}
-                      className="px-4 py-2 bg-[#111111] hover:bg-black/85 text-white rounded-lg text-xs font-semibold shrink-0 flex items-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-98"
+                      className="px-4 py-2 bg-[#0088ff] hover:bg-[#2b9bff] text-white rounded-lg text-xs font-semibold shrink-0 flex items-center gap-1.5 transition-colors cursor-pointer active:scale-[0.985]"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Thêm</span>
@@ -2385,10 +2515,10 @@ export function ProjectsTab({
               {/* Existing Categories List */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-black/60">
+                  <h4 className="text-xs font-medium text-[#b8babf]">
                     Danh sách phân loại ({categories.length})
                   </h4>
-                  <span className="text-[11px] text-black/40">
+                  <span className="text-[11px] text-white/45">
                     Thứ tự hiển thị & mô tả phụ trên trang chủ
                   </span>
                 </div>
@@ -2405,7 +2535,7 @@ export function ProjectsTab({
                     return (
                       <div
                         key={cat}
-                        className="bg-[#F9F9FB] rounded-xl border border-black/[0.07] p-3 sm:p-3.5 space-y-2.5 shadow-2xs"
+                        className="bg-[#1c1d1f] rounded-xl border border-white/10 p-3 sm:p-3.5 space-y-2.5 "
                       >
                         {/* Renaming Mode */}
                         {isRenaming ? (
@@ -2426,12 +2556,12 @@ export function ProjectsTab({
                                     setRenamingCategory(null);
                                   }
                                 }}
-                                className="flex-1 px-3 py-1.5 rounded-lg bg-[#F7F6F2] border border-black/20 text-xs text-[#111111] font-semibold focus:outline-none focus:border-[#111111]"
+                                className="flex-1 px-3 py-1.5 rounded-lg bg-[#1c1d1f] border border-white/15 text-xs text-white font-semibold focus:outline-none focus:border-[#0088ff]"
                               />
                               <button
                                 type="button"
                                 onClick={() => handleRenameCategory(cat, renamingCategory.newName)}
-                                className="px-3 py-1.5 bg-[#111111] hover:bg-black/85 text-white rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors"
+                                className="px-3 py-1.5 bg-[#0088ff] hover:bg-[#2b9bff] text-white rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors"
                               >
                                 <Check className="w-3 h-3" />
                                 <span>Lưu</span>
@@ -2439,26 +2569,26 @@ export function ProjectsTab({
                               <button
                                 type="button"
                                 onClick={() => setRenamingCategory(null)}
-                                className="px-3 py-1.5 border border-black/10 hover:bg-black/5 text-[#555555] rounded-lg text-xs font-semibold cursor-pointer transition-colors"
+                                className="px-3 py-1.5 border border-white/10 hover:bg-white/10 text-[#b8babf] rounded-lg text-xs font-semibold cursor-pointer transition-colors"
                               >
                                 Hủy
                               </button>
                             </div>
-                            <p className="text-[11px] text-amber-700 bg-amber-50/60 p-2 rounded-lg border border-amber-200/60">
+                            <p className="text-[11px] text-[#fbbf24] bg-[#fbbf24]/10 p-2 rounded-lg border border-[#fbbf24]/30">
                               ℹ Tự động đổi tên và cập nhật phân loại này cho toàn bộ dự án hiện hữu.
                             </p>
                           </div>
                         ) : isDeleting ? (
                           /* Delete Confirmation Mode */
-                          <div className="space-y-2.5 bg-red-50/70 p-3 rounded-lg border border-red-200/80">
-                            <div className="text-xs text-red-900 leading-relaxed font-medium">
+                          <div className="space-y-2.5 bg-[#ff8a8a]/10 p-3 rounded-lg border border-[#ff8a8a]/30">
+                            <div className="text-xs text-[#ff8a8a] leading-relaxed font-medium">
                               Xác nhận xóa danh mục "<strong>{cat}</strong>" khỏi hệ thống?
                             </div>
                             <div className="flex items-center gap-2 justify-end">
                               <button
                                 type="button"
                                 onClick={() => setDeletingCategory(null)}
-                                className="px-3 py-1.5 border border-black/10 hover:bg-white text-xs font-semibold text-[#555555] rounded-lg cursor-pointer transition-colors"
+                                className="px-3 py-1.5 border border-white/10 hover:bg-[#0f0f10] text-xs font-semibold text-[#b8babf] rounded-lg cursor-pointer transition-colors"
                               >
                                 Hủy bỏ
                               </button>
@@ -2477,15 +2607,15 @@ export function ProjectsTab({
                             <div className="flex items-center justify-between gap-3">
                               <div className="flex items-center gap-2 min-w-0">
                                 {/* Reorder Up / Down Controls */}
-                                <div className="flex items-center gap-0.5 shrink-0 bg-[#F7F6F2] p-0.5 rounded-lg border border-black/8">
+                                <div className="flex items-center gap-0.5 shrink-0 bg-[#1c1d1f] p-0.5 rounded-lg border border-white/10">
                                   <button
                                     type="button"
                                     disabled={catIdx === 0}
                                     onClick={() => handleMoveCategory(catIdx, 'up')}
                                     className={`p-1 rounded-md transition-colors ${
                                       catIdx === 0
-                                        ? 'text-black/15 cursor-not-allowed'
-                                        : 'text-black/60 hover:text-black hover:bg-black/5 cursor-pointer'
+                                        ? 'text-white/30 cursor-not-allowed'
+                                        : 'text-[#b8babf] hover:text-white hover:bg-white/10 cursor-pointer'
                                     }`}
                                     title={catIdx === 0 ? 'Đang ở đầu danh sách' : 'Di chuyển lên'}
                                     aria-label={`Di chuyển danh mục ${cat} lên`}
@@ -2498,8 +2628,8 @@ export function ProjectsTab({
                                     onClick={() => handleMoveCategory(catIdx, 'down')}
                                     className={`p-1 rounded-md transition-colors ${
                                       catIdx === categories.length - 1
-                                        ? 'text-black/15 cursor-not-allowed'
-                                        : 'text-black/60 hover:text-black hover:bg-black/5 cursor-pointer'
+                                        ? 'text-white/30 cursor-not-allowed'
+                                        : 'text-[#b8babf] hover:text-white hover:bg-white/10 cursor-pointer'
                                     }`}
                                     title={catIdx === categories.length - 1 ? 'Đang ở cuối danh sách' : 'Di chuyển xuống'}
                                     aria-label={`Di chuyển danh mục ${cat} xuống`}
@@ -2508,10 +2638,10 @@ export function ProjectsTab({
                                   </button>
                                 </div>
 
-                                <span className="font-semibold text-xs text-[#111111] truncate">
+                                <span className="font-semibold text-xs text-white truncate">
                                   {cat}
                                 </span>
-                                <span className="text-[10px] px-2 py-0.5 rounded-full bg-black/5 text-black/60 font-medium shrink-0">
+                                <span className="text-xs px-2 py-0.5 rounded-full bg-[#1c1d1f] text-[#b8babf] font-medium shrink-0">
                                   {projectCount} dự án
                                 </span>
                               </div>
@@ -2525,7 +2655,7 @@ export function ProjectsTab({
                                     setCategoryActionError(null);
                                     setCategoryActionSuccess(null);
                                   }}
-                                  className="p-1.5 text-black/50 hover:text-black hover:bg-black/5 rounded-md transition-colors cursor-pointer"
+                                  className="p-1.5 text-[#888b91] hover:text-white hover:bg-white/10 rounded-md transition-colors cursor-pointer"
                                   title="Đổi tên danh mục"
                                 >
                                   <Edit2 className="w-3.5 h-3.5" />
@@ -2534,7 +2664,7 @@ export function ProjectsTab({
                                   <button
                                     type="button"
                                     disabled
-                                    className="p-1.5 text-black/30 opacity-30 cursor-not-allowed rounded-md transition-colors"
+                                    className="p-1.5 text-white/30 opacity-30 cursor-not-allowed rounded-md transition-colors"
                                     title="Cần chuyển hết dự án sang mục khác trước khi xóa"
                                     aria-label={`Không thể xóa danh mục ${cat} vì đang có ${projectCount} dự án`}
                                   >
@@ -2553,7 +2683,7 @@ export function ProjectsTab({
                                       setCategoryActionError(null);
                                       setCategoryActionSuccess(null);
                                     }}
-                                    className="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-md transition-colors cursor-pointer"
+                                    className="p-1.5 text-red-500 hover:text-[#ff8a8a] hover:bg-[#ff8a8a]/18 rounded-md transition-colors cursor-pointer"
                                     title="Xóa danh mục"
                                     aria-label={`Xóa danh mục ${cat}`}
                                   >
@@ -2564,27 +2694,16 @@ export function ProjectsTab({
                             </div>
 
                             {/* Subtitle Customization Input */}
-                            <div className="pt-2 border-t border-black/[0.06] space-y-1.5">
-                              <div className="flex items-center justify-between gap-2">
-                                <label className="text-[10px] font-bold uppercase tracking-wider text-black/50">
-                                  Mô tả phụ hạng mục
-                                </label>
-                                <span className="text-[10px] text-black/40 font-medium truncate max-w-[260px]">
-                                  {activeSubtitle?.trim() ? (
-                                    <span className="text-emerald-700 font-semibold">
-                                      Hiển thị: — {activeSubtitle.trim()}
-                                    </span>
-                                  ) : (
-                                    <span className="text-amber-700 font-semibold">(Để trống: Ẩn dấu —)</span>
-                                  )}
-                                </span>
-                              </div>
+                            <div className="pt-2 border-t border-white/10 space-y-1.5">
+                              <label className="block text-xs font-medium text-[#888b91]">
+                                Mô tả phụ hạng mục
+                              </label>
                               <input
                                 type="text"
                                 value={activeSubtitle}
                                 onChange={(e) => handleUpdateSubtitle(cat, e.target.value)}
-                                placeholder="Nhập thuật ngữ chuyên ngành (để trống nếu muốn ẩn dấu —)"
-                                className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-black/15 text-xs text-[#111111] placeholder:text-black/35 focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] transition-all font-normal"
+                                placeholder="Nhập mô tả ngắn cho danh mục này..."
+                                className="w-full h-9 px-3 rounded-[9px] bg-[#1c1d1f] border border-white/15 text-xs text-white placeholder:text-[#888b91] focus:outline-none focus:border-[#0088ff] transition-colors"
                               />
                             </div>
                           </div>
@@ -2597,14 +2716,14 @@ export function ProjectsTab({
             </div>
 
             {/* Footer: Pinned at bottom */}
-            <div className="shrink-0 bg-white border-t border-black/[0.07] px-6 py-3.5 flex items-center justify-between">
-              <span className="text-[11px] text-black/45 hidden sm:inline">
+            <div className="shrink-0 bg-[#0f0f10] border-t border-white/10 px-6 py-3.5 flex items-center justify-between">
+              <span className="text-[11px] text-[#888b91] hidden sm:inline">
                 Nhấn <strong>Lưu thay đổi</strong> ở thanh trên cùng để lưu lên D1.
               </span>
               <button
                 type="button"
                 onClick={handleCloseCategoryModal}
-                className="w-full sm:w-auto px-5 py-2 bg-[#111111] hover:bg-black/85 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-98"
+                className="btn-primary btn-primary--compact w-full sm:w-auto"
               >
                 Hoàn tất
               </button>
@@ -2615,22 +2734,22 @@ export function ProjectsTab({
 
       {/* MODAL: QUẢN LÝ THẺ VAI TRÒ (ROLE MANAGEMENT) */}
       {isRoleModalOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-[60] flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl border border-black/[0.07] shadow-2xl max-w-lg w-full overflow-hidden flex flex-col max-h-[85vh]">
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-xs z-[60] flex items-center justify-center p-4 sm:p-6">
+          <div className="bg-[#0f0f10] rounded-[20px] border border-white/10 shadow-[0_24px_64px_rgba(0,0,0,0.65)] max-w-lg w-full overflow-hidden flex flex-col max-h-[85vh]">
             {/* Header: Pinned at top */}
-            <div className="shrink-0 bg-white border-b border-black/[0.07] px-6 py-4 flex items-center justify-between">
+            <div className="shrink-0 bg-[#0f0f10] border-b border-white/10 px-6 py-4 flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold tracking-wider text-[#111111] uppercase">
-                  QUẢN LÝ THẺ VAI TRÒ
+                <h3 className="text-base font-semibold text-white">
+                  Quản lý thẻ vai trò
                 </h3>
-                <p className="text-[11px] text-black/50 mt-0.5">
-                  Tự động đồng bộ với danh sách vai trò dự án và Cloudflare D1.
+                <p className="text-xs text-[#888b91] mt-0.5">
+                  Đồng bộ với danh sách vai trò của từng dự án.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleCloseRoleModal}
-                className="w-8 h-8 rounded-full border border-black/10 flex items-center justify-center text-black/60 hover:text-black hover:bg-black/5 transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center text-[#b8babf] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2640,13 +2759,13 @@ export function ProjectsTab({
             <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
               {/* Alert Feedback Banners */}
               {roleActionSuccess && (
-                <div className="flex items-center gap-2 text-xs bg-emerald-50 text-emerald-800 p-3 rounded-xl border border-emerald-200">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <div className="flex items-center gap-2 text-xs bg-[#4ade80]/10 text-[#4ade80] p-3 rounded-xl border border-[#4ade80]/25">
+                  <CheckCircle2 className="w-4 h-4 text-[#4ade80] shrink-0" />
                   <span className="flex-1">{roleActionSuccess}</span>
                   <button
                     type="button"
                     onClick={() => setRoleActionSuccess(null)}
-                    className="text-emerald-700 hover:text-emerald-900 cursor-pointer"
+                    className="text-[#4ade80] hover:text-[#4ade80] cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -2654,13 +2773,13 @@ export function ProjectsTab({
               )}
 
               {roleActionError && (
-                <div className="flex items-center gap-2 text-xs bg-amber-50 text-amber-800 p-3 rounded-xl border border-amber-200">
-                  <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                <div className="flex items-center gap-2 text-xs bg-[#fbbf24]/10 text-[#fbbf24] p-3 rounded-xl border border-[#fbbf24]/30">
+                  <AlertCircle className="w-4 h-4 text-[#fbbf24] shrink-0" />
                   <span className="flex-1">{roleActionError}</span>
                   <button
                     type="button"
                     onClick={() => setRoleActionError(null)}
-                    className="text-amber-700 hover:text-amber-900 cursor-pointer"
+                    className="text-[#fbbf24] hover:text-[#fbbf24] cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -2668,8 +2787,8 @@ export function ProjectsTab({
               )}
 
               {/* Add New Role Box */}
-              <div className="bg-[#F9F9FB] p-4 rounded-xl border border-black/[0.07] space-y-2.5 shadow-2xs">
-                <label className="block text-xs font-semibold text-[#111111]">
+              <div className="bg-[#1c1d1f] p-4 rounded-xl border border-white/10 space-y-2.5 ">
+                <label className="block text-xs font-semibold text-white">
                   Thêm vai trò mới
                 </label>
                 <div className="flex items-center gap-2">
@@ -2687,12 +2806,12 @@ export function ProjectsTab({
                       }
                     }}
                     placeholder="VD: Đạo diễn hình ảnh, Drone Operator, Colorist..."
-                    className="flex-1 px-3.5 py-2 rounded-lg bg-white border border-black/10 text-xs text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-2 focus:ring-black/5 transition-all"
+                    className="flex-1 px-3.5 py-2 rounded-lg bg-[#0f0f10] border border-white/10 text-xs text-white focus:outline-none focus:border-[#0088ff] focus:ring-2 focus:ring-white/10 transition-colors"
                   />
                   <button
                     type="button"
                     onClick={handleAddRole}
-                    className="px-4 py-2 bg-[#111111] hover:bg-black/85 text-white rounded-lg text-xs font-semibold shrink-0 flex items-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-98"
+                    className="px-4 py-2 bg-[#0088ff] hover:bg-[#2b9bff] text-white rounded-lg text-xs font-semibold shrink-0 flex items-center gap-1.5 transition-colors cursor-pointer active:scale-[0.985]"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Thêm</span>
@@ -2703,10 +2822,10 @@ export function ProjectsTab({
               {/* Existing Roles List */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-black/60">
+                  <h4 className="text-xs font-medium text-[#b8babf]">
                     Danh sách vai trò ({availableRoles.length})
                   </h4>
-                  <span className="text-[11px] text-black/40">
+                  <span className="text-[11px] text-white/45">
                     Thứ tự hiển thị trong modal chỉnh sửa
                   </span>
                 </div>
@@ -2722,7 +2841,7 @@ export function ProjectsTab({
                     return (
                       <div
                         key={role}
-                        className="bg-[#F9F9FB] rounded-xl border border-black/[0.07] p-3 sm:p-3.5 space-y-2.5 shadow-2xs"
+                        className="bg-[#1c1d1f] rounded-xl border border-white/10 p-3 sm:p-3.5 space-y-2.5 "
                       >
                         {/* Renaming Mode */}
                         {isRenaming ? (
@@ -2743,12 +2862,12 @@ export function ProjectsTab({
                                     setRenamingRole(null);
                                   }
                                 }}
-                                className="flex-1 px-3 py-1.5 rounded-lg bg-[#F7F6F2] border border-black/20 text-xs text-[#111111] font-semibold focus:outline-none focus:border-[#111111]"
+                                className="flex-1 px-3 py-1.5 rounded-lg bg-[#1c1d1f] border border-white/15 text-xs text-white font-semibold focus:outline-none focus:border-[#0088ff]"
                               />
                               <button
                                 type="button"
                                 onClick={() => handleRenameRole(role, renamingRole.newName)}
-                                className="px-3 py-1.5 bg-[#111111] hover:bg-black/85 text-white rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors"
+                                className="px-3 py-1.5 bg-[#0088ff] hover:bg-[#2b9bff] text-white rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors"
                               >
                                 <Check className="w-3 h-3" />
                                 <span>Lưu</span>
@@ -2756,26 +2875,26 @@ export function ProjectsTab({
                               <button
                                 type="button"
                                 onClick={() => setRenamingRole(null)}
-                                className="px-3 py-1.5 border border-black/10 hover:bg-black/5 text-[#555555] rounded-lg text-xs font-semibold cursor-pointer transition-colors"
+                                className="px-3 py-1.5 border border-white/10 hover:bg-white/10 text-[#b8babf] rounded-lg text-xs font-semibold cursor-pointer transition-colors"
                               >
                                 Hủy
                               </button>
                             </div>
-                            <p className="text-[11px] text-amber-700 bg-amber-50/60 p-2 rounded-lg border border-amber-200/60">
+                            <p className="text-[11px] text-[#fbbf24] bg-[#fbbf24]/10 p-2 rounded-lg border border-[#fbbf24]/30">
                               ℹ Tự động đổi tên và cập nhật vai trò này cho toàn bộ dự án đang sử dụng.
                             </p>
                           </div>
                         ) : isDeleting ? (
                           /* Delete Confirmation Mode */
-                          <div className="space-y-2.5 bg-red-50/70 p-3 rounded-lg border border-red-200/80">
-                            <div className="text-xs text-red-900 leading-relaxed font-medium">
+                          <div className="space-y-2.5 bg-[#ff8a8a]/10 p-3 rounded-lg border border-[#ff8a8a]/30">
+                            <div className="text-xs text-[#ff8a8a] leading-relaxed font-medium">
                               Xác nhận xóa vai trò "<strong>{role}</strong>" khỏi danh sách gợi ý?
                             </div>
                             <div className="flex items-center gap-2 justify-end">
                               <button
                                 type="button"
                                 onClick={() => setDeletingRole(null)}
-                                className="px-3 py-1.5 border border-black/10 hover:bg-white text-xs font-semibold text-[#555555] rounded-lg cursor-pointer transition-colors"
+                                className="px-3 py-1.5 border border-white/10 hover:bg-[#0f0f10] text-xs font-semibold text-[#b8babf] rounded-lg cursor-pointer transition-colors"
                               >
                                 Hủy bỏ
                               </button>
@@ -2800,8 +2919,8 @@ export function ProjectsTab({
                                   onClick={() => handleMoveRole(roleIdx, 'up')}
                                   className={`p-1 rounded-md transition-colors ${
                                     roleIdx === 0
-                                      ? 'text-black/15 cursor-not-allowed'
-                                      : 'text-black/60 hover:text-black hover:bg-black/5 cursor-pointer'
+                                      ? 'text-white/30 cursor-not-allowed'
+                                      : 'text-[#b8babf] hover:text-white hover:bg-white/10 cursor-pointer'
                                   }`}
                                   title={roleIdx === 0 ? 'Đang ở đầu danh sách' : 'Di chuyển lên'}
                                   aria-label={`Di chuyển vai trò ${role} lên`}
@@ -2814,8 +2933,8 @@ export function ProjectsTab({
                                   onClick={() => handleMoveRole(roleIdx, 'down')}
                                   className={`p-1 rounded-md transition-colors ${
                                     roleIdx === availableRoles.length - 1
-                                      ? 'text-black/15 cursor-not-allowed'
-                                      : 'text-black/60 hover:text-black hover:bg-black/5 cursor-pointer'
+                                      ? 'text-white/30 cursor-not-allowed'
+                                      : 'text-[#b8babf] hover:text-white hover:bg-white/10 cursor-pointer'
                                   }`}
                                   title={roleIdx === availableRoles.length - 1 ? 'Đang ở cuối danh sách' : 'Di chuyển xuống'}
                                   aria-label={`Di chuyển vai trò ${role} xuống`}
@@ -2824,10 +2943,10 @@ export function ProjectsTab({
                                 </button>
                               </div>
 
-                              <span className="font-semibold text-xs text-[#111111] truncate">
+                              <span className="font-semibold text-xs text-white truncate">
                                 {role}
                               </span>
-                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-black/5 text-black/60 font-medium shrink-0">
+                              <span className="text-xs px-2 py-0.5 rounded-full bg-[#1c1d1f] text-[#b8babf] font-medium shrink-0">
                                 {projectCount} dự án
                               </span>
                             </div>
@@ -2841,7 +2960,7 @@ export function ProjectsTab({
                                   setRoleActionError(null);
                                   setRoleActionSuccess(null);
                                 }}
-                                className="p-1.5 text-black/50 hover:text-black hover:bg-black/5 rounded-md transition-colors cursor-pointer"
+                                className="p-1.5 text-[#888b91] hover:text-white hover:bg-white/10 rounded-md transition-colors cursor-pointer"
                                 title="Đổi tên vai trò"
                               >
                                 <Edit2 className="w-3.5 h-3.5" />
@@ -2850,7 +2969,7 @@ export function ProjectsTab({
                                 <button
                                   type="button"
                                   disabled
-                                  className="p-1.5 text-black/30 opacity-30 cursor-not-allowed rounded-md transition-colors"
+                                  className="p-1.5 text-white/30 opacity-30 cursor-not-allowed rounded-md transition-colors"
                                   title="Cần gỡ khỏi các dự án trước khi xóa vai trò này"
                                   aria-label={`Không thể xóa vai trò ${role} vì đang có ${projectCount} dự án sử dụng`}
                                 >
@@ -2869,7 +2988,7 @@ export function ProjectsTab({
                                     setRoleActionError(null);
                                     setRoleActionSuccess(null);
                                   }}
-                                  className="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-md transition-colors cursor-pointer"
+                                  className="p-1.5 text-red-500 hover:text-[#ff8a8a] hover:bg-[#ff8a8a]/18 rounded-md transition-colors cursor-pointer"
                                   title="Xóa vai trò"
                                   aria-label={`Xóa vai trò ${role}`}
                                 >
@@ -2887,14 +3006,14 @@ export function ProjectsTab({
             </div>
 
             {/* Footer: Pinned at bottom */}
-            <div className="shrink-0 bg-white border-t border-black/[0.07] px-6 py-3.5 flex items-center justify-between">
-              <span className="text-[11px] text-black/45 hidden sm:inline">
+            <div className="shrink-0 bg-[#0f0f10] border-t border-white/10 px-6 py-3.5 flex items-center justify-between">
+              <span className="text-[11px] text-[#888b91] hidden sm:inline">
                 Nhấn <strong>Lưu thay đổi</strong> ở thanh trên cùng để lưu lên D1.
               </span>
               <button
                 type="button"
                 onClick={handleCloseRoleModal}
-                className="w-full sm:w-auto px-5 py-2 bg-[#111111] hover:bg-black/85 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-98"
+                className="btn-primary btn-primary--compact w-full sm:w-auto"
               >
                 Hoàn tất
               </button>

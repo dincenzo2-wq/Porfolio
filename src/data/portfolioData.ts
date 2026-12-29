@@ -1,14 +1,14 @@
-import reelSaigonNeon from '../assets/images/reel_saigon_neon_1794581940924.jpg';
-import reelHighlandMist from '../assets/images/reel_highland_mist_1794581940559.jpg';
-import reelMonochromeStage from '../assets/images/reel_monochrome_stage_1794581942937.jpg';
-import reelDesertSilhouette from '../assets/images/reel_desert_silhouette_1794581941944.jpg';
-import projectAtelierGlass from '../assets/images/project_atelier_glass_1794581943445.jpg';
-import directorPortrait from '../assets/images/director_portrait_1794581943181.jpg';
-import frameCrimsonStage from '../assets/images/frame_crimson_stage_1794594695664.jpg';
-import frameDuskMotion from '../assets/images/frame_dusk_motion_1794594695412.jpg';
-import frameTwilightSmile from '../assets/images/frame_twilight_smile_1794594694410.jpg';
-import frameAmberProfile from '../assets/images/frame_amber_profile_1794594695410.jpg';
-import frameDoorwaySunbeam from '../assets/images/frame_doorway_sunbeam_1794594695283.jpg';
+﻿import reelSaigonNeon from '../assets/images/reel_saigon_neon_1794581940924.webp';
+import reelHighlandMist from '../assets/images/reel_highland_mist_1794581940559.webp';
+import reelMonochromeStage from '../assets/images/reel_monochrome_stage_1794581942937.webp';
+import reelDesertSilhouette from '../assets/images/reel_desert_silhouette_1794581941944.webp';
+import projectAtelierGlass from '../assets/images/project_atelier_glass_1794581943445.webp';
+import directorPortrait from '../assets/images/director_portrait_1794581943181.webp';
+import frameCrimsonStage from '../assets/images/frame_crimson_stage_1794594695664.webp';
+import frameDuskMotion from '../assets/images/frame_dusk_motion_1794594695412.webp';
+import frameTwilightSmile from '../assets/images/frame_twilight_smile_1794594694410.webp';
+import frameAmberProfile from '../assets/images/frame_amber_profile_1794594695410.webp';
+import frameDoorwaySunbeam from '../assets/images/frame_doorway_sunbeam_1794594695283.webp';
 
 import type {
   AgencyServiceItem,
@@ -26,12 +26,12 @@ export const ARTIST_PROFILE = {
   location: 'TP. Hồ Chí Minh',
   portraitUrl: directorPortrait,
   positioning:
-    'Chuyên quay phim và dựng phim thực chiến cho sự kiện, thương hiệu và nội dung mạng xã hội tại TP.HCM.',
+    'Quay và dựng phim cho sự kiện, thương hiệu và nội dung mạng xã hội tại TP.HCM.',
   bioDetail:
-    'Tập trung vào bố cục khung hình rõ ràng, nhịp dựng chắc tay và tiến độ bàn giao đúng hẹn. Nhận quay trực tiếp tại TP.HCM hoặc nhận source dựng từ xa (Remote) chuẩn ngang 16:9 và dọc 9:16.',
+    'Tập trung vào khung hình rõ ý, nhịp dựng chắc tay và bàn giao đúng hẹn. Nhận quay trực tiếp tại TP.HCM hoặc nhận source dựng từ xa (Remote).',
   email: 'dincenzo2@gmail.com',
-  phone: '[Số Zalo thực tế]',
-  zalo: '[Số Zalo thực tế]',
+  phone: '',
+  zalo: '',
   telegram: '@quocvinhfilm',
   behance: 'behance.net/quocvinhfilm',
   vimeo: 'vimeo.com/quocvinhfilm',
@@ -47,9 +47,9 @@ export const PROJECT_CATEGORIES: ProjectCategory[] = [
 
 export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   {
-    id: 'pepsi-summer',
-    title: 'Pepsi Electric Blue — Summer Launch',
-    clientOrAgency: 'Dentsu Redder · PepsiCo Vietnam',
+    id: 'commercial-sample',
+    title: 'Phim giới thiệu sản phẩm',
+    clientOrAgency: 'Thương hiệu',
     category: 'TVC',
     aspectRatio: '16:9',
     gridSpan: 'col-span-12 md:col-span-8',
@@ -60,12 +60,12 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     videoUrl: '/videos/dem-khong-ngu.mp4',
     galleryImages: [reelSaigonNeon, frameCrimsonStage, frameAmberProfile],
     agencyBrief:
-      'Quay và dựng video ra mắt dòng sản phẩm mới với nhịp cắt nhanh, tận dụng ánh sáng hiện trường hiện đại.',
+      'Quay và dựng video ra mắt sản phẩm, cắt nhịp gọn theo ánh sáng hiện trường.',
   },
   {
-    id: 'vinfast-vf7',
-    title: 'VinFast VF7 — Sắc Màu Đô Thị',
-    clientOrAgency: 'Havas Vietnam · VinFast',
+    id: 'social-vertical-sample-1',
+    title: 'Đô thị buổi chiều',
+    clientOrAgency: 'Video ngắn 9:16',
     category: 'Social 9:16',
     aspectRatio: '9:16',
     gridSpan: 'col-span-12 sm:col-span-6 md:col-span-4',
@@ -76,12 +76,12 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     videoUrl: '/videos/chuyen-xe-cuoi-ngay.mp4',
     galleryImages: [reelDesertSilhouette, frameDuskMotion, frameDoorwaySunbeam],
     agencyBrief:
-      'Dựng video ngắn chuẩn tỷ lệ 9:16 tối ưu cho TikTok và Reels, nhấn mạnh nhịp chuyển cảnh mượt và thông điệp rõ ràng.',
+      'Dựng video dọc cho TikTok và Reels, giữ nhịp chuyển cảnh gọn.',
   },
   {
-    id: 'genz-street-energy',
-    title: 'Gen Z Energy — Sound of Street',
-    clientOrAgency: 'Ogilvy Vietnam · Heineken Silver',
+    id: 'social-vertical-sample-2',
+    title: 'Nhịp phố',
+    clientOrAgency: 'Video ngắn 9:16',
     category: 'Social 9:16',
     aspectRatio: '9:16',
     gridSpan: 'col-span-12 sm:col-span-6 md:col-span-4',
@@ -92,12 +92,12 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     videoUrl: '/videos/nhip-be-tong.mp4',
     galleryImages: [reelMonochromeStage, frameCrimsonStage, reelSaigonNeon],
     agencyBrief:
-      'Dựng theo nhịp nhạc sôi động, cắt chuyển cảnh đúng beat tạo cảm giác cuốn hút trên các nền tảng video ngắn.',
+      'Dựng theo nhịp nhạc, cắt chuyển đúng beat cho video ngắn.',
   },
   {
-    id: 'atelier-lang',
-    title: 'Atelier Lặng — Nghệ Thuật Thủy Tinh',
-    clientOrAgency: 'Studio 09 · Thương hiệu Thủ công Mỹ nghệ',
+    id: 'atelier-sample',
+    title: 'Thủ công ánh sáng',
+    clientOrAgency: 'Sản xuất độc lập',
     category: 'TVC',
     aspectRatio: '16:9',
     gridSpan: 'col-span-12 md:col-span-8',
@@ -108,57 +108,27 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     videoUrl: '/videos/thuy-tinh-nang-chieu.mp4',
     galleryImages: [projectAtelierGlass, frameAmberProfile, frameDoorwaySunbeam],
     agencyBrief:
-      'Quay cận cảnh sản phẩm với ánh sáng tự nhiên và chuyển động máy mượt mà, dựng thành phim giới thiệu thương hiệu.',
+      'Cận cảnh sản phẩm với ánh sáng tự nhiên và lia máy chậm.',
   },
   {
-    id: 'techfest-kinetic',
-    title: 'Techfest Vietnam — Kinetic Identity',
-    clientOrAgency: 'VNG Games & Tech In Asia',
+    id: 'motion-sample',
+    title: 'Gói đồ họa chuyển động',
+    clientOrAgency: 'Sản xuất độc lập',
     category: 'Motion',
     aspectRatio: '16:9',
     gridSpan: 'col-span-12 md:col-span-6',
     year: '2024',
     duration: '00:40',
-    deliverableRole: 'Motion Graphics 2D · Typography động',
+    deliverableRole: 'Motion Graphics 2D',
     coverImage: frameDuskMotion,
     videoUrl: '/videos/dusk-motion.mp4',
     agencyBrief:
-      'Thiết kế gói intro/outro, lower-thirds và chữ động phục vụ chuỗi livestream và sự kiện công nghệ trực tuyến.',
+      'Bộ intro, outro, lower-thirds và chữ động cho sự kiện trực tuyến.',
   },
   {
-    id: 'highland-brand',
-    title: 'Highland Mist — Triền Núi Cao Nguyên',
-    clientOrAgency: 'T&A Ogilvy · Tourism Campaign',
-    category: 'TVC',
-    aspectRatio: '16:9',
-    gridSpan: 'col-span-12 md:col-span-6',
-    year: '2024',
-    duration: '01:30',
-    deliverableRole: 'Quay phim chính & Colorist',
-    coverImage: reelHighlandMist,
-    videoUrl: '/videos/mua-gio-nguoc.mp4',
-    agencyBrief:
-      'Ghi hình đại cảnh phong cảnh kết hợp chân dung nghệ nhân bản địa, chỉnh màu chuẩn cinematic tôn trọng thiên nhiên.',
-  },
-  {
-    id: 'lofficiel-autumn',
-    title: "L'OFFICIEL Autumn Glow — Fashion Reel",
-    clientOrAgency: "L'OFFICIEL Vietnam · Fashion House",
-    category: 'Social 9:16',
-    aspectRatio: '9:16',
-    gridSpan: 'col-span-12 sm:col-span-6 md:col-span-4',
-    year: '2024',
-    duration: '00:30',
-    deliverableRole: 'Dựng Fashion Reel 9:16 & Color Grading',
-    coverImage: frameTwilightSmile,
-    videoUrl: '/videos/twilight-smile.mp4',
-    agencyBrief:
-      'Video ngắn thời trang cao cấp với tông màu ấm, dựng nhịp nhàng tôn vinh chất liệu trang phục cho chiến dịch Thu-Đông.',
-  },
-  {
-    id: 'tiger-remix-recap',
-    title: 'Tiger Remix Live — Aftermovie Recap',
-    clientOrAgency: 'Vibe Nation · Tiger Beer Vietnam',
+    id: 'event-recap-sample',
+    title: 'Recap sự kiện sân khấu',
+    clientOrAgency: 'Sự kiện sân khấu',
     category: 'Event Recap',
     aspectRatio: '16:9',
     gridSpan: 'col-span-12 md:col-span-8',
@@ -168,7 +138,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     coverImage: frameCrimsonStage,
     videoUrl: '/videos/crimson-stage.mp4',
     agencyBrief:
-      'Ghi hình đa góc máy tại đại nhạc hội 30.000 khán giả, dựng bản aftermovie năng lượng cao xuất xưởng ngay trong 24h.',
+      'Ghi hình đa góc máy và dựng recap, đồng bộ âm thanh sân khấu.',
   },
 ];
 
@@ -176,34 +146,34 @@ export const AGENCY_SERVICES: AgencyServiceItem[] = [
   {
     id: 'service-shoot',
     index: '01',
-    title: 'Chỉ Quay phim (Shooting)',
-    tagline: 'Linh hoạt theo buổi / ngày, bàn giao source gọn gàng',
+    title: 'Chỉ Quay phim',
+    tagline: 'Nhận theo buổi hoặc ngày, bàn giao đủ source',
     description:
-      'Ghi hình trực tiếp tại TP.HCM với bộ thiết bị gọn nhẹ, chủ động bố cục, ánh sáng cơ bản và thu âm hiện trường rõ nét.',
+      'Ghi hình trực tiếp tại TP.HCM với bộ thiết bị gọn nhẹ, chủ động bố cục, ánh sáng và thu âm hiện trường rõ nét.',
     deliverables: [
       'Quay sự kiện, sản phẩm, phỏng vấn & video ngắn',
       'Setup máy quay, gimbal chống rung & micro không dây',
-      'Bàn giao toàn bộ source gốc phân loại rõ ràng',
-      'Phối hợp linh hoạt theo kịch bản hoặc ekip có sẵn',
+      'Bàn giao toàn bộ source gốc phân loại theo cảnh',
+      'Phối hợp theo kịch bản hoặc ekip có sẵn',
     ],
-    timeline: 'Nửa ngày – 1 ngày quay',
+    timeline: 'Theo lịch thống nhất',
     startingPrice: 'Báo giá theo buổi',
     sampleImages: [reelSaigonNeon, projectAtelierGlass],
   },
   {
     id: 'service-edit',
     index: '02',
-    title: 'Chỉ Dựng phim (Editing)',
-    tagline: 'Nhận source từ xa (Remote), dựng chắc nhịp',
+    title: 'Chỉ Dựng phim (Remote)',
+    tagline: 'Nhận source từ xa, dựng chắc nhịp',
     description:
-      'Biến source quay thô thành video hoàn chỉnh có nhịp điệu rõ ràng, âm thanh sạch và tối ưu đúng tỷ lệ nền tảng đăng tải.',
+      'Hoàn thiện video từ source quay thô với nhịp cắt gọn, âm thanh sạch và màu sắc đồng bộ theo nền tảng đăng tải.',
     deliverables: [
-      'Trả bản dựng nháp (Offline cut) trong 24–48 giờ',
-      'Cắt dựng nhịp điệu, ghép nhạc, SFX & phụ đề cơ bản',
-      'Xuất chuẩn ngang 16:9 (YouTube) & dọc 9:16 (TikTok/Reels)',
-      'Hỗ trợ 2 vòng chỉnh sửa theo góp ý thực tế',
+      'Gửi bản dựng nháp (Offline cut) để duyệt mạch trước',
+      'Dựng nhịp, ghép nhạc, SFX & phụ đề rõ ràng',
+      'Xuất file chuẩn ngang (YouTube) & dọc (TikTok/Reels)',
+      'Chỉnh sửa theo góp ý thực tế đến khi chốt bản cuối',
     ],
-    timeline: '2 – 4 ngày',
+    timeline: 'Theo tiến độ thống nhất',
     startingPrice: 'Báo giá theo độ dài',
     sampleImages: [reelDesertSilhouette, reelMonochromeStage],
   },
@@ -213,14 +183,14 @@ export const AGENCY_SERVICES: AgencyServiceItem[] = [
     title: 'Quay & Dựng trọn gói',
     tagline: 'Một đầu mối từ lúc bấm máy đến file thành phẩm',
     description:
-      'Giải pháp trọn gói giúp bạn tiết kiệm thời gian trao đổi: cùng thống nhất ý tưởng, trực tiếp đi quay và hoàn thiện dựng phim.',
+      'Đồng bộ từ khâu lên shotlist, trực tiếp đi quay đến hậu kỳ hoàn chỉnh để tiết kiệm thời gian trao đổi.',
     deliverables: [
-      'Tư vấn góc quay & danh sách cảnh quay (Shotlist)',
-      'Ghi hình trực tiếp đầy đủ thiết bị cơ bản',
-      'Dựng hoàn thiện, ghép nhạc, text & cân chỉnh sáng màu',
-      'Bàn giao 1 bản Master 4K + phiên bản cắt dọc 9:16',
+      'Tư vấn góc quay & lên danh sách cảnh quay (Shotlist)',
+      'Ghi hình trực tiếp với bộ máy, gimbal & micro đầy đủ',
+      'Dựng hoàn thiện, ghép nhạc, motion text & chỉnh màu',
+      'Bàn giao 1 bản Master 4K kèm bản cắt dọc cho mạng xã hội',
     ],
-    timeline: '3 – 7 ngày',
+    timeline: 'Theo tiến độ thống nhất',
     startingPrice: 'Báo giá theo dự án',
     sampleImages: [frameCrimsonStage, reelHighlandMist],
   },
@@ -267,7 +237,7 @@ export const STUDIO_SOFTWARE_TOOLS: SoftwareToolItem[] = [
     id: 'capcut',
     name: 'CapCut Desktop / Pro',
     shortName: 'CapCut',
-    discipline: 'Dựng nhanh Social 9:16',
+    discipline: 'Dựng video ngắn 9:16',
     brandColor: '#00C896',
     bgColor: '#F0FDF4',
     borderColor: '#BBF7D0',
@@ -294,7 +264,7 @@ export const EXPERIENCE_MILESTONES: ExperienceItem[] = [
     period: '2020 – 2022',
     role: 'Video Editor & Content Videographer',
     companyOrClients: 'Digital Media Agency',
-    scope: 'Quay dựng trọn gói video truyền thông mạng xã hội, setup ánh sáng cơ bản và trả bản dựng nhanh trong 24–48h.',
+    scope: 'Quay dựng trọn gói video truyền thông mạng xã hội, setup ánh sáng cơ bản và bàn giao bản dựng theo tiến độ đã thống nhất.',
   },
 ];
 
@@ -311,6 +281,6 @@ export const EDUCATION_MILESTONES: EducationItem[] = [
     period: '2022',
     degree: 'Chứng chỉ Chuyên nghiệp DaVinci Resolve Colorist',
     institution: 'Blackmagic Design Certified Training',
-    description: 'Thực hành Color Management, ACES workflow và cân chỉnh màu sắc DaVinci Resolve chuẩn broadcast.',
+    description: 'Thực hành Color Management, ACES workflow và cân chỉnh màu sắc trên DaVinci Resolve.',
   },
 ];

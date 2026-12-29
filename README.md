@@ -17,3 +17,17 @@ https://ai.studio/apps/63fe4196-c4c7-434f-8a49-dc90a8f8752d
 2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
 3. Run the app:
    `npm run dev`
+
+## Quy trình nâng thẩm mỹ UI/UX
+
+- [Quy trình 6 bước + scorecard](docs/ui-ux-workflow.md)
+- [Bộ prompt copy-paste](prompts/ui-ux-improvement.md)
+- Script đo tái sử dụng: `scripts/ui-ux-audit.mjs`
+
+```bash
+npm run dev
+npm run audit:ui -- --url http://localhost:3000/ --name home --out reports/ui-ux/2026-12-29-home --state before
+npm run lint
+```
+
+Script chụp desktop `1440×1000` + mobile `390×844` và ghi `metrics.json` (font-size, màu chữ, accent, control, overflow) vào thư mục `--out`, không sửa dữ liệu hay giao diện.

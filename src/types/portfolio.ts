@@ -8,6 +8,24 @@ export type ProjectCategory =
 
 export type AspectRatioType = '16:9' | '9:16';
 
+export interface ProjectMetric {
+  label: string;
+  value: string;
+  note?: string;
+}
+
+export interface ProjectTestimonial {
+  quote: string;
+  author: string;
+  role?: string;
+}
+
+export interface ContactPrefill {
+  projectType?: string;
+  agencyOrBrand?: string;
+  brief?: string;
+}
+
 export interface PortfolioProject {
   id: string;
   title: string;
@@ -24,6 +42,12 @@ export interface PortfolioProject {
   turnaroundTime?: string;
   galleryImages?: string[];
   hidden?: boolean;
+  /** Case study narrative (optional — only rendered when filled with real content). */
+  challenge?: string;
+  approach?: string;
+  result?: string;
+  metrics?: ProjectMetric[];
+  testimonial?: ProjectTestimonial;
 }
 
 export interface AgencyServiceItem {
@@ -104,6 +128,8 @@ export interface StillsItem {
   title?: string;
   row?: 'top' | 'bottom';
   year?: string;
+  /** Explicitly selected for the hero frame ribbon (max 7). */
+  heroFeatured?: boolean;
 }
 
 export interface GearSpecSheetData {
@@ -117,6 +143,9 @@ export type HeroBgType = 'image' | 'video';
 export interface SiteProfileData {
   fullName: string;
   shortMark: string;
+  /** Canonical list of professional roles shown in the Hero byline. */
+  roles: string[];
+  /** Legacy/derived string kept in sync as `roles.join(' · ')`. */
   roleTitle: string;
   location: string;
   portraitUrl: string;
@@ -132,6 +161,10 @@ export interface SiteProfileData {
   showBrandMarquee?: boolean;
   collaboratorsText?: string;
   brandLogos?: string[];
+  /** Partner display names, aligned by index with `brandLogos` (used for captions and alt text). */
+  brandLogoNames?: string[];
+  /** Optional captions under the partner rail plates; hidden by default for a denser logo flow. */
+  showPartnerNames?: boolean;
   footerTitle: string;
   footerDescription: string;
   showreelEnabled?: boolean;

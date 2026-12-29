@@ -14,7 +14,11 @@ coverage/
 .vscode/
 .agents/*
 !.agents/skills/
+.agents/skills/design-taste-frontend/
 .codex/
 .taste-skill/
 skills-lock.json
 .wrangler/
+
+# Regenerable audit artifacts (scripts/ui-ux-audit.mjs rebuilds them)
+reports/

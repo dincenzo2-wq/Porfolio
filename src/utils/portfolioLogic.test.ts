@@ -4,6 +4,7 @@ import {
   extractUniqueBrands,
   filterProjects,
   formatDeliverableRoles,
+  formatRoleSentence,
   getAdjacentProject,
   isAgencyOrProduction,
   isPillActive,
@@ -760,4 +761,13 @@ test('isCategoryMatch matches category aliases flexibly', () => {
   assert.equal(isCategoryMatch('TVC', 'Social 9:16'), false);
   assert.equal(isCategoryMatch('Wedding', 'Event Recap'), false);
   assert.equal(isCategoryMatch('', 'TVC'), false);
+});
+
+test('formatRoleSentence normalises role credits without touching acronyms', () => {
+  assert.equal(formatRoleSentence('Film Editor'), 'Film editor');
+  assert.equal(formatRoleSentence('MOTION DESIGNER'), 'Motion designer');
+  assert.equal(formatRoleSentence('VIDEOGRAPHER'), 'Videographer');
+  assert.equal(formatRoleSentence('AI Video Editor & VFX Artist'), 'AI video editor & VFX artist');
+  assert.equal(formatRoleSentence('  Color Grading.  '), 'Color grading');
+  assert.equal(formatRoleSentence(''), '');
 });

@@ -1,21 +1,22 @@
-import {
+﻿import {
   AGENCY_SERVICES,
   ARTIST_PROFILE,
   EDUCATION_MILESTONES,
   EXPERIENCE_MILESTONES,
   PORTFOLIO_PROJECTS,
 } from './portfolioData';
+import { normalizeRoleList } from '../utils/portfolioLogic';
 
-import reelSaigonNeon from '../assets/images/reel_saigon_neon_1794581940924.jpg';
-import reelHighlandMist from '../assets/images/reel_highland_mist_1794581940559.jpg';
-import reelMonochromeStage from '../assets/images/reel_monochrome_stage_1794581942937.jpg';
-import reelDesertSilhouette from '../assets/images/reel_desert_silhouette_1794581941944.jpg';
-import projectAtelierGlass from '../assets/images/project_atelier_glass_1794581943445.jpg';
-import frameCrimsonStage from '../assets/images/frame_crimson_stage_1794594695664.jpg';
-import frameDuskMotion from '../assets/images/frame_dusk_motion_1794594695412.jpg';
-import frameTwilightSmile from '../assets/images/frame_twilight_smile_1794594694410.jpg';
-import frameAmberProfile from '../assets/images/frame_amber_profile_1794594695410.jpg';
-import frameDoorwaySunbeam from '../assets/images/frame_doorway_sunbeam_1794594695283.jpg';
+import reelSaigonNeon from '../assets/images/reel_saigon_neon_1794581940924.webp';
+import reelHighlandMist from '../assets/images/reel_highland_mist_1794581940559.webp';
+import reelMonochromeStage from '../assets/images/reel_monochrome_stage_1794581942937.webp';
+import reelDesertSilhouette from '../assets/images/reel_desert_silhouette_1794581941944.webp';
+import projectAtelierGlass from '../assets/images/project_atelier_glass_1794581943445.webp';
+import frameCrimsonStage from '../assets/images/frame_crimson_stage_1794594695664.webp';
+import frameDuskMotion from '../assets/images/frame_dusk_motion_1794594695412.webp';
+import frameTwilightSmile from '../assets/images/frame_twilight_smile_1794594694410.webp';
+import frameAmberProfile from '../assets/images/frame_amber_profile_1794594695410.webp';
+import frameDoorwaySunbeam from '../assets/images/frame_doorway_sunbeam_1794594695283.webp';
 
 import type {
   PortfolioContentPayload,
@@ -26,14 +27,14 @@ import type {
 } from '../types/portfolio';
 
 export const DEFAULT_STILLS: StillsItem[] = [
-  { id: 'top-1', title: 'Saigon Neon Commercial', src: reelSaigonNeon, alt: 'Commercial TVC neon setup & reflections', row: 'top', year: '2025' },
-  { id: 'top-2', title: 'Highland Brand Cinematography', src: reelHighlandMist, alt: 'Highland brand cinematography & atmospheric mist', row: 'top', year: '2024' },
-  { id: 'top-3', title: 'Automotive Sunset Silhouette', src: reelDesertSilhouette, alt: 'Automotive golden hour headlights & landscape', row: 'top', year: '2025' },
-  { id: 'top-5', title: 'Atelier Glass Product Lighting', src: projectAtelierGlass, alt: 'Product commercial studio lighting & glass refraction', row: 'top', year: '2025' },
-  { id: 'bot-2', title: 'Concert Event Crimson Stage', src: frameCrimsonStage, alt: 'Concert event stage lighting & performance energy', row: 'bottom', year: '2024' },
-  { id: 'bot-3', title: 'Fashion Campaign Twilight Smile', src: frameTwilightSmile, alt: 'Fashion campaign portrait & natural twilight mood', row: 'bottom', year: '2024' },
+  { id: 'top-1', title: 'Saigon Neon Commercial', src: reelSaigonNeon, alt: 'Commercial TVC neon setup & reflections', row: 'top', year: '2025', heroFeatured: true },
+  { id: 'top-2', title: 'Highland Brand Cinematography', src: reelHighlandMist, alt: 'Highland brand cinematography & atmospheric mist', row: 'top', year: '2024', heroFeatured: true },
+  { id: 'top-3', title: 'Automotive Sunset Silhouette', src: reelDesertSilhouette, alt: 'Automotive golden hour headlights & landscape', row: 'top', year: '2025', heroFeatured: true },
+  { id: 'top-5', title: 'Atelier Glass Product Lighting', src: projectAtelierGlass, alt: 'Product commercial studio lighting & glass refraction', row: 'top', year: '2025', heroFeatured: true },
+  { id: 'bot-2', title: 'Concert Event Crimson Stage', src: frameCrimsonStage, alt: 'Concert event stage lighting & performance energy', row: 'bottom', year: '2024', heroFeatured: true },
+  { id: 'bot-3', title: 'Fashion Campaign Twilight Smile', src: frameTwilightSmile, alt: 'Fashion campaign portrait & natural twilight mood', row: 'bottom', year: '2024', heroFeatured: true },
   { id: 'bot-4', title: 'Warm Amber Product Macro', src: frameAmberProfile, alt: 'Warm amber product macro & organic studio grade', row: 'bottom', year: '2025' },
-  { id: 'top-4', title: 'Motion Graphic Visual Effects', src: frameDuskMotion, alt: 'Motion graphic visual effects & 3D title design', row: 'top', year: '2024' },
+  { id: 'top-4', title: 'Motion Graphic Visual Effects', src: frameDuskMotion, alt: 'Motion graphic visual effects & 3D title design', row: 'top', year: '2024', heroFeatured: true },
   { id: 'bot-1', title: 'Monochrome High-Contrast Stage', src: reelMonochromeStage, alt: 'High contrast studio performance & key lighting', row: 'bottom', year: '2025' },
   { id: 'bot-5', title: 'Architectural Sunbeam Lighting', src: frameDoorwaySunbeam, alt: 'Architectural studio set lighting & geometric shadow', row: 'bottom', year: '2024' },
 ];
@@ -57,6 +58,7 @@ export const DEFAULT_GEAR: GearSpecSheetData = {
 export const DEFAULT_PROFILE: SiteProfileData = {
   fullName: ARTIST_PROFILE.fullName,
   shortMark: ARTIST_PROFILE.shortMark,
+  roles: normalizeRoleList(undefined, ARTIST_PROFILE.roleTitle),
   roleTitle: ARTIST_PROFILE.roleTitle,
   location: ARTIST_PROFILE.location,
   portraitUrl: ARTIST_PROFILE.portraitUrl,
@@ -67,15 +69,17 @@ export const DEFAULT_PROFILE: SiteProfileData = {
   zalo: ARTIST_PROFILE.zalo,
   telegram: ARTIST_PROFILE.telegram,
   heroIntro:
-    'Trần Quốc Vinh — Videographer & Video Editor tại TP.HCM. Chuyên quay phim và dựng phim thực chiến cho sự kiện, thương hiệu và video ngắn mạng xã hội.',
-  projectsSubtitle: 'Mỗi dự án là một tập hồ sơ ghi lại khung hình đẹp, vai trò thực hiện và sản phẩm hoàn thiện.',
-  agencySubtitle: 'Chọn đúng hạng mục bạn cần: chỉ quay, chỉ dựng từ xa hoặc trọn gói quay dựng.',
+    'Quay phim và dựng phim cho sự kiện, thương hiệu và video ngắn tại TP.HCM.',
+  projectsSubtitle: 'Video thương mại, sự kiện và nội dung 9:16 đã bàn giao',
+  agencySubtitle: 'Chọn hạng mục phù hợp: chỉ quay, nhận source dựng từ xa hoặc trọn gói quay dựng.',
   showBrandMarquee: true,
+  showPartnerNames: false,
   collaboratorsText: '',
   brandLogos: [],
+  brandLogoNames: [],
   footerTitle: 'Có ý tưởng cần quay dựng?',
   footerDescription:
-    'Gửi yêu cầu ngắn gọn qua Zalo hoặc Email — phản hồi & báo giá rõ ràng từng hạng mục trong 2 giờ.',
+    'Nhắn nhanh yêu cầu qua Zalo hoặc Email để trao đổi phạm vi công việc và nhận báo giá theo từng hạng mục.',
   showreelEnabled: false,
   showreelUrl: '/videos/dem-khong-ngu.mp4',
   showreelLabel: 'XEM SHOWREEL 2026 · 01:15',
@@ -86,28 +90,28 @@ export const DEFAULT_PROFILE: SiteProfileData = {
   heroVideoEnd: 15,
   availabilityText: 'Đang nhận lịch quay dựng',
   metrics: [
-    { value: '4+', label: 'Năm quay dựng' },
-    { value: '60+', label: 'Dự án hoàn thành' },
-    { value: '24–48h', label: 'Trả bản dựng nháp' },
+    { value: '16:9 · 9:16', label: 'Tỷ lệ bàn giao' },
+    { value: 'Remote', label: 'Nhận dựng từ xa' },
   ],
   manifestoQuote:
-    'Một video tốt không cần quá cầu kỳ — chỉ cần khung hình rõ ý, nhịp dựng đúng cảm xúc và bàn giao đúng hẹn.',
+    'Khung hình rõ ý, nhịp dựng đúng cảm xúc và giao đúng hẹn',
 };
 
 export const DEFAULT_CATEGORIES: string[] = [
   'TVC',
   'Social 9:16',
+  'Motion',
   'Event Recap',
   'Wedding',
   'Cá Nhân',
 ];
 
 export const DEFAULT_CATEGORY_SUBTITLES: Record<string, string> = {
-  'TVC': 'Phim quảng cáo, Digital Commercial & Video thương hiệu',
-  'Social 9:16': 'Short-form 9:16, TikTok, Reels & Performance Ads',
-  'Event Recap': 'Corporate Highlight, Aftermovie & Sự kiện doanh nghiệp',
-  'Wedding': 'Wedding Highlight, Pre-wedding & Phóng sự cưới điện ảnh',
-  'Cá Nhân': 'Cinematography, Spec Ads & Dự án sáng tạo độc lập',
+  'TVC': 'Phim quảng cáo và video thương hiệu',
+  'Social 9:16': 'Video ngắn cho TikTok, Reels và Shorts',
+  'Event Recap': 'Video tổng kết sự kiện doanh nghiệp',
+  'Wedding': 'Phóng sự cưới và pre-wedding',
+  'Cá Nhân': 'Dự án quay dựng độc lập',
 };
 
 export const DEFAULT_ROLES: string[] = [
@@ -124,7 +128,7 @@ export const DEFAULT_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox
 
 export const DEFAULT_BRANDING: SiteBrandingData = {
   logoSvg: DEFAULT_LOGO_SVG,
-  brandName: 'VINH TRẦN',
+  brandName: 'Quốc Vinh',
   showBrandName: true,
   logoHeight: 24,
   autoRemoveWhiteBg: true,
@@ -137,6 +141,7 @@ export const DEFAULT_BRANDING: SiteBrandingData = {
 
 export const DEFAULT_SOFTWARE_TOOLS: string[] = [
   'DaVinci Resolve Studio',
+  'Adobe Premiere Pro',
   'Adobe After Effects',
   'Adobe Photoshop',
   'Adobe Illustrator',

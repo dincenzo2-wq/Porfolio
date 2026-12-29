@@ -6,8 +6,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { DEFAULT_CONTENT_PAYLOAD, DEFAULT_BRANDING, DEFAULT_STILLS } from '../data/defaultContent';
-import { ARTIST_PROFILE } from '../data/portfolioData';
+import { DEFAULT_CONTENT_PAYLOAD, DEFAULT_BRANDING, DEFAULT_STILLS, DEFAULT_PROFILE } from '../data/defaultContent';
 import type {
   EducationItem,
   ExperienceItem,
@@ -20,11 +19,13 @@ import type {
   StillsItem,
 } from '../types/portfolio';
 import { generateFaviconSvg, svgToDataUrl, updateHeadFavicon } from '../utils/brandingLogic';
+import { normalizePartnerLogos } from '../utils/partnerLogos';
+import { formatRoleList, normalizeRoleList } from '../utils/portfolioLogic';
 
 const STORAGE_KEY = 'portfolio_content_v1';
 
 const LEGACY_ASSET_FALLBACKS: Array<[RegExp, string]> = [
-  [/director_portrait/i, ARTIST_PROFILE.portraitUrl],
+  [/director_portrait/i, DEFAULT_PROFILE.portraitUrl],
   [/reel_saigon_neon/i, DEFAULT_STILLS[0]?.src || ''],
   [/reel_highland_mist/i, DEFAULT_STILLS[1]?.src || ''],
   [/reel_desert_silhouette/i, DEFAULT_STILLS[2]?.src || ''],
@@ -39,7 +40,9 @@ const LEGACY_ASSET_FALLBACKS: Array<[RegExp, string]> = [
 
 function resolveLegacyAssetUrl(url?: string): string {
   if (!url) return '';
-  if (url.startsWith('/assets/')) {
+  // Legacy bundles referenced bundled assets both as "/assets/..." and "/src/assets/...";
+  // the CMS may still carry the old literal path after those files were replaced.
+  if (/^\/(?:src\/)?assets\//.test(url)) {
     for (const [pattern, replacement] of LEGACY_ASSET_FALLBACKS) {
       if (pattern.test(url) && replacement) {
         return replacement;
@@ -57,12 +60,23 @@ function fixKnownCopyTypos(text?: string): string {
 }
 
 function sanitizePayload(payload: PortfolioContentPayload): PortfolioContentPayload {
+  const normalizedRoles = normalizeRoleList(
+    payload.profile.roles,
+    payload.profile.roleTitle || DEFAULT_PROFILE.roleTitle
+  );
+  const roles = normalizedRoles.length > 0 ? normalizedRoles : DEFAULT_PROFILE.roles;
+  const partnerLogos = normalizePartnerLogos(
+    payload.profile.brandLogos,
+    payload.profile.brandLogoNames
+  );
   return {
     ...payload,
     profile: {
       ...payload.profile,
-      portraitUrl: resolveLegacyAssetUrl(payload.profile.portraitUrl) || ARTIST_PROFILE.portraitUrl,
-      brandLogos: (payload.profile.brandLogos || []).filter((u) => typeof u === 'string' && u.trim().length > 0),
+      roles,
+      roleTitle: formatRoleList(roles) || payload.profile.roleTitle,
+      portraitUrl: resolveLegacyAssetUrl(payload.profile.portraitUrl) || DEFAULT_PROFILE.portraitUrl,
+      ...partnerLogos,
     },
     projects: (payload.projects || []).map((p) => ({
       ...p,
@@ -97,6 +111,8 @@ function sanitizePayload(payload: PortfolioContentPayload): PortfolioContentPayl
 interface PortfolioDataContextValue {
   content: PortfolioContentPayload;
   isLoading: boolean;
+  /** True on a cold visit with no cached snapshot until the first /api/content fetch settles. */
+  isInitialLoading: boolean;
   isSaving: boolean;
   saveStatus: 'idle' | 'saving' | 'saved' | 'error';
   hasUnsavedChanges: boolean;
@@ -150,6 +166,11 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
             profile: {
               ...DEFAULT_CONTENT_PAYLOAD.profile,
               ...parsed.profile,
+              // Migrate legacy roleTitle-only data without letting the default roles win.
+              roles: normalizeRoleList(
+                Array.isArray(parsed.profile?.roles) ? parsed.profile.roles : undefined,
+                parsed.profile?.roleTitle || DEFAULT_CONTENT_PAYLOAD.profile.roleTitle
+              ),
               heroBgType: parsed.profile?.heroBgType || DEFAULT_CONTENT_PAYLOAD.profile.heroBgType || 'video',
               heroBgUrl: parsed.profile?.heroBgUrl || parsed.profile?.showreelUrl || DEFAULT_CONTENT_PAYLOAD.profile.heroBgUrl,
             },
@@ -176,7 +197,19 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
     return DEFAULT_CONTENT_PAYLOAD;
   });
 
+  const [hasUsableCache] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    try {
+      const cached = localStorage.getItem(STORAGE_KEY);
+      if (!cached) return false;
+      JSON.parse(cached);
+      return true;
+    } catch {
+      return false;
+    }
+  });
   const [isLoading, setIsLoading] = useState(false);
+  const [isInitialLoading, setIsInitialLoading] = useState(!hasUsableCache);
   const [isSaving, setIsSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
@@ -198,10 +231,13 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
   // 2. Fetch from Cloudflare D1 via /api/content on mount
   useEffect(() => {
     let isMounted = true;
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 6000);
+
     async function fetchFromD1() {
       try {
         setIsLoading(true);
-        const res = await fetch('/api/content');
+        const res = await fetch('/api/content', { signal: controller.signal });
         if (!res.ok) return;
         const result = await res.json();
         if (result && result.success && result.data && isMounted) {
@@ -223,6 +259,11 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
               profile: {
                 ...prev.profile,
                 ...remoteData.profile,
+                // Remote payloads saved before the roles array existed still carry roleTitle.
+                roles: normalizeRoleList(
+                  Array.isArray(remoteData.profile?.roles) ? remoteData.profile.roles : undefined,
+                  remoteData.profile?.roleTitle || prev.profile.roleTitle
+                ),
                 heroBgType: remoteData.profile?.heroBgType || prev.profile?.heroBgType || 'video',
                 heroBgUrl: remoteData.profile?.heroBgUrl || remoteData.profile?.showreelUrl || prev.profile.heroBgUrl,
               },
@@ -254,25 +295,50 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
       } catch (err) {
         // Silently use localStorage/default in offline or standalone mode
       } finally {
-        if (isMounted) setIsLoading(false);
+        window.clearTimeout(timeoutId);
+        if (isMounted) {
+          setIsLoading(false);
+          setIsInitialLoading(false);
+        }
       }
     }
 
     fetchFromD1();
     return () => {
       isMounted = false;
+      window.clearTimeout(timeoutId);
+      controller.abort();
     };
   }, []);
 
   // Update profile
   const updateProfile = useCallback((partial: Partial<SiteProfileData>) => {
-    setContent((prev) => ({
-      ...prev,
-      profile: {
-        ...prev.profile,
-        ...partial,
-      },
-    }));
+    setContent((prev) => {
+      const nextProfile = { ...prev.profile, ...partial };
+
+      if (partial.roles !== undefined) {
+        // Keep raw rows (including an empty row being edited) for the admin form,
+        // while deriving the legacy roleTitle string from non-empty roles.
+        const rawRoles = (partial.roles || []).map((role) =>
+          typeof role === 'string' ? role : ''
+        );
+        const cleanedRoles = normalizeRoleList(
+          rawRoles,
+          partial.roleTitle ?? prev.profile.roleTitle
+        );
+        nextProfile.roles = rawRoles;
+        nextProfile.roleTitle = formatRoleList(cleanedRoles) || prev.profile.roleTitle;
+      } else if (partial.roleTitle !== undefined) {
+        const cleanedRoles = normalizeRoleList(undefined, partial.roleTitle);
+        nextProfile.roles = cleanedRoles.length > 0 ? cleanedRoles : prev.profile.roles;
+        nextProfile.roleTitle = formatRoleList(nextProfile.roles) || partial.roleTitle;
+      }
+
+      return {
+        ...prev,
+        profile: nextProfile,
+      };
+    });
     setSaveStatus('idle');
     setHasUnsavedChanges(true);
   }, []);
@@ -434,22 +500,30 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
     setHasUnsavedChanges(true);
   }, []);
 
-  // Synchronize dynamic favicon into <head> whenever branding logo or favicon settings change
+  // Sync browser favicon with the logo configured in `/admin` → Thương hiệu.
   useEffect(() => {
-    if (!content.branding?.logoSvg) return;
+    const branding = content.branding;
+    if (!branding) return;
+    const dataUrl = branding.logoDataUrl?.trim();
+    const svg = branding.logoSvg?.trim();
     try {
-      const faviconSvg = generateFaviconSvg(content.branding.logoSvg, {
-        darkSquare: content.branding.faviconDarkSquare,
-        padding: content.branding.faviconPadding,
-        autoRemoveWhite: content.branding.autoRemoveWhiteBg,
-        theme: content.branding.faviconTheme || 'dark',
+      if (dataUrl) {
+        updateHeadFavicon(dataUrl);
+        return;
+      }
+      if (!svg) return;
+      const faviconSvg = generateFaviconSvg(svg, {
+        darkSquare: branding.faviconDarkSquare,
+        padding: branding.faviconPadding,
+        autoRemoveWhite: branding.autoRemoveWhiteBg,
+        theme: branding.faviconTheme || 'dark',
       });
-      const dataUrl = svgToDataUrl(faviconSvg);
-      updateHeadFavicon(dataUrl);
+      updateHeadFavicon(svgToDataUrl(faviconSvg));
     } catch (e) {
       console.warn('Favicon generation notice:', e);
     }
   }, [
+    content.branding?.logoDataUrl,
     content.branding?.logoSvg,
     content.branding?.faviconDarkSquare,
     content.branding?.faviconPadding,
@@ -470,8 +544,14 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
     setErrorMessage(undefined);
 
     const now = new Date().toISOString();
+    const savedRoles = normalizeRoleList(content.profile.roles, content.profile.roleTitle);
     const payloadToSave: PortfolioContentPayload = {
       ...content,
+      profile: {
+        ...content.profile,
+        roles: savedRoles.length > 0 ? savedRoles : content.profile.roles,
+        roleTitle: formatRoleList(savedRoles) || content.profile.roleTitle,
+      },
       updatedAt: now,
     };
 
@@ -534,6 +614,7 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
       value={{
         content,
         isLoading,
+        isInitialLoading,
         isSaving,
         saveStatus,
         hasUnsavedChanges,

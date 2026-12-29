@@ -1,270 +1,264 @@
-import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { Check, Copy, Mail, MessageCircle, Phone, Send, X } from 'lucide-react';
-import type { SiteProfileData } from '../../types/portfolio';
+import { useEffect, useRef, useState } from 'react';
 import {
-  BlueStamp,
-  MailboxGraphic,
-  SectionFileHeader,
-  SparkleMark,
-  WaveDivider,
-} from './TactileProps';
+  ArrowUpRight,
+  AtSign,
+  Check,
+  Copy,
+  Mail,
+  MessageCircle,
+  type LucideIcon,
+} from 'lucide-react';
+import type { SiteProfileData } from '../../types/portfolio';
+import { Reveal } from '../ui/reveal';
 
 interface ContactMailboxSectionProps {
   profile: SiteProfileData;
   onOpenContactModal: () => void;
 }
 
+interface ContactChannel {
+  id: string;
+  label: string;
+  value: string;
+  icon: LucideIcon;
+  href?: string;
+  external?: boolean;
+  actionLabel: string;
+}
+
+function isUsableValue(value?: string): boolean {
+  const v = (value || '').trim();
+  return Boolean(v) && !v.includes('[');
+}
+
+const TILE_BASE =
+  'group flex min-h-[160px] flex-col justify-between rounded-[16px] border border-white/10 bg-[#16171a] p-6 text-left transition-colors duration-200';
+const TILE_LINK = `${TILE_BASE} cursor-pointer hover:border-white/25 hover:bg-[#1c1d1f]`;
+
 export function ContactMailboxSection({
   profile,
   onOpenContactModal,
 }: ContactMailboxSectionProps) {
-  const [letterOpen, setLetterOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Close Mailbox letter dialog on Escape key & lock background scroll
   useEffect(() => {
-    if (!letterOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        setLetterOpen(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKeyDown);
+      if (resetTimer.current) clearTimeout(resetTimer.current);
     };
-  }, [letterOpen]);
+  }, []);
 
   const handleCopyEmail = async () => {
     if (!profile.email) return;
+    if (resetTimer.current) clearTimeout(resetTimer.current);
     try {
       await navigator.clipboard.writeText(profile.email);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setCopyFailed(false);
     } catch {
-      // ignore
+      setCopied(false);
+      setCopyFailed(true);
     }
+    resetTimer.current = setTimeout(() => {
+      setCopied(false);
+    }, 2600);
   };
 
-  const zaloDigits = (profile.zalo || profile.phone || '').replace(/\D/g, '');
-  const zaloHref = zaloDigits ? `https://zalo.me/${zaloDigits}` : undefined;
+  const zaloRaw = (profile.zalo || profile.phone || '').trim();
+  const zaloDigits = zaloRaw.replace(/\D/g, '');
+  const zaloHref = zaloDigits.length >= 8 ? `https://zalo.me/${zaloDigits}` : undefined;
+  const zaloLabel = isUsableValue(zaloRaw) ? zaloRaw : undefined;
+  const telegram = isUsableValue(profile.telegram) ? profile.telegram.trim() : undefined;
+  const telegramHref = telegram
+    ? `https://t.me/${telegram.replace(/^@/, '')}`
+    : undefined;
 
   const customFooterTitle = (profile.footerTitle || '').trim();
-  const useDefaultHeadline =
-    !customFooterTitle || /có ý tưởng/i.test(customFooterTitle);
+  const headline = customFooterTitle || 'Có ý tưởng cần quay dựng?';
+  const headlineDisplay = headline.replace(/dự\s+án/giu, 'dự\u00a0án');
+
+  const channels: ContactChannel[] = [];
+  if (profile.email) {
+    channels.push({
+      id: 'email',
+      label: 'Email',
+      value: profile.email,
+      icon: Mail,
+      href: `mailto:${profile.email.replace(/\s+/g, '')}`,
+      actionLabel: 'Gửi email',
+    });
+  }
+  if (zaloHref || zaloLabel) {
+    channels.push({
+      id: 'zalo',
+      label: 'Zalo',
+      value: zaloLabel || zaloRaw,
+      icon: MessageCircle,
+      href: zaloHref,
+      external: true,
+      actionLabel: 'Nhắn Zalo',
+    });
+  }
+  if (telegram && telegramHref) {
+    channels.push({
+      id: 'telegram',
+      label: 'Telegram',
+      value: telegram,
+      icon: AtSign,
+      href: telegramHref,
+      external: true,
+      actionLabel: 'Nhắn Telegram',
+    });
+  }
+
+  const availableChannelNames = [
+    profile.email ? 'Email' : null,
+    zaloHref ? 'Zalo' : null,
+    telegramHref ? 'Telegram' : null,
+  ].filter(Boolean);
+  const fallbackDescription =
+    availableChannelNames.length > 0
+      ? `Gửi yêu cầu ngắn gọn qua ${availableChannelNames.join(' hoặc ')} để nhận báo giá theo từng hạng mục`
+      : 'Gửi yêu cầu ngắn gọn qua form brief để nhận báo giá theo từng hạng mục';
+
+  const gridColsClass =
+    channels.length <= 1
+      ? 'grid-cols-1'
+      : channels.length === 2
+        ? 'grid-cols-1 sm:grid-cols-2'
+        : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3';
 
   return (
-    <section id="lien-he" className="relative pt-4 pb-[var(--space-xl)] sm:pb-[var(--space-2xl)]">
-      {/* Top Cobalt Wavy Divider */}
-      <WaveDivider className="mb-10 sm:mb-14" />
-
-      <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] space-y-12">
-        {/* Manifesto Quote Banner */}
-        <div className="rounded-[var(--radius-sticker)] bg-[var(--accent-washi)]/60 border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker)] p-6 sm:p-10 text-center space-y-3">
-          <div className="inline-flex items-center justify-center gap-2 dinco-meta text-[var(--accent-cobalt)]">
-            <SparkleMark className="w-3.5 h-3.5" />
-            <span>Ghi chú cá nhân · Manifesto</span>
-            <SparkleMark className="w-3.5 h-3.5" />
-          </div>
-          <blockquote className="font-display italic text-xl sm:text-2xl md:text-3xl text-[var(--ink-navy)] max-w-3xl mx-auto leading-relaxed">
-            “{profile.manifestoQuote ||
-              'Một video tốt không cần quá cầu kỳ — chỉ cần khung hình rõ ý, nhịp dựng đúng cảm xúc và bàn giao đúng hẹn.'}”
-          </blockquote>
-          <div className="dinco-handnote pt-1">
-            — {profile.fullName}
-          </div>
-        </div>
-
-        <SectionFileHeader
-          fileCode="06"
-          tag="nhắn tin & đặt lịch"
-          title={useDefaultHeadline ? 'Có ý tưởng cần quay dựng?' : customFooterTitle}
-          accentWord={useDefaultHeadline ? 'nhắn ngay.' : undefined}
-          subtitle={
-            profile.footerDescription ||
-            'Bấm vào hộp thư bên phải để xem thông tin liên hệ nhanh, hoặc gửi yêu cầu trực tiếp để nhận báo giá trong 2 giờ.'
-          }
-        />
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          {/* Left: Direct Contact Pills (min 44px touch height) */}
-          <div className="lg:col-span-6 space-y-6">
-            <div className="inline-block">
-              <BlueStamp topText="PHẢN HỒI NHANH" bottomText="TRONG 2 GIỜ" />
+    <section id="lien-he" className="bg-black px-5 pb-20 pt-16 sm:px-8 sm:pb-24 sm:pt-20 lg:pt-24">
+      <div className="mx-auto w-full max-w-[1200px]">
+        {/* Quiet solid obsidian CTA panel — zero diagonal hue gradient */}
+        <Reveal className="rounded-[24px] border border-white/10 bg-[#0f0f10] p-6 sm:p-10 lg:p-12">
+          <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
+            <div className="max-w-[640px]">
+              <h2 className="type-section max-w-[16ch] text-white">
+                {headlineDisplay}
+              </h2>
+              <p className="type-body mt-4 max-w-[54ch] text-[var(--app-text-2)]">
+                {profile.footerDescription || fallbackDescription}
+              </p>
             </div>
 
-            <div className="space-y-3">
-              <div className="flex flex-wrap gap-3">
-                {profile.email && (
-                  <a
-                    href={`mailto:${profile.email}`}
-                    className="inline-flex items-center gap-2 px-5 min-h-[46px] rounded-[var(--radius-pill)] bg-[var(--accent-cobalt)] hover:bg-[var(--accent-cobalt-deep)] border-2 border-[var(--border-ink)] shadow-[3px_3px_0px_var(--ink-navy)] text-[var(--bg-sticker)] text-sm font-bold transition-all duration-[var(--duration-fast)] hover:-translate-y-0.5 max-w-full"
-                  >
-                    <Mail className="w-4 h-4 shrink-0" />
-                    <span className="truncate">{profile.email}</span>
-                  </a>
-                )}
-
-                {zaloHref ? (
-                  <a
-                    href={zaloHref}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-5 min-h-[46px] rounded-[var(--radius-pill)] bg-[var(--bg-sticker)] hover:bg-[var(--accent-washi)] border-2 border-[var(--border-ink)] shadow-[3px_3px_0px_var(--ink-navy)] text-[var(--ink-navy)] text-sm font-bold transition-colors"
-                  >
-                    <MessageCircle className="w-4 h-4 text-[var(--accent-cobalt)] shrink-0" />
-                    <span>Zalo: {profile.zalo || profile.phone}</span>
-                  </a>
-                ) : (profile.zalo || profile.phone) ? (
-                  <button
-                    type="button"
-                    onClick={() => setLetterOpen(true)}
-                    className="inline-flex items-center gap-2 px-5 min-h-[46px] rounded-[var(--radius-pill)] bg-[var(--bg-sticker)] hover:bg-[var(--accent-washi)] border-2 border-[var(--border-ink)] shadow-[3px_3px_0px_var(--ink-navy)] text-[var(--ink-navy)] text-sm font-bold transition-colors cursor-pointer"
-                  >
-                    <Phone className="w-4 h-4 text-[var(--accent-cobalt)] shrink-0" />
-                    <span>SĐT / Zalo: {profile.zalo || profile.phone}</span>
-                  </button>
-                ) : null}
-              </div>
-
-              <div className="pt-1">
-                <button
-                  type="button"
-                  onClick={onOpenContactModal}
-                  className="inline-flex items-center gap-2 min-h-[44px] text-sm font-bold text-[var(--accent-cobalt)] hover:underline cursor-pointer"
-                >
-                  <Send className="w-4 h-4" />
-                  <span>Hoặc điền form gửi brief nhanh tại đây →</span>
-                </button>
-              </div>
+            <div className="flex shrink-0 flex-col items-start lg:items-end">
+              <button type="button" onClick={onOpenContactModal} className="btn-primary">
+                <span>Gửi brief dự án</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </button>
             </div>
           </div>
+        </Reveal>
 
-          {/* Right: Interactive Mailbox */}
-          <div className="lg:col-span-6 flex flex-col items-center justify-center">
-            <button
-              type="button"
-              onClick={() => setLetterOpen(true)}
-              className="group relative flex flex-col items-center cursor-pointer"
-            >
-              <MailboxGraphic isOpen={letterOpen} />
-              <span className="mt-2 inline-flex items-center px-5 min-h-[44px] rounded-[var(--radius-pill)] bg-[var(--bg-sticker)] border-2 border-[var(--border-ink)] shadow-[3px_3px_0px_var(--ink-navy)] text-xs font-bold text-[var(--ink-navy)] group-hover:bg-[var(--accent-cobalt)] group-hover:text-[var(--bg-sticker)] transition-colors">
-                bấm để mở hộp thư ✉
-              </span>
-            </button>
-          </div>
-        </div>
-      </div>
+        {/* Direct channels — inline copy integrated on Email tile instead of duplicating a 4th box */}
+        {channels.length > 0 && (
+          <Reveal delay={0.08} className={`mt-4 grid gap-4 ${gridColsClass}`}>
+            {channels.map((channel) => {
+              const Icon = channel.icon;
 
-      {/* Opened Letter Dialog */}
-      <AnimatePresence>
-        {letterOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setLetterOpen(false)}
-            className="fixed inset-0 z-50 bg-[var(--ink-navy)]/80 backdrop-blur-xs flex items-center justify-center p-4"
-          >
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-label="Thông tin liên hệ"
-              initial={{ opacity: 0, y: 20, rotate: -1.2 }}
-              animate={{ opacity: 1, y: 0, rotate: 0 }}
-              exit={{ opacity: 0, y: 12 }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-md rounded-[var(--radius-sticker)] bg-[var(--bg-paper)] border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker-hover)] p-6 sm:p-7 space-y-5"
-            >
-              <div className="flex items-center justify-between pb-3 border-b border-dashed border-[var(--border-grid)]">
-                <span className="dinco-meta text-[var(--accent-cobalt)]">
-                  Thư liên hệ · dinco Mailbox
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setLetterOpen(false)}
-                  aria-label="Gấp thư lại"
-                  className="w-11 h-11 -mr-2 rounded-full hover:bg-[var(--accent-washi)] flex items-center justify-center cursor-pointer"
-                >
-                  <X className="w-5 h-5 text-[var(--ink-navy)]" />
-                </button>
-              </div>
-
-              <div className="space-y-1.5">
-                <p className="font-display italic text-xl text-[var(--ink-navy)]">
-                  Chào bạn, cảm ơn đã ghé hộp thư của dinco!
-                </p>
-                <p className="text-sm text-[var(--ink-muted)]">
-                  Bạn có thể nhắn trực tiếp qua các kênh bên dưới để trao đổi nhanh về lịch quay hoặc gửi source dựng:
-                </p>
-              </div>
-
-              <div className="space-y-2.5 text-xs">
-                {profile.email && (
-                  <div className="flex items-center justify-between gap-2 p-3 rounded-[var(--radius-tag)] bg-[var(--bg-sticker)] border border-[var(--border-grid)]">
-                    <div className="min-w-0">
-                      <div className="dinco-meta text-[var(--ink-muted)]">Email</div>
-                      <div className="font-bold text-[var(--ink-navy)] truncate mt-0.5">
-                        {profile.email}
+              if (channel.id === 'email' && profile.email) {
+                return (
+                  <div key={channel.id} className={TILE_BASE}>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-white/12 bg-white/[0.04] text-[var(--app-text-2)]">
+                        <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                      </span>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={handleCopyEmail}
+                          aria-live="polite"
+                          className={`type-meta inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[9px] px-2.5 font-medium transition-colors hover:bg-white/[0.06] sm:min-h-9 ${
+                            copied
+                              ? 'text-white'
+                              : 'text-[var(--app-text-3)] hover:text-white'
+                          }`}
+                        >
+                          {copied ? (
+                            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                          <span>{copied ? 'Đã chép' : 'Sao chép'}</span>
+                        </button>
+                        {channel.href && (
+                          <a
+                            href={channel.href}
+                            className="type-meta inline-flex min-h-11 items-center gap-1 rounded-[9px] px-2.5 font-medium text-[var(--app-text-2)] transition-colors hover:bg-white/[0.06] hover:text-white sm:min-h-9"
+                          >
+                            <span>{channel.actionLabel}</span>
+                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          </a>
+                        )}
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={handleCopyEmail}
-                      className="shrink-0 inline-flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-[var(--radius-tag)] bg-[var(--accent-cobalt)] hover:bg-[var(--accent-cobalt-deep)] text-[var(--bg-sticker)] font-bold cursor-pointer transition-colors"
-                    >
-                      {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                      <span>{copied ? 'Đã copy' : 'Copy'}</span>
-                    </button>
-                  </div>
-                )}
-
-                {(profile.zalo || profile.phone) && (
-                  <div className="flex items-center justify-between gap-2 p-3 rounded-[var(--radius-tag)] bg-[var(--bg-sticker)] border border-[var(--border-grid)]">
-                    <div>
-                      <div className="dinco-meta text-[var(--ink-muted)]">SĐT / Zalo</div>
-                      <div className="font-bold text-[var(--ink-navy)] tabular-nums mt-0.5">
-                        {profile.zalo || profile.phone}
-                      </div>
+                    <div className="mt-6 min-w-0">
+                      <div className="type-meta text-[var(--app-text-3)]">{channel.label}</div>
+                      {channel.href ? (
+                        <a
+                          href={channel.href}
+                          className="type-subtitle mt-0.5 flex min-h-11 items-center [overflow-wrap:anywhere] text-white transition-colors hover:text-white sm:mt-1.5 sm:block sm:min-h-0"
+                        >
+                          {channel.value}
+                        </a>
+                      ) : (
+                        <div className="type-subtitle mt-1.5 [overflow-wrap:anywhere] text-white">
+                          {channel.value}
+                        </div>
+                      )}
                     </div>
-                    {zaloHref && (
-                      <a
-                        href={zaloHref}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center px-3.5 min-h-[44px] rounded-[var(--radius-tag)] bg-[var(--ink-navy)] text-[var(--bg-sticker)] font-bold"
-                      >
-                        Mở Zalo ↗
-                      </a>
-                    )}
                   </div>
-                )}
-              </div>
+                );
+              }
 
-              <div className="flex items-center justify-between pt-3 border-t border-dashed border-[var(--border-grid)]">
-                <span className="dinco-handnote">
-                  Thân mến, {profile.shortMark || 'Quốc Vinh'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLetterOpen(false);
-                    onOpenContactModal();
-                  }}
-                  className="inline-flex items-center min-h-[44px] text-xs font-bold text-[var(--accent-cobalt)] hover:underline cursor-pointer"
+              const content = (
+                <>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-white/12 bg-white/[0.04] text-[var(--app-text-2)]">
+                      <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                    </span>
+                    <span className="type-meta inline-flex items-center gap-1 font-medium text-[var(--app-text-3)] transition-colors group-hover:text-white">
+                      {channel.actionLabel}
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
+                  </div>
+                  <div className="mt-6 min-w-0">
+                    <div className="type-meta text-[var(--app-text-3)]">{channel.label}</div>
+                    <div className="type-subtitle mt-1.5 [overflow-wrap:anywhere] text-white">
+                      {channel.value}
+                    </div>
+                  </div>
+                </>
+              );
+
+              return channel.href ? (
+                <a
+                  key={channel.id}
+                  href={channel.href}
+                  target={channel.external ? '_blank' : undefined}
+                  rel={channel.external ? 'noreferrer' : undefined}
+                  className={TILE_LINK}
                 >
-                  Gửi brief form →
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
+                  {content}
+                </a>
+              ) : (
+                <div key={channel.id} className={TILE_BASE}>
+                  {content}
+                </div>
+              );
+            })}
+          </Reveal>
         )}
-      </AnimatePresence>
+
+        {copyFailed && (
+          <p role="alert" className="type-small mt-3 text-[var(--app-danger)]">
+            Trình duyệt chưa hỗ trợ sao chép tự động — bạn bôi đen địa chỉ email để sao chép thủ công nhé.
+          </p>
+        )}
+      </div>
     </section>
   );
 }

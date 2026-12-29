@@ -1,60 +1,76 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronDown, ChevronUp, Play } from 'lucide-react';
-import type { PortfolioProject } from '../../types/portfolio';
-import { isCategoryMatch } from '../../utils/portfolioLogic';
-import { parseVideoUrl } from '../../utils/videoEmbed';
 import {
-  GridSlot,
-  SectionFileHeader,
-  SparkleMark,
-  StickerSurface,
-} from './TactileProps';
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ChevronDown, ChevronUp, Film, Play } from 'lucide-react';
+import type { ContactPrefill, PortfolioProject } from '../../types/portfolio';
+import {
+  formatDeliverableRoles,
+  isCategoryMatch,
+  mapCategoryToInquiryType,
+  parseDeliverableRoles,
+} from '../../utils/portfolioLogic';
+import { parseVideoUrl } from '../../utils/videoEmbed';
+import { VideoModal, type VideoModalItem } from '../VideoModal';
+import { Reveal } from '../ui/reveal';
+import { ProjectRoleBadges } from './ProjectRoleBadges';
 
 interface ProjectArchiveSectionProps {
-  projects: PortfolioProject[];
+  projects?: PortfolioProject[];
   categories?: string[];
-  subtitle?: string;
-  onSelectProject: (project: PortfolioProject) => void;
+  onOpenContact?: (prefill?: ContactPrefill) => void;
 }
 
-const LANDSCAPE_STEP = 6;
+const LANDSCAPE_INITIAL = 4; // 2 full rows of 2
+const LANDSCAPE_LOAD_MORE = 4; // 2 rows of 2 to keep pairs balanced
 const VERTICAL_STEP = 4;
+const APP_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+function formatProjectTitle(title: string): string {
+  // Display-level cleanup: collapse stray whitespace without touching the
+  // stored data or altering valid Vietnamese spacing around quotation marks.
+  const cleaned = title.replace(/\s+/g, ' ').trim();
+  const trimmed = cleaned;
+  if (!/^[A-Z0-9][A-Z0-9\s_-]*$/.test(trimmed) || !trimmed.includes('-')) {
+    return trimmed;
+  }
+
+  const readable = trimmed.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').toLocaleLowerCase('vi');
+  return readable.charAt(0).toLocaleUpperCase('vi') + readable.slice(1);
+}
 
 function isVerticalProject(project: PortfolioProject): boolean {
   if (project.aspectRatio === '9:16') return true;
   return /9\s*:\s*16|social\s*9|reels?|tiktok|shorts?/i.test(project.category || '');
 }
 
-interface ArchiveProjectCardProps {
-  project: PortfolioProject;
-  variant: 'landscape' | 'vertical';
-  onSelect: (project: PortfolioProject) => void;
-}
-
-function ArchiveProjectCard({
-  project,
-  variant,
-  onSelect,
-}: ArchiveProjectCardProps) {
+function useHoverPreview(videoUrl?: string) {
   const [previewActive, setPreviewActive] = useState(false);
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const directVideoUrl = useMemo(() => {
-    if (!project.videoUrl) return null;
-    const parsed = parseVideoUrl(project.videoUrl);
+    if (!videoUrl) return null;
+    const parsed = parseVideoUrl(videoUrl);
     return parsed.type === 'direct' && parsed.directUrl ? parsed.directUrl : null;
-  }, [project.videoUrl]);
+  }, [videoUrl]);
 
-  const handleMouseEnter = () => {
+  const onMouseEnter = () => {
     if (!directVideoUrl) return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
     if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
-    // Spec: video preview only activates after 200ms hover
-    hoverTimerRef.current = setTimeout(() => {
-      setPreviewActive(true);
-    }, 200);
+    hoverTimerRef.current = setTimeout(() => setPreviewActive(true), 200);
   };
 
-  const handleMouseLeave = () => {
+  const onMouseLeave = () => {
     if (hoverTimerRef.current) {
       clearTimeout(hoverTimerRef.current);
       hoverTimerRef.current = null;
@@ -68,324 +84,496 @@ function ArchiveProjectCard({
     };
   }, []);
 
+  return { directVideoUrl, previewActive, onMouseEnter, onMouseLeave };
+}
+
+/* ------------------------------------------------------------------ */
+/* Archive card: borderless cinema frame (2-col landscape / 4-col 9:16)*/
+/* ------------------------------------------------------------------ */
+
+function ArchiveVideoCard({
+  project,
+  variant,
+  onPlay,
+}: {
+  project: PortfolioProject;
+  variant: 'landscape' | 'vertical';
+  onPlay: (project: PortfolioProject, variant: 'landscape' | 'vertical') => void;
+}) {
+  const { directVideoUrl, previewActive, onMouseEnter, onMouseLeave } = useHoverPreview(
+    project.videoUrl
+  );
+  const [videoReady, setVideoReady] = useState(false);
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    if (!previewActive) setVideoReady(false);
+  }, [previewActive]);
+
+  const hasVideo = Boolean(project.videoUrl?.trim());
   const durationLabel = project.duration?.trim();
-  const metaLine = [project.category?.trim(), project.year?.trim()]
+  const creditLine = [
+    project.category?.trim(),
+    project.year?.trim(),
+    variant === 'landscape' ? project.clientOrAgency?.trim() : undefined,
+  ]
     .filter(Boolean)
     .join(' · ');
 
   return (
-    <GridSlot className="h-full">
-      <button
-        type="button"
-        onClick={() => onSelect(project)}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-        aria-label={`Mở hồ sơ dự án ${project.title}`}
-        className="group block w-full h-full text-left cursor-pointer"
+    <button
+      type="button"
+      disabled={!hasVideo}
+      onClick={() => hasVideo && onPlay(project, variant)}
+      onMouseEnter={hasVideo ? onMouseEnter : undefined}
+      onMouseLeave={hasVideo ? onMouseLeave : undefined}
+      aria-label={hasVideo ? `Xem ${formatProjectTitle(project.title)}` : `${formatProjectTitle(project.title)} (chưa có video)`}
+      className={`project-archive__card project-archive__card--${variant} group flex h-full w-full flex-col text-left enabled:cursor-pointer disabled:cursor-not-allowed disabled:opacity-70`}
+    >
+      <div
+        className={`relative w-full overflow-hidden bg-[#0f0f10] ring-1 ring-inset ring-white/10 transition-[box-shadow] duration-200 group-hover:ring-white/25 group-focus-visible:ring-white/35 ${
+          variant === 'vertical' ? 'aspect-[9/16] rounded-[12px]' : 'aspect-video rounded-[16px]'
+        }`}
       >
-        {/* Concentric geometry: outer 16px radius + 8px padding (p-2) -> inner 8px radius, zero double border */}
-        <StickerSurface
-          interactive
-          className="h-full flex flex-col p-2 gap-2.5"
-        >
-          {/* Media frame: strictly locked aspect-ratio 16/9 or 9/16 + object-cover */}
-          <div
-            className={`relative w-full overflow-hidden rounded-[8px] bg-[var(--ink-navy)] ${
-              variant === 'vertical' ? 'aspect-[9/16]' : 'aspect-[16/9]'
+        {!imgError && project.coverImage ? (
+          <img
+            src={project.coverImage}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            onError={() => setImgError(true)}
+            className={`h-full w-full object-cover ${
+              variant === 'vertical' ? 'object-top' : 'object-center'
             }`}
-          >
-            <img
-              src={project.coverImage}
-              alt={project.title}
-              loading="lazy"
-              decoding="async"
-              className={`w-full h-full object-cover transition-transform duration-[var(--duration-medium)] ease-[var(--ease-cinema)] group-hover:scale-[1.03] ${
-                variant === 'vertical' ? 'object-top' : 'object-center'
-              }`}
-            />
-
-            {/* 200ms Hover Video Preview for direct MP4 streams */}
-            {previewActive && directVideoUrl && (
-              <video
-                src={directVideoUrl}
-                muted
-                loop
-                autoPlay
-                playsInline
-                preload="metadata"
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-            )}
-
-            {/* Minimal duration badge tucked at bottom-right so video artwork stays unobstructed */}
-            {durationLabel && (
-              <span className="dinco-meta absolute bottom-2 right-2 px-2 py-0.5 rounded-[var(--radius-tag)] bg-[var(--ink-navy)]/82 text-[var(--bg-sticker)] backdrop-blur-xs">
-                {durationLabel}
-              </span>
-            )}
-
-            {/* Center play indicator on hover — auto-hides once 200ms preview video starts playing */}
-            {!previewActive && (
-              <div className="absolute inset-0 bg-[var(--ink-navy)]/0 group-hover:bg-[var(--ink-navy)]/22 transition-colors flex items-center justify-center">
-                <span className="w-11 h-11 rounded-full bg-[var(--accent-cobalt)] text-[var(--bg-sticker)] border-2 border-[var(--border-ink)] shadow-md opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100 transition-all duration-[var(--duration-fast)] flex items-center justify-center">
-                  {project.videoUrl ? (
-                    <Play className="w-4 h-4 fill-current ml-0.5" />
-                  ) : (
-                    <ArrowUpRight className="w-4 h-4" />
-                  )}
-                </span>
-              </div>
-            )}
+          />
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-2 px-4 text-center text-[var(--app-text-3)]">
+            <Film className="h-6 w-6" aria-hidden="true" />
+            <span className="type-meta line-clamp-2 font-medium">{formatProjectTitle(project.title)}</span>
           </div>
+        )}
 
-          {/* Compact 2-Line Footer: optically aligned across 1-line and 2-line titles */}
-          <div className="flex-1 flex flex-col justify-between gap-1.5 px-1.5 pb-1">
-            <h3 className="font-display font-bold text-[15px] sm:text-base text-[var(--ink-navy)] leading-snug line-clamp-2 group-hover:text-[var(--accent-cobalt)] transition-colors">
-              {project.title}
-            </h3>
+        {previewActive && directVideoUrl && (
+          <video
+            src={directVideoUrl}
+            muted
+            loop
+            autoPlay
+            playsInline
+            preload="metadata"
+            onPlaying={() => setVideoReady(true)}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ${
+              videoReady ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        )}
 
-            {metaLine && (
-              <div className="flex items-center justify-between gap-2 dinco-meta text-[var(--ink-muted)] pt-0.5">
-                <span className="truncate">{metaLine}</span>
-                <ArrowUpRight className="w-3.5 h-3.5 shrink-0 text-[var(--accent-cobalt)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </div>
-            )}
-          </div>
-        </StickerSurface>
-      </button>
-    </GridSlot>
+        {/* Quiet bottom-right play + duration tag: never blocks subjects' faces */}
+        {hasVideo && (
+          <span className="type-meta pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-[8px] border border-white/15 bg-black/75 px-2.5 py-1.5 font-medium text-white backdrop-blur-sm transition-colors duration-200 group-hover:border-white group-hover:bg-white group-hover:text-black group-focus-visible:border-white group-focus-visible:bg-white group-focus-visible:text-black">
+            <Play className="h-3 w-3 fill-current" aria-hidden="true" />
+            <span className="tabular-nums">{durationLabel || 'Xem'}</span>
+          </span>
+        )}
+
+        {!hasVideo && (
+          <span className="type-meta absolute bottom-3 left-3 rounded-[8px] border border-white/10 bg-black/75 px-2.5 py-1.5 font-medium text-[var(--app-text-2)]">
+            Chưa có video
+          </span>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col gap-1 pt-3">
+        <h4 className={`type-subtitle line-clamp-2 text-white ${variant === 'vertical' ? 'text-[var(--type-body)] leading-[1.3]' : ''}`}>
+          {formatProjectTitle(project.title)}
+        </h4>
+        {creditLine && (
+          <p className="type-small truncate text-[var(--app-text-2)]">
+            {creditLine}
+          </p>
+        )}
+        {/* Pin roles to the card bottom so badges align across the row; all
+         * cards in the even 2-col grid share one height, vertical rail too. */}
+        <ProjectRoleBadges
+          roles={project.deliverableRole}
+          tone="dark"
+          compact={variant === 'vertical'}
+          className="project-archive__roles mt-auto pt-2"
+        />
+      </div>
+    </button>
   );
 }
 
+/* ------------------------------------------------------------------ */
+/* Section: delivered video archive                                   */
+/* ------------------------------------------------------------------ */
+
 export function ProjectArchiveSection({
-  projects,
-  categories,
-  subtitle,
-  onSelectProject,
+  projects = [],
+  categories = [],
+  onOpenContact,
 }: ProjectArchiveSectionProps) {
-  const visibleProjects = useMemo(
-    () => projects.filter((p) => !p.hidden),
-    [projects]
-  );
+  // Video modal state
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+  const closeVideo = useCallback(() => setActiveProjectId(null), []);
+
+  // Archive state
+  const visibleProjects = useMemo(() => projects.filter((p) => !p.hidden), [projects]);
 
   const filterTabs = useMemo(() => {
     const base =
       categories && categories.length > 0
         ? categories
-        : ['TVC', 'Social 9:16', 'Event Recap'];
-    const used = base.filter((c) =>
+        : ['TVC', 'Social 9:16', 'Motion', 'Event Recap', 'Wedding', 'Cá Nhân'];
+    const merged = [...base];
+    for (const p of visibleProjects) {
+      const cat = p.category?.trim();
+      if (cat && !merged.some((existing) => isCategoryMatch(cat, existing))) {
+        merged.push(cat);
+      }
+    }
+    const used = merged.filter((c) =>
       visibleProjects.some((p) => isCategoryMatch(p.category, c))
     );
-    const names = ['Tất cả', ...(used.length > 0 ? used : base)];
-    return names.map((name) => ({
-      name,
-      count:
-        name === 'Tất cả'
-          ? visibleProjects.length
-          : visibleProjects.filter((p) => isCategoryMatch(p.category, name)).length,
-    }));
+    return ['Tất cả', ...(used.length > 0 ? used : merged)];
   }, [categories, visibleProjects]);
 
-  const [activeCategory, setActiveCategory] = useState<string>('Tất cả');
-  const [landscapeLimit, setLandscapeLimit] = useState<number>(LANDSCAPE_STEP);
-  const [verticalLimit, setVerticalLimit] = useState<number>(VERTICAL_STEP);
+  const [activeCategory, setActiveCategory] = useState('Tất cả');
+  const [landscapeLimit, setLandscapeLimit] = useState(LANDSCAPE_INITIAL);
+  const [verticalLimit, setVerticalLimit] = useState(VERTICAL_STEP);
 
   const handleCategoryChange = (cat: string) => {
     setActiveCategory(cat);
-    setLandscapeLimit(LANDSCAPE_STEP);
+    setLandscapeLimit(LANDSCAPE_INITIAL);
     setVerticalLimit(VERTICAL_STEP);
   };
 
-  const filteredProjects = useMemo(() => {
+   const filteredProjects = useMemo(() => {
     if (activeCategory === 'Tất cả') return visibleProjects;
-    return visibleProjects.filter((p) =>
-      isCategoryMatch(p.category, activeCategory)
-    );
+    return visibleProjects.filter((p) => isCategoryMatch(p.category, activeCategory));
   }, [visibleProjects, activeCategory]);
 
-  // Strict Aspect-Ratio Separation: 16:9 landscape grid vs 9:16 vertical tray
+  const countForCategory = useCallback(
+    (category: string) =>
+      category === 'Tất cả'
+        ? visibleProjects.length
+        : visibleProjects.filter((project) => isCategoryMatch(project.category, category)).length,
+    [visibleProjects]
+  );
+
+  const playableProjects = useMemo(
+    () => filteredProjects.filter((p) => Boolean(p.videoUrl?.trim())),
+    [filteredProjects]
+  );
+
+  const activeProject = useMemo(
+    () =>
+      activeProjectId
+        ? playableProjects.find((p) => p.id === activeProjectId) ||
+          visibleProjects.find((p) => p.id === activeProjectId) ||
+          null
+        : null,
+    [activeProjectId, playableProjects, visibleProjects]
+  );
+
+  const activeVideo = useMemo<VideoModalItem | null>(() => {
+    if (!activeProject || !activeProject.videoUrl?.trim()) return null;
+    const isVert = isVerticalProject(activeProject);
+    const meta = [activeProject.category?.trim(), activeProject.clientOrAgency?.trim()]
+      .filter(Boolean)
+      .join(' · ');
+    return {
+      url: activeProject.videoUrl.trim(),
+      title: activeProject.title,
+      subtitle: meta || undefined,
+      poster: activeProject.coverImage || undefined,
+      aspect: isVert ? '9:16' : '16:9',
+      year: activeProject.year?.trim() || undefined,
+      duration: activeProject.duration?.trim() || undefined,
+      role: formatDeliverableRoles(activeProject.deliverableRole) || undefined,
+      roles: parseDeliverableRoles(activeProject.deliverableRole),
+      brief: activeProject.agencyBrief?.trim() || undefined,
+      category: activeProject.category?.trim() || undefined,
+    };
+  }, [activeProject]);
+
+  const openArchiveVideo = (project: PortfolioProject) => {
+    if (!project.videoUrl?.trim()) return;
+    setActiveProjectId(project.id);
+  };
+
+  const handlePrevVideo = useCallback(() => {
+    if (!activeProjectId || playableProjects.length < 2) return;
+    const idx = playableProjects.findIndex((p) => p.id === activeProjectId);
+    const prevIdx = (idx - 1 + playableProjects.length) % playableProjects.length;
+    setActiveProjectId(playableProjects[prevIdx].id);
+  }, [activeProjectId, playableProjects]);
+
+  const handleNextVideo = useCallback(() => {
+    if (!activeProjectId || playableProjects.length < 2) return;
+    const idx = playableProjects.findIndex((p) => p.id === activeProjectId);
+    const nextIdx = (idx + 1) % playableProjects.length;
+    setActiveProjectId(playableProjects[nextIdx].id);
+  }, [activeProjectId, playableProjects]);
+
+  const handleRequestSimilarBrief = useCallback(
+    (item: VideoModalItem) => {
+      closeVideo();
+      onOpenContact?.({
+        projectType: mapCategoryToInquiryType(item.category),
+        brief: `Mình muốn làm video có phong cách gần giống dự án "${item.title}" (${item.aspect || '16:9'}).\n`,
+      });
+    },
+    [closeVideo, onOpenContact]
+  );
+
   const landscapeProjects = useMemo(
     () => filteredProjects.filter((p) => !isVerticalProject(p)),
     [filteredProjects]
   );
-
   const verticalProjects = useMemo(
     () => filteredProjects.filter((p) => isVerticalProject(p)),
     [filteredProjects]
   );
 
   const displayedLandscape = landscapeProjects.slice(0, landscapeLimit);
-  const remainingLandscape = Math.max(0, landscapeProjects.length - displayedLandscape.length);
-
   const displayedVertical = verticalProjects.slice(0, verticalLimit);
+  const remainingLandscape = Math.max(0, landscapeProjects.length - displayedLandscape.length);
   const remainingVertical = Math.max(0, verticalProjects.length - displayedVertical.length);
 
+  const indexSummary = useMemo(() => {
+    const total = filteredProjects.length;
+    if (total === 0) return '0 video';
+    const parts = [`${total} video`];
+    if (landscapeProjects.length > 0 && verticalProjects.length > 0) {
+      parts.push(`${landscapeProjects.length} ngang`, `${verticalProjects.length} dọc`);
+    } else if (landscapeProjects.length > 0) {
+      parts.push('16:9');
+    } else if (verticalProjects.length > 0) {
+      parts.push('9:16');
+    }
+    return parts.join(' · ');
+  }, [filteredProjects.length, landscapeProjects.length, verticalProjects.length]);
+
   return (
-    <section
-      id="du-an"
-      className="py-[var(--space-xl)] sm:py-[var(--space-2xl)] border-b border-[var(--border-grid)]"
-    >
-      <div className="max-w-6xl mx-auto px-[var(--space-md)] sm:px-[var(--space-lg)] space-y-8 sm:space-y-10">
-        {/* Clean header without duplicate right-slot total badge (counts live inside filter pills) */}
-        <SectionFileHeader
-          fileCode="02"
-          tag="tuyển tập phim & reels"
-          title="Kho lưu trữ"
-          accentWord="tác phẩm."
-          subtitle={
-            subtitle ||
-            'Phân tách riêng biệt video màn ảnh ngang (16:9) và định dạng dọc Reels/TikTok (9:16). Di chuột để xem nhanh hoặc bấm mở phòng chiếu Cinema Mode.'
-          }
-        />
+    <>
+      <section
+        id="du-an"
+        aria-label="Dự án"
+        className="project-archive px-5 py-16 sm:px-8 sm:py-20 lg:py-24"
+      >
+        <div className="mx-auto w-full max-w-[1200px]">
+          {visibleProjects.length === 0 ? (
+            <div className="type-body rounded-[16px] border border-white/10 bg-[#0f0f10] p-10 text-center text-[var(--app-text-2)]">
+              Chưa có dự án nào được công khai
+            </div>
+          ) : (
+            <div>
+              <Reveal className="project-archive__header mb-8 space-y-6 lg:mb-10">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+                  <div className="max-w-[54ch]">
+                    <h2 className="type-section text-white">Dự án</h2>
+                    <p className="type-body mt-2.5 text-[var(--app-text-2)]">
+                      Video thương mại, sự kiện và nội dung 9:16 đã bàn giao
+                    </p>
+                  </div>
 
-        {/* Category Filter Pills — live item counts + crisp tactile sticker borders */}
-        <div className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-2.5 pb-1 sm:pb-0">
-          {filterTabs.map((tab) => {
-            const isSelected = activeCategory === tab.name;
-            return (
-              <button
-                key={tab.name}
-                type="button"
-                onClick={() => handleCategoryChange(tab.name)}
-                className={`shrink-0 inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-[var(--radius-pill)] text-xs font-bold transition-all duration-[var(--duration-fast)] cursor-pointer border-2 whitespace-nowrap ${
-                  isSelected
-                    ? 'bg-[var(--accent-cobalt)] text-[var(--bg-sticker)] border-[var(--border-ink)] shadow-[2px_2px_0px_var(--ink-navy)]'
-                    : 'bg-[var(--bg-sticker)] text-[var(--ink-navy)] border-[var(--border-ink)]/35 hover:border-[var(--border-ink)] hover:-translate-y-0.5 hover:shadow-[2px_2px_0px_var(--ink-navy)]'
-                }`}
-              >
-                <span>{tab.name}</span>
-                <span
-                  className={`tabular-nums text-[11px] font-bold ${
-                    isSelected ? 'text-[var(--accent-washi)]' : 'text-[var(--ink-muted)]'
-                  }`}
-                >
-                  · {tab.count}
-                </span>
-              </button>
-            );
-          })}
+                  <p className="project-archive__index type-small tabular-nums text-[var(--app-text-3)] sm:pb-1">
+                    {indexSummary}
+                  </p>
+                </div>
+
+                <nav aria-label="Lọc video theo thể loại" className="project-archive__filters relative min-w-0">
+                  <div className="project-filter-scroll no-scrollbar inline-flex max-w-full snap-x snap-mandatory items-center gap-1 overflow-x-auto rounded-[12px] border border-white/10 bg-[#0f0f10] p-1 pr-6 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pr-1">
+                    {filterTabs.map((name) => {
+                      const isSelected = activeCategory === name;
+                      return (
+                        <button
+                          key={name}
+                          type="button"
+                          onClick={() => handleCategoryChange(name)}
+                          aria-pressed={isSelected}
+                          aria-label={`${name} (${countForCategory(name)})`}
+                          className="chip-filter chip-filter--sliding shrink-0 snap-start"
+                        >
+                          <span className="relative z-10">{name}</span>
+                          <span
+                            aria-hidden="true"
+                            className="chip-filter__count relative z-10 ml-1.5 tabular-nums text-[var(--app-text-3)]"
+                          >
+                            {countForCategory(name)}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-px right-px w-8 rounded-r-[11px] bg-gradient-to-l from-[#0f0f10] to-transparent sm:hidden"
+                  />
+                </nav>
+              </Reveal>
+
+              <AnimatePresence mode="wait" initial={false}>
+                {filteredProjects.length === 0 ? (
+                  <motion.div
+                    key={`empty-${activeCategory}`}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.18, ease: APP_EASE }}
+                    className="type-body space-y-4 rounded-[16px] border border-white/10 bg-[#0f0f10] p-8 text-center text-[var(--app-text-2)] sm:p-10"
+                  >
+                    <p>Chưa có video ở mục này</p>
+                    <button
+                      type="button"
+                      onClick={() => handleCategoryChange('Tất cả')}
+                      className="btn-secondary"
+                    >
+                      <span>Xem tất cả</span>
+                    </button>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key={`grid-${activeCategory}`}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.18, ease: APP_EASE }}
+                    className="space-y-14 sm:space-y-16"
+                  >
+                  {landscapeProjects.length > 0 && (
+                    <div className="space-y-6 sm:space-y-8">
+                      <div className="flex items-baseline gap-2">
+                        <h3 className="type-subtitle text-white">
+                          Video ngang
+                        </h3>
+                        <span className="type-small tabular-nums text-[var(--app-text-3)]">
+                          {landscapeProjects.length}
+                        </span>
+                      </div>
+
+                      {displayedLandscape.length > 0 && (
+                        <div className="project-landscape-grid grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-2 lg:gap-x-8 lg:gap-y-12">
+                          {displayedLandscape.map((project) => (
+                            <ArchiveVideoCard
+                              key={project.id}
+                              project={project}
+                              variant="landscape"
+                              onPlay={openArchiveVideo}
+                            />
+                          ))}
+                        </div>
+                      )}
+
+                      {landscapeProjects.length > LANDSCAPE_INITIAL && (
+                        <div className="flex justify-center pt-2">
+                          {remainingLandscape > 0 ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setLandscapeLimit((prev) =>
+                                  Math.min(prev + LANDSCAPE_LOAD_MORE, landscapeProjects.length)
+                                )
+                              }
+                              className="btn-secondary"
+                            >
+                              <span>Xem thêm {remainingLandscape} video ngang</span>
+                              <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setLandscapeLimit(LANDSCAPE_INITIAL)}
+                              className="btn-secondary"
+                            >
+                              <span>Thu gọn</span>
+                              <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {verticalProjects.length > 0 && (
+                    <div
+                      className={`space-y-6 sm:space-y-7 ${
+                        landscapeProjects.length > 0 ? 'border-t border-white/10 pt-12 sm:pt-14' : ''
+                      }`}
+                    >
+                      <div className="flex items-baseline gap-2">
+                        <h3 className="type-subtitle text-white">
+                          Video dọc
+                        </h3>
+                        <span className="type-small tabular-nums text-[var(--app-text-3)]">
+                          {verticalProjects.length}
+                        </span>
+                      </div>
+
+                      <div className="project-poster-rail flex gap-4 overflow-x-auto pb-2 md:grid md:grid-cols-4 md:gap-5 md:overflow-visible md:pb-0 lg:gap-6">
+                        {displayedVertical.map((project) => (
+                          <ArchiveVideoCard
+                            key={project.id}
+                            project={project}
+                            variant="vertical"
+                            onPlay={openArchiveVideo}
+                          />
+                        ))}
+                      </div>
+
+                      {verticalProjects.length > VERTICAL_STEP && (
+                        <div className="flex justify-center pt-2">
+                          {remainingVertical > 0 ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setVerticalLimit((prev) =>
+                                  Math.min(prev + VERTICAL_STEP, verticalProjects.length)
+                                )
+                              }
+                              className="btn-secondary"
+                            >
+                              <span>Xem thêm {remainingVertical} video dọc</span>
+                              <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setVerticalLimit(VERTICAL_STEP)}
+                              className="btn-secondary"
+                            >
+                              <span>Thu gọn</span>
+                              <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
         </div>
+      </section>
 
-        {filteredProjects.length === 0 ? (
-          <div className="rounded-[var(--radius-sticker)] border-2 border-dashed border-[var(--border-grid)] bg-[var(--bg-paper-sunken)]/60 p-12 text-center text-sm font-semibold text-[var(--ink-muted)]">
-            Chưa có dự án nào trong danh mục này.
-          </div>
-        ) : (
-          <div className="space-y-[var(--space-xl)]">
-            {/* ZONE 1: 3-Column Aligned Landscape Grid (16:9) — Default 6 items (2 rows x 3 cols) */}
-            {landscapeProjects.length > 0 && (
-              <div className="space-y-[var(--space-lg)]">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="inline-flex items-center gap-2">
-                    <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
-                    <span className="dinco-meta text-[var(--ink-navy)]">
-                      Màn ảnh ngang · Tỷ lệ 16:9
-                    </span>
-                  </div>
-                  <span className="dinco-meta text-[var(--ink-muted)]">
-                    {String(displayedLandscape.length).padStart(2, '0')} / {String(landscapeProjects.length).padStart(2, '0')} video
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[var(--space-lg)] items-stretch">
-                  {displayedLandscape.map((project) => (
-                    <ArchiveProjectCard
-                      key={project.id}
-                      project={project}
-                      variant="landscape"
-                      onSelect={onSelectProject}
-                    />
-                  ))}
-                </div>
-
-                {landscapeProjects.length > LANDSCAPE_STEP && (
-                  <div className="flex justify-center pt-2">
-                    {remainingLandscape > 0 ? (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setLandscapeLimit((prev) =>
-                            Math.min(prev + LANDSCAPE_STEP, landscapeProjects.length)
-                          )
-                        }
-                        className="inline-flex items-center gap-2 px-6 min-h-[46px] rounded-[var(--radius-pill)] bg-[var(--bg-sticker)] hover:bg-[var(--accent-washi)] text-[var(--ink-navy)] border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker)] text-sm font-bold transition-all duration-[var(--duration-fast)] hover:-translate-y-0.5 cursor-pointer"
-                      >
-                        <span>Xem thêm (+{remainingLandscape} tác phẩm)</span>
-                        <ChevronDown className="w-4 h-4 text-[var(--accent-cobalt)]" />
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setLandscapeLimit(LANDSCAPE_STEP)}
-                        className="inline-flex items-center gap-2 px-6 min-h-[46px] rounded-[var(--radius-pill)] bg-[var(--bg-sticker)] hover:bg-[var(--accent-washi)] text-[var(--ink-navy)] border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker)] text-sm font-bold transition-all duration-[var(--duration-fast)] hover:-translate-y-0.5 cursor-pointer"
-                      >
-                        <span>Thu gọn</span>
-                        <ChevronUp className="w-4 h-4 text-[var(--accent-cobalt)]" />
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* ZONE 2: Dedicated 4-Column Vertical Reels Shelf inside Sunken Paper Tray (--bg-paper-sunken) */}
-            {verticalProjects.length > 0 && (
-              <div className="rounded-[var(--radius-sticker)] bg-[var(--bg-paper-sunken)] border border-[var(--border-grid)] p-4 sm:p-6 space-y-[var(--space-lg)]">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="inline-flex items-center gap-2">
-                    <SparkleMark className="w-3.5 h-3.5 text-[var(--accent-cobalt)]" />
-                    <span className="dinco-meta text-[var(--ink-navy)]">
-                      Reels &amp; TikTok · Tỷ lệ dọc 9:16
-                    </span>
-                  </div>
-                  <span className="dinco-meta text-[var(--ink-muted)]">
-                    {String(displayedVertical.length).padStart(2, '0')} / {String(verticalProjects.length).padStart(2, '0')} video
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-[var(--space-md)] sm:gap-[var(--space-lg)] items-stretch">
-                  {displayedVertical.map((project) => (
-                    <ArchiveProjectCard
-                      key={project.id}
-                      project={project}
-                      variant="vertical"
-                      onSelect={onSelectProject}
-                    />
-                  ))}
-                </div>
-
-                {verticalProjects.length > VERTICAL_STEP && (
-                  <div className="flex justify-center pt-1">
-                    {remainingVertical > 0 ? (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setVerticalLimit((prev) =>
-                            Math.min(prev + VERTICAL_STEP, verticalProjects.length)
-                          )
-                        }
-                        className="inline-flex items-center gap-2 px-6 min-h-[46px] rounded-[var(--radius-pill)] bg-[var(--bg-sticker)] hover:bg-[var(--accent-washi)] text-[var(--ink-navy)] border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker)] text-sm font-bold transition-all duration-[var(--duration-fast)] hover:-translate-y-0.5 cursor-pointer"
-                      >
-                        <span>Xem thêm Reels (+{remainingVertical})</span>
-                        <ChevronDown className="w-4 h-4 text-[var(--accent-cobalt)]" />
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setVerticalLimit(VERTICAL_STEP)}
-                        className="inline-flex items-center gap-2 px-6 min-h-[46px] rounded-[var(--radius-pill)] bg-[var(--bg-sticker)] hover:bg-[var(--accent-washi)] text-[var(--ink-navy)] border-2 border-[var(--border-ink)] shadow-[var(--shadow-sticker)] text-sm font-bold transition-all duration-[var(--duration-fast)] hover:-translate-y-0.5 cursor-pointer"
-                      >
-                        <span>Thu gọn</span>
-                        <ChevronUp className="w-4 h-4 text-[var(--accent-cobalt)]" />
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-    </section>
+      <VideoModal
+        video={activeVideo}
+        onClose={closeVideo}
+        onPrev={playableProjects.length >= 2 ? handlePrevVideo : undefined}
+        onNext={playableProjects.length >= 2 ? handleNextVideo : undefined}
+        onRequestBrief={onOpenContact ? handleRequestSimilarBrief : undefined}
+        positionLabel={
+          activeProjectId && playableProjects.length >= 2
+            ? `${playableProjects.findIndex((p) => p.id === activeProjectId) + 1} / ${
+                playableProjects.length
+              }`
+            : undefined
+        }
+      />
+    </>
   );
 }
