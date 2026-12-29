@@ -123,6 +123,38 @@ export function PlyrVideoPlayer({
       });
 
       playerRef.current = player;
+
+      // Icon-only Plyr controls rely on tooltips for their names. On phones those tooltips are
+      // visually hidden, so give every control an explicit Vietnamese accessible name and keep
+      // the dynamic ones (play/pause, mute/unmute, fullscreen) in sync with player state.
+      const applyControlLabels = () => {
+        const setLabel = (selector: string, text: string) => {
+          mount.querySelectorAll<HTMLElement>(selector).forEach((node) => {
+            node.setAttribute('aria-label', text);
+          });
+        };
+        const playLabel = player.paused ? 'Phát' : 'Tạm dừng';
+        setLabel('[data-plyr="play"]', playLabel);
+        setLabel('.plyr__controls [data-plyr="mute"]', player.muted ? 'Bật tiếng' : 'Tắt tiếng');
+        setLabel('.plyr__controls input[data-plyr="volume"]', 'Âm lượng');
+        setLabel(
+          '.plyr__controls .plyr__menu > [data-plyr="settings"]',
+          isNarrowViewport ? 'Tùy chọn phát' : 'Cài đặt'
+        );
+        setLabel('.plyr__controls > [data-plyr="pip"]', 'Hình trong hình');
+        setLabel(
+          '[data-plyr="fullscreen"]',
+          player.fullscreen?.active ? 'Thoát toàn màn hình' : 'Toàn màn hình'
+        );
+      };
+      applyControlLabels();
+      player.on('ready', applyControlLabels);
+      player.on('play', applyControlLabels);
+      player.on('pause', applyControlLabels);
+      player.on('ended', applyControlLabels);
+      player.on('volumechange', applyControlLabels);
+      player.on('enterfullscreen', applyControlLabels);
+      player.on('exitfullscreen', applyControlLabels);
     } catch (err) {
       console.warn('Failed to initialize Plyr:', err);
     }

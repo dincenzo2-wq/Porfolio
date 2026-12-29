@@ -21,16 +21,28 @@ export function MobileBriefBar({ enabled, availability, onOpenContact }: MobileB
       return;
     }
     let frame = 0;
+    let lastY = window.scrollY;
+    let lastDirection: 'up' | 'down' = 'up';
     const update = () => {
       frame = 0;
       const hero = document.getElementById('top');
       const footer = document.querySelector('footer');
+      const contact = document.getElementById('lien-he');
       const vh = window.innerHeight;
       const y = window.scrollY;
+      const delta = y - lastY;
+      if (Math.abs(delta) > 4) {
+        lastDirection = delta > 0 ? 'down' : 'up';
+        lastY = y;
+      }
       const pastHero = hero ? y > hero.offsetHeight - 96 : y > vh * 0.8;
       const footerTop = footer ? footer.getBoundingClientRect().top : Number.POSITIVE_INFINITY;
       const nearFooter = footerTop < vh - 16;
-      setVisible(pastHero && !nearFooter);
+      // Hide while the visitor is inside the contact area (the same CTA is right there),
+      // and tuck the bar away while scrolling down so it never rides over fresh content.
+      const contactTop = contact ? contact.getBoundingClientRect().top : Number.POSITIVE_INFINITY;
+      const inContactSection = contactTop < vh * 0.78;
+      setVisible(pastHero && !nearFooter && !inContactSection && lastDirection === 'up');
     };
     const requestUpdate = () => {
       if (!frame) frame = window.requestAnimationFrame(update);

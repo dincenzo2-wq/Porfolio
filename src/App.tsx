@@ -101,18 +101,6 @@ function PortfolioApp() {
     );
   }
 
-  // Desktop: partner film-strip sits right below the hero as an opening credential.
-  // Phones/tablets: let the person and the actual films introduce the work first,
-  // then show the partner strip between Projects and the manifesto.
-  const partnerLogosBand = (
-    <PartnerLogosBand
-      showBrandMarquee={content.profile.showBrandMarquee}
-      brandLogos={content.profile.brandLogos}
-      brandLogoNames={content.profile.brandLogoNames}
-      showNames={content.profile.showPartnerNames === true}
-    />
-  );
-
   return (
     <MotionConfig reducedMotion="user">
       <div className="studio-ui min-h-screen bg-[var(--app-bg)] font-sans text-[var(--app-text)]">
@@ -133,8 +121,6 @@ function PortfolioApp() {
           <main id="main-content" className="min-h-screen w-full overflow-x-clip">
             <HeroDossier profile={content.profile} stills={content.stills} />
 
-            {!isCompactLayout && partnerLogosBand}
-
             <PersonalDossierSection
               profile={content.profile}
               experience={content.experience}
@@ -150,7 +136,13 @@ function PortfolioApp() {
               onOpenContact={openContact}
             />
 
-            {isCompactLayout && partnerLogosBand}
+            {/* One narrative on every screen: person → work → partner proof → manifesto → offer. */}
+            <PartnerLogosBand
+              showBrandMarquee={content.profile.showBrandMarquee}
+              brandLogos={content.profile.brandLogos}
+              brandLogoNames={content.profile.brandLogoNames}
+              showNames={content.profile.showPartnerNames === true}
+            />
 
             <ManifestoAuroraBand
               manifestoQuote={content.profile.manifestoQuote}

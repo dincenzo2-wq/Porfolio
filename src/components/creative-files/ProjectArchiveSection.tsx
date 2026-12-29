@@ -398,7 +398,16 @@ export function ProjectArchiveSection({
                           aria-label={`${name} (${countForCategory(name)})`}
                           className="chip-filter chip-filter--sliding shrink-0"
                         >
-                          <span className="relative z-10">{name}</span>
+                          <span className="relative z-10">
+                            {name === 'Event Recap' ? (
+                              <>
+                                <span className="min-[360px]:hidden">Event</span>
+                                <span className="hidden min-[360px]:inline">Event Recap</span>
+                              </>
+                            ) : (
+                              name
+                            )}
+                          </span>
                           <span
                             aria-hidden="true"
                             className="chip-filter__count relative z-10 ml-1.5 tabular-nums text-[var(--app-text-3)]"

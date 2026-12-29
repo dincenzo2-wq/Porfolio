@@ -1024,6 +1024,7 @@ select.field option {
 
   /* Enlarge only the controls in the bottom bar (and the menu trigger). Menu rows keep Plyr's sizing. */
   .plyr--video .plyr__controls > .plyr__control,
+  .plyr--video .plyr__controls > .plyr__volume > .plyr__control,
   .plyr--video .plyr__controls > .plyr__menu > .plyr__control {
     display: inline-flex !important;
     align-items: center;

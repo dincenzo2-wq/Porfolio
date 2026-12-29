@@ -333,21 +333,23 @@ export function PersonalDossierSection({
               const isOpen = openProfilePanel === panel.id;
               return (
                 <div key={panel.id} className="border-b border-white/10 last:border-b-0">
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    aria-controls={`profile-panel-${panel.id}`}
-                    onClick={() => setOpenProfilePanel(isOpen ? null : panel.id)}
-                    className="flex min-h-16 w-full cursor-pointer items-center justify-between gap-3 py-4 text-left"
-                  >
-                    <span className="type-subtitle block text-white">{panel.title}</span>
-                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-[var(--app-text-2)]">
-                      <ChevronDown
-                        className={`h-4 w-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
-                        aria-hidden="true"
-                      />
-                    </span>
-                  </button>
+                  <h3 className="type-subtitle text-white">
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={`profile-panel-${panel.id}`}
+                      onClick={() => setOpenProfilePanel(isOpen ? null : panel.id)}
+                      className="flex min-h-16 w-full cursor-pointer items-center justify-between gap-3 py-4 text-left"
+                    >
+                      <span className="block">{panel.title}</span>
+                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-[var(--app-text-2)]">
+                        <ChevronDown
+                          className={`h-4 w-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                          aria-hidden="true"
+                        />
+                      </span>
+                    </button>
+                  </h3>
                   {isOpen && (
                     <div id={`profile-panel-${panel.id}`} className="pb-6 pt-1">
                       {panel.body}
