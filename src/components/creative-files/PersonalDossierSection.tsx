@@ -1,4 +1,5 @@
-import { MapPin, Check, Clapperboard } from 'lucide-react';
+import { useState } from 'react';
+import { MapPin, Check, Clapperboard, ChevronDown } from 'lucide-react';
 import type {
   EducationItem,
   ExperienceItem,
@@ -8,6 +9,7 @@ import type {
 } from '../../types/portfolio';
 import { formatRoleSentence, normalizeRoleList } from '../../utils/portfolioLogic';
 import { parseToolEntry, renderSoftwareIcon } from '../../utils/softwareIcons';
+import { COMPACT_LAYOUT_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
 import { Reveal } from '../ui/reveal';
 
 interface PersonalDossierSectionProps {
@@ -51,6 +53,10 @@ export function PersonalDossierSection({
   tools,
   onOpenContact,
 }: PersonalDossierSectionProps) {
+  const isCompactLayout = useMediaQuery(COMPACT_LAYOUT_QUERY);
+  // Mobile profile details: one disclosure open at a time; desktop always shows the full split.
+  const [openProfilePanel, setOpenProfilePanel] = useState<string | null>('experience');
+
   const coreSkillGroups = [
     {
       group: 'Quay phim',
@@ -107,6 +113,93 @@ export function PersonalDossierSection({
     const target = document.getElementById('lien-he');
     if (target) target.scrollIntoView({ behavior: 'smooth' });
   };
+
+  const experienceBody =
+    experience.length > 0 ? (
+      <ol className="space-y-0 border-l border-white/10 pl-5">
+        {experience.map((exp, index) => (
+          <li key={exp.id} className="relative pb-7 last:pb-0">
+            <span
+              aria-hidden="true"
+              className={`absolute -left-[25px] top-1.5 h-2 w-2 rounded-full ring-4 ring-black ${
+                index === 0 ? 'bg-[var(--app-accent)]' : 'bg-white/35'
+              }`}
+            />
+            <div className="type-meta tabular-nums text-[var(--app-text-3)]">{exp.period}</div>
+            <div className="type-small mt-1 font-medium text-white">{exp.role}</div>
+            {exp.companyOrClients?.trim() && (
+              <div className="type-small mt-0.5 text-[var(--app-text-2)]">{exp.companyOrClients}</div>
+            )}
+            {exp.scope?.trim() && (
+              <p className="type-small mt-1.5 max-w-[54ch] leading-relaxed text-[var(--app-text-2)]">
+                {exp.scope}
+              </p>
+            )}
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <p className="type-small text-[var(--app-text-3)]">Đang cập nhật</p>
+    );
+
+  const skillsBody = (
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      {coreSkillGroups.map((group) => (
+        <div key={group.group}>
+          <div className="type-small mb-3 font-medium text-white">{group.group}</div>
+          <ul className="space-y-2.5">
+            {group.items.map((item) => (
+              <li
+                key={item}
+                className="type-small flex items-start gap-2.5 leading-snug text-[var(--app-text-2)]"
+              >
+                <Check
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[var(--app-text-3)]"
+                  aria-hidden="true"
+                />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+
+  const educationBody =
+    education.length > 0 ? (
+      <div className="space-y-4">
+        {education.map((edu) => (
+          <div key={edu.id}>
+            <div className="type-small text-balance font-medium leading-snug text-white">
+              {edu.degree}
+            </div>
+            <div className="type-meta tabular-nums mt-1.5 leading-snug text-[var(--app-text-3)]">
+              {[edu.institution, edu.period].filter(Boolean).join(' · ')}
+            </div>
+          </div>
+        ))}
+      </div>
+    ) : (
+      <p className="type-small text-[var(--app-text-3)]">Đang cập nhật.</p>
+    );
+
+  const gearBody = (
+    <ul className="space-y-2.5">
+      {flatGearItems.map((item, idx) => (
+        <li
+          key={`${item}-${idx}`}
+          className="type-small flex items-start gap-2.5 leading-snug text-[var(--app-text-2)]"
+        >
+          <span
+            aria-hidden="true"
+            className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-white/35"
+          />
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+  );
 
   return (
     <section id="ho-so" className="bg-black px-5 py-14 sm:px-8 sm:py-20 lg:py-24">
@@ -212,107 +305,87 @@ export function PersonalDossierSection({
           </Reveal>
         )}
 
-        {/* Beat 3: Open 2-column hairline split (Experience | Skills, Education & Gear) */}
-        <div className="grid grid-cols-1 gap-12 border-t border-white/10 pt-12 lg:grid-cols-12 lg:gap-14 lg:pt-14">
-          <Reveal className="lg:col-span-6">
-            <h3 className="type-subtitle text-white">Kinh nghiệm</h3>
-            {experience.length > 0 ? (
-              <ol className="mt-6 space-y-0 border-l border-white/10 pl-5">
-                {experience.map((exp, index) => (
-                  <li key={exp.id} className="relative pb-7 last:pb-0">
-                    <span
-                      aria-hidden="true"
-                      className={`absolute -left-[25px] top-1.5 h-2 w-2 rounded-full ring-4 ring-black ${
-                        index === 0 ? 'bg-[var(--app-accent)]' : 'bg-white/35'
-                      }`}
-                    />
-                    <div className="type-meta tabular-nums text-[var(--app-text-3)]">{exp.period}</div>
-                    <div className="type-small mt-1 font-medium text-white">{exp.role}</div>
-                    {exp.companyOrClients?.trim() && (
-                      <div className="type-small mt-0.5 text-[var(--app-text-2)]">{exp.companyOrClients}</div>
-                    )}
-                    {exp.scope?.trim() && (
-                      <p className="type-small mt-1.5 max-w-[54ch] leading-relaxed text-[var(--app-text-2)]">
-                        {exp.scope}
-                      </p>
-                    )}
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className="type-small mt-4 text-[var(--app-text-3)]">Đang cập nhật</p>
-            )}
-          </Reveal>
-
-          <Reveal delay={0.08} className="space-y-10 lg:col-span-6">
-            <div>
-              <h3 className="type-subtitle text-white">Kỹ năng</h3>
-              <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
-                {coreSkillGroups.map((group) => (
-                  <div key={group.group}>
-                    <div className="type-small mb-3 font-medium text-white">{group.group}</div>
-                    <ul className="space-y-2.5">
-                      {group.items.map((item) => (
-                        <li
-                          key={item}
-                          className="type-small flex items-start gap-2.5 leading-snug text-[var(--app-text-2)]"
-                        >
-                          <Check
-                            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--app-text-3)]"
-                            aria-hidden="true"
-                          />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-8 border-t border-white/10 pt-8 sm:grid-cols-2">
-              <div>
-                <h3 className="type-subtitle text-white">Học vấn</h3>
-                {education.length > 0 ? (
-                  <div className="mt-4 space-y-4">
-                    {education.map((edu) => (
-                      <div key={edu.id}>
-                        <div className="type-small text-balance font-medium leading-snug text-white">
-                          {edu.degree}
-                        </div>
-                        <div className="type-meta tabular-nums mt-1.5 leading-snug text-[var(--app-text-3)]">
-                          {[edu.institution, edu.period].filter(Boolean).join(' · ')}
-                        </div>
+        {/* Beat 3: desktop keeps the open 2-column split; compact screens use one-at-a-time disclosures. */}
+        {isCompactLayout ? (
+          <div className="border-t border-white/10">
+            {[
+              { id: 'experience', title: 'Kinh nghiệm', body: experienceBody },
+              { id: 'skills', title: 'Kỹ năng', body: skillsBody },
+              {
+                id: 'credentials',
+                title: 'Học vấn & thiết bị',
+                body: (
+                  <div className="space-y-6">
+                    <div>
+                      <h4 className="type-small mb-3 font-medium text-white">Học vấn</h4>
+                      {educationBody}
+                    </div>
+                    {flatGearItems.length > 0 && (
+                      <div>
+                        <h4 className="type-small mb-3 font-medium text-white">Bộ thiết bị quay</h4>
+                        {gearBody}
                       </div>
-                    ))}
+                    )}
                   </div>
-                ) : (
-                  <p className="type-small mt-4 text-[var(--app-text-3)]">Đang cập nhật.</p>
+                ),
+              },
+            ].map((panel) => {
+              const isOpen = openProfilePanel === panel.id;
+              return (
+                <div key={panel.id} className="border-b border-white/10 last:border-b-0">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={`profile-panel-${panel.id}`}
+                    onClick={() => setOpenProfilePanel(isOpen ? null : panel.id)}
+                    className="flex min-h-16 w-full cursor-pointer items-center justify-between gap-3 py-4 text-left"
+                  >
+                    <span className="type-subtitle block text-white">{panel.title}</span>
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-[var(--app-text-2)]">
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <div id={`profile-panel-${panel.id}`} className="pb-6 pt-1">
+                      {panel.body}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-12 border-t border-white/10 pt-12 lg:grid-cols-12 lg:gap-14 lg:pt-14">
+            <Reveal className="lg:col-span-6">
+              <h3 className="type-subtitle text-white">Kinh nghiệm</h3>
+              <div className={experience.length > 0 ? 'mt-6' : 'mt-4'}>{experienceBody}</div>
+            </Reveal>
+
+            <Reveal delay={0.08} className="space-y-10 lg:col-span-6">
+              <div>
+                <h3 className="type-subtitle text-white">Kỹ năng</h3>
+                <div className="mt-6">{skillsBody}</div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-8 border-t border-white/10 pt-8 sm:grid-cols-2">
+                <div>
+                  <h3 className="type-subtitle text-white">Học vấn</h3>
+                  <div className="mt-4">{educationBody}</div>
+                </div>
+
+                {flatGearItems.length > 0 && (
+                  <div>
+                    <h3 className="type-subtitle text-white">Bộ thiết bị quay</h3>
+                    <div className="mt-4">{gearBody}</div>
+                  </div>
                 )}
               </div>
-
-              {flatGearItems.length > 0 && (
-                <div>
-                  <h3 className="type-subtitle text-white">Bộ thiết bị quay</h3>
-                  <ul className="mt-4 space-y-2.5">
-                    {flatGearItems.map((item, idx) => (
-                      <li
-                        key={`${item}-${idx}`}
-                        className="type-small flex items-start gap-2.5 leading-snug text-[var(--app-text-2)]"
-                      >
-                        <span
-                          aria-hidden="true"
-                          className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-white/35"
-                        />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          </Reveal>
-        </div>
+            </Reveal>
+          </div>
+        )}
       </div>
     </section>
   );

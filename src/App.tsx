@@ -10,9 +10,11 @@ import { ServicesTabsSection } from './components/creative-files/ServicesTabsSec
 import { ContactMailboxSection } from './components/creative-files/ContactMailboxSection';
 import { Footer } from './components/Footer';
 import { ContactModal } from './components/ContactModal';
+import { MobileBriefBar } from './components/MobileBriefBar';
 import { PortfolioDataProvider, usePortfolioData } from './context/PortfolioDataContext';
 import type { ContactPrefill } from './types/portfolio';
 import { BrandLogo } from './components/BrandLogo';
+import { COMPACT_LAYOUT_QUERY, useMediaQuery } from './hooks/useMediaQuery';
 
 // The admin CMS is a separate, heavy surface: keep it out of the public bundle.
 const AdminDashboard = lazy(() =>
@@ -26,6 +28,7 @@ function PortfolioApp() {
   const [currentPath, setCurrentPath] = useState(() =>
     typeof window !== 'undefined' ? window.location.pathname : '/'
   );
+  const isCompactLayout = useMediaQuery(COMPACT_LAYOUT_QUERY);
 
   const openContact = useCallback((prefill?: ContactPrefill) => {
     setContactPrefill(prefill ?? null);
@@ -98,6 +101,18 @@ function PortfolioApp() {
     );
   }
 
+  // Desktop: partner film-strip sits right below the hero as an opening credential.
+  // Phones/tablets: let the person and the actual films introduce the work first,
+  // then show the partner strip between Projects and the manifesto.
+  const partnerLogosBand = (
+    <PartnerLogosBand
+      showBrandMarquee={content.profile.showBrandMarquee}
+      brandLogos={content.profile.brandLogos}
+      brandLogoNames={content.profile.brandLogoNames}
+      showNames={content.profile.showPartnerNames === true}
+    />
+  );
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="studio-ui min-h-screen bg-[var(--app-bg)] font-sans text-[var(--app-text)]">
@@ -118,12 +133,7 @@ function PortfolioApp() {
           <main id="main-content" className="min-h-screen w-full overflow-x-clip">
             <HeroDossier profile={content.profile} stills={content.stills} />
 
-            <PartnerLogosBand
-              showBrandMarquee={content.profile.showBrandMarquee}
-              brandLogos={content.profile.brandLogos}
-              brandLogoNames={content.profile.brandLogoNames}
-              showNames={content.profile.showPartnerNames === true}
-            />
+            {!isCompactLayout && partnerLogosBand}
 
             <PersonalDossierSection
               profile={content.profile}
@@ -139,6 +149,8 @@ function PortfolioApp() {
               categories={content.categories}
               onOpenContact={openContact}
             />
+
+            {isCompactLayout && partnerLogosBand}
 
             <ManifestoAuroraBand
               manifestoQuote={content.profile.manifestoQuote}
@@ -166,6 +178,12 @@ function PortfolioApp() {
             onNavigateAdmin={() => navigate('/admin')}
           />
         </div>
+
+        <MobileBriefBar
+          enabled={isCompactLayout && !contactOpen}
+          availability={content.profile.availabilityText}
+          onOpenContact={() => openContact()}
+        />
 
         <ContactModal
           isOpen={contactOpen}

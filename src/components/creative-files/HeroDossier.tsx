@@ -76,7 +76,7 @@ export function HeroDossier({ profile, stills = [] }: HeroDossierProps) {
           axis={68}
           curve={80}
           fade={12}
-          className="aurora-card relative isolate h-[100svh] min-h-[680px] max-h-[1000px] w-full"
+          className="aurora-card relative isolate h-[94svh] min-h-[640px] max-h-[1000px] w-full [--tgh-axis:66%] sm:h-[100svh] sm:min-h-[680px] sm:[--tgh-axis:68%]"
         >
           {/* Dark top canopy keeps the floating nav and headline crisp above the frames. */}
           <div
@@ -90,7 +90,7 @@ export function HeroDossier({ profile, stills = [] }: HeroDossierProps) {
             className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-[linear-gradient(180deg,transparent_0%,rgba(0,0,0,0.72)_65%,#000000_100%)]"
           />
 
-          <div className="relative z-10 flex h-full flex-col pb-6 pt-[100px] sm:pb-7 sm:pt-[116px] lg:pt-[120px]">
+          <div className="relative z-10 flex h-full flex-col pb-6 pt-[calc(100px+var(--safe-top))] sm:pb-7 sm:pt-[calc(116px+var(--safe-top))] lg:pt-[calc(120px+var(--safe-top))]">
             <div className="mx-auto flex max-w-[960px] flex-col items-center px-5 text-center sm:px-8">
               {roles.length > 0 && (
                 <motion.div

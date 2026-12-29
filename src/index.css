@@ -11,6 +11,12 @@
   --app-white: #ffffff;
   --app-media: #0a0a0b;
 
+  /* Device safe areas (notch, home indicator, landscape cutouts). Zero on desktop browsers. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
   --app-border: rgba(255, 255, 255, 0.1);
   --app-border-strong: rgba(255, 255, 255, 0.2);
   --app-border-control: rgba(255, 255, 255, 0.16);
@@ -327,6 +333,22 @@
   animation: hero-rise 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Compact contact bar: short rise when it first appears after the hero. */
+@keyframes brief-bar-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mobile-brief-bar {
+  animation: brief-bar-in 240ms var(--ease-app) both;
+}
+
 /* Video modal shells: always fit the viewport, no clipping on phones or short laptops */
 .video-modal-shell {
   width: 100%;
@@ -527,6 +549,13 @@
   background-color: transparent;
   color: var(--app-text-2);
   font-size: 0.875rem;
+}
+
+@media (max-width: 639px) {
+  /* Slightly tighter horizontal padding lets the five chips sit on two lines from 360px up. */
+  .project-archive__filters .chip-filter {
+    padding-inline: 8px;
+  }
 }
 
 @media (min-width: 640px) {
@@ -898,6 +927,8 @@ select.field option {
   --plyr-video-control-background-hover: #0088ff;
   --plyr-control-toggle-checked-color: #0088ff;
   --plyr-menu-color: #ffffff;
+  --plyr-menu-background: rgba(15, 15, 16, 0.96);
+  --plyr-menu-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   --plyr-range-fill-background: #0088ff;
   --plyr-range-thumb-background: #ffffff;
   --plyr-range-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
@@ -971,6 +1002,100 @@ select.field option {
   background: #e6e6ea !important;
   color: #000000 !important;
   transform: translate(-50%, -50%) scale(1.04) !important;
+}
+
+/* Mobile player: every control is a 44px touch target; PIP is omitted in JS on phones
+   and the settings trigger becomes a compact “⋯” options button holding playback speed. */
+@media (max-width: 639px) {
+  .plyr {
+    --plyr-range-thumb-height: 22px;
+    --plyr-range-thumb-active-shadow-width: 4px;
+    --plyr-range-track-height: 6px;
+  }
+
+  .plyr--video .plyr__controls {
+    gap: 0;
+    padding: 4px 6px calc(4px + var(--safe-bottom));
+  }
+
+  .plyr--video .plyr__controls > .plyr__controls__item {
+    margin-left: 0;
+  }
+
+  /* Enlarge only the controls in the bottom bar (and the menu trigger). Menu rows keep Plyr's sizing. */
+  .plyr--video .plyr__controls > .plyr__control,
+  .plyr--video .plyr__controls > .plyr__menu > .plyr__control {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 !important;
+    border-radius: 10px;
+  }
+
+  .plyr--video .plyr__control[data-plyr='pip'] {
+    display: none !important;
+  }
+
+  .plyr--video .plyr__controls > .plyr__menu > .plyr__control[data-plyr='settings'] svg {
+    display: none !important;
+  }
+
+  .plyr--video .plyr__controls > .plyr__menu > .plyr__control[data-plyr='settings']::before {
+    content: '⋯';
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 1px;
+    color: currentColor;
+    transform: translateY(-2px);
+  }
+
+  /* Larger seek/volume hit area; Plyr recalculates track + thumb offsets from the vars above. */
+  .plyr--full-ui input[type='range'] {
+    height: 44px;
+  }
+
+  .plyr__time {
+    padding: 0 4px;
+    font-size: var(--type-meta);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .plyr--video .plyr__controls .plyr__tooltip {
+    display: none !important;
+  }
+
+  /* The “⋯” menu on phones: one setting (three core speeds), 44px rows that fit fully
+     inside the video frame — no clipped rows, no inner scrolling. */
+  .plyr--video .plyr__menu__container .plyr__control {
+    min-height: 44px;
+    align-items: center;
+    font-size: var(--type-small);
+  }
+
+  .plyr--video .plyr__menu__container .plyr__control--back {
+    display: none !important;
+  }
+
+  .plyr--video .plyr__menu__container {
+    max-height: 146px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .plyr--video .plyr__menu__container [role='menu'] {
+    padding: 2px 4px 0;
+  }
+
+  .plyr--video .plyr__menu__container [role='menuitemradio'] {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 /* ==========================================================================
@@ -1962,6 +2087,50 @@ select.field option {
 
   .dinco-admin .admin-panel--flush {
     padding: 0;
+  }
+}
+
+/* Touch screens: never leave hover styling stuck after a tap. Press feedback stays on :active. */
+@media (hover: none), (pointer: coarse) {
+  .btn-primary:hover {
+    background-color: #ffffff;
+    border-color: #ffffff;
+    color: #000000;
+  }
+
+  .btn-secondary:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+  }
+
+  .chip-filter:hover {
+    border-color: var(--app-border);
+    background-color: rgba(255, 255, 255, 0.03);
+    color: var(--app-text-2);
+  }
+
+  .chip-filter[aria-pressed='true']:hover,
+  .chip-filter--sliding[aria-pressed='true']:hover {
+    border-color: var(--app-accent);
+    background-color: var(--app-accent);
+    color: #0a0a0b;
+  }
+
+  .chip-filter[aria-pressed='true']:hover .chip-filter__count {
+    color: rgba(0, 0, 0, 0.8);
+  }
+
+  .project-archive__filters .chip-filter:hover {
+    border-color: transparent;
+    background-color: transparent;
+    color: var(--app-text-2);
+  }
+
+  .project-archive__filters .chip-filter[aria-pressed='true']:hover {
+    border-color: var(--app-accent);
+    background-color: var(--app-accent);
+    color: #0a0a0b;
   }
 }
 

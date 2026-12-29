@@ -269,7 +269,7 @@ export function ContactModal({ isOpen, onClose, profile, prefill }: ContactModal
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-md sm:items-center sm:p-6"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/75 px-4 pb-[calc(16px+var(--safe-bottom))] pt-[calc(16px+var(--safe-top))] backdrop-blur-md sm:items-center sm:p-6"
         >
           <motion.div
             ref={dialogRef}

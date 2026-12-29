@@ -9,6 +9,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { SiteProfileData } from '../../types/portfolio';
+import { PHONE_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
 import { Reveal } from '../ui/reveal';
 
 interface ContactMailboxSectionProps {
@@ -42,6 +43,7 @@ export function ContactMailboxSection({
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isPhone = useMediaQuery(PHONE_QUERY);
 
   useEffect(() => {
     return () => {
@@ -158,6 +160,62 @@ export function ContactMailboxSection({
           <Reveal delay={0.08} className={`mt-4 grid gap-4 ${gridColsClass}`}>
             {channels.map((channel) => {
               const Icon = channel.icon;
+
+              // Mobile: identity first (icon + channel label → value), actions in a clear row underneath.
+              if (isPhone) {
+                return (
+                  <div
+                    key={channel.id}
+                    className="flex min-h-[168px] flex-col rounded-[16px] border border-white/10 bg-[#16171a] p-5 text-left"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-white/12 bg-white/[0.04] text-[var(--app-text-2)]">
+                        <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                      </span>
+                      <span className="type-small font-medium text-[var(--app-text-2)]">
+                        {channel.label}
+                      </span>
+                    </div>
+                    <div className="type-subtitle mt-4 min-w-0 [overflow-wrap:anywhere] text-white">
+                      {channel.value}
+                    </div>
+                    <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
+                      {channel.id === 'email' && channel.href && (
+                        <a href={channel.href} className="btn-primary !px-4">
+                          <span>{channel.actionLabel}</span>
+                          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                        </a>
+                      )}
+                      {channel.id === 'email' && (
+                        <button
+                          type="button"
+                          onClick={handleCopyEmail}
+                          aria-live="polite"
+                          className={`btn-secondary !px-4 ${copied ? '!border-white/30 !text-white' : ''}`}
+                        >
+                          {copied ? (
+                            <Check className="h-4 w-4" aria-hidden="true" />
+                          ) : (
+                            <Copy className="h-4 w-4" aria-hidden="true" />
+                          )}
+                          <span>{copied ? 'Đã chép' : 'Sao chép'}</span>
+                        </button>
+                      )}
+                      {channel.id !== 'email' && channel.href && (
+                        <a
+                          href={channel.href}
+                          target={channel.external ? '_blank' : undefined}
+                          rel={channel.external ? 'noreferrer' : undefined}
+                          className="btn-secondary !px-4"
+                        >
+                          <span>{channel.actionLabel}</span>
+                          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                );
+              }
 
               if (channel.id === 'email' && profile.email) {
                 return (

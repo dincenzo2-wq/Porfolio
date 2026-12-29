@@ -34,6 +34,7 @@ export function Navbar({ profile, branding, onOpenContact }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const headerRef = useRef<HTMLElement | null>(null);
   const menuToggleRef = useRef<HTMLButtonElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
 
   const availability = profile?.availabilityText?.trim() || 'Đang nhận lịch quay dựng';
 
@@ -85,13 +86,54 @@ export function Navbar({ profile, branding, onOpenContact }: NavbarProps) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Close the mobile sheet with Escape (restoring toggle focus) or by tapping outside.
+  // Mobile sheet is a modal while open: lock background scroll, move focus inside,
+  // keep Tab/Shift+Tab inside the sheet, close on Escape or outside tap and restore focus.
   useEffect(() => {
     if (!mobileOpen) return;
+    const root = document.documentElement;
+    const prevHtmlOverflow = root.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    root.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+
+    const getPanelItems = () => {
+      const panel = menuRef.current;
+      if (!panel) return [] as HTMLElement[];
+      return [...panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter(
+        (el) => el.getClientRects().length > 0
+      );
+    };
+
+    // Move focus to the first menu item once the sheet has mounted.
+    const focusTimer = window.setTimeout(() => {
+      getPanelItems()[0]?.focus({ preventScroll: true });
+    }, 60);
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        e.preventDefault();
         setMobileOpen(false);
         menuToggleRef.current?.focus();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const panelItems = getPanelItems();
+      if (panelItems.length === 0) return;
+      // Cycle follows DOM order: visible close toggle → sheet links + CTA → back to toggle.
+      const toggle = menuToggleRef.current;
+      const cycle = toggle ? [toggle, ...panelItems] : panelItems;
+      const first = cycle[0];
+      const last = cycle[cycle.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      if (!active || !cycle.includes(active)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && active === first) {
+        e.preventDefault();
+        last.focus();
       }
     };
     const onPointerDown = (e: PointerEvent) => {
@@ -102,6 +144,9 @@ export function Navbar({ profile, branding, onOpenContact }: NavbarProps) {
     window.addEventListener('keydown', onKeyDown);
     document.addEventListener('pointerdown', onPointerDown);
     return () => {
+      window.clearTimeout(focusTimer);
+      root.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
       window.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('pointerdown', onPointerDown);
     };
@@ -160,7 +205,7 @@ export function Navbar({ profile, branding, onOpenContact }: NavbarProps) {
 
       <header
         ref={headerRef}
-        className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-5 lg:px-8"
+        className="fixed inset-x-0 top-0 z-50 px-3 pt-[calc(12px+var(--safe-top))] sm:px-6 sm:pt-[calc(20px+var(--safe-top))] lg:px-8"
       >
         <div
           data-scrolled={scrolled || mobileOpen ? 'true' : 'false'}
@@ -252,12 +297,16 @@ export function Navbar({ profile, branding, onOpenContact }: NavbarProps) {
           {mobileOpen && (
             <motion.div
               key="mobile-menu"
+              ref={menuRef}
               id="mobile-menu"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Menu điều hướng"
               initial={{ opacity: 0, y: -8, scale: 0.985 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -8, scale: 0.985 }}
               transition={{ duration: 0.2, ease: APP_EASE }}
-              className="fixed inset-x-3 top-[76px] z-50 max-h-[calc(100svh-96px)] overflow-y-auto rounded-[24px] border border-white/10 bg-[#0f0f10]/97 p-3 shadow-[0_28px_70px_rgba(0,0,0,0.65)] backdrop-blur-xl sm:inset-x-6 sm:top-[96px] lg:hidden"
+              className="fixed inset-x-3 top-[calc(76px+var(--safe-top))] z-50 max-h-[calc(100svh-96px-var(--safe-top)-var(--safe-bottom))] overflow-y-auto overscroll-contain rounded-[24px] border border-white/10 bg-[#0f0f10]/97 p-3 pb-[calc(12px+var(--safe-bottom))] shadow-[0_28px_70px_rgba(0,0,0,0.65)] backdrop-blur-xl sm:inset-x-6 sm:top-[calc(96px+var(--safe-top))] lg:hidden"
             >
               <nav aria-label="Điều hướng di động">
                 <ul className="space-y-1">

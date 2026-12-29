@@ -64,7 +64,7 @@ export function Footer({ profile, branding, onOpenContact, onNavigateAdmin }: Fo
     'type-small inline-flex min-h-11 min-w-11 items-center text-[var(--app-text-2)] transition-colors duration-150 hover:text-white sm:min-h-9 sm:min-w-0';
 
   return (
-    <footer className="border-t border-white/10 bg-black px-5 pb-10 pt-14 text-white sm:px-8 sm:pt-16">
+    <footer className="border-t border-white/10 bg-black px-5 pb-[calc(40px+var(--safe-bottom))] pt-14 text-white sm:px-8 sm:pt-16">
       <div className="mx-auto w-full max-w-[1200px]">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           {/* Brand summary */}
@@ -72,7 +72,7 @@ export function Footer({ profile, branding, onOpenContact, onNavigateAdmin }: Fo
             <a
               href="#top"
               aria-label={`${brandLabel} — về đầu trang`}
-              className="inline-flex min-h-11 items-center gap-3 rounded-lg sm:min-h-0"
+              className="inline-flex min-h-11 min-w-11 items-center gap-3 rounded-lg sm:min-h-0"
             >
               <BrandLogo branding={branding} height={36} />
               {(branding?.showBrandName !== false) && (

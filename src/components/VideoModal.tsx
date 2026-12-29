@@ -140,7 +140,7 @@ export function VideoModal({
           aria-modal="true"
           aria-labelledby={titleId}
           onClick={onClose}
-          className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-black/80 p-3 backdrop-blur-md sm:items-center sm:p-6"
+          className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-black/80 px-3 pb-[calc(12px+var(--safe-bottom))] pt-[calc(12px+var(--safe-top))] backdrop-blur-md sm:items-center sm:p-6"
         >
           <motion.div
             ref={dialogRef}

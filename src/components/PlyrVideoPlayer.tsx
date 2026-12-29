@@ -61,8 +61,14 @@ export function PlyrVideoPlayer({
     mount.appendChild(video);
 
     try {
+      const isNarrowViewport =
+        typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches;
+      // On phones, PIP is impossible/meaningless and the bar is only ~350px wide:
+      // keep the essential controls and fold speed options into the “⋯” settings menu.
       const controls = compact
         ? ['play-large', 'play', 'progress', 'current-time', 'mute', 'fullscreen']
+        : isNarrowViewport
+          ? ['play-large', 'play', 'progress', 'current-time', 'mute', 'settings', 'fullscreen']
         : [
             'play-large',
             'play',
@@ -79,11 +85,41 @@ export function PlyrVideoPlayer({
       const player = new Plyr(video, {
         controls,
         settings: compact ? [] : ['speed'],
-        speed: { selected: 1, options: [0.5, 0.75, 1, 1.25, 1.5, 2] },
+        // Phone menu keeps the three most useful speeds so every choice fits inside the
+        // frame as a full 44px row without an inner scroll area; desktop keeps all six.
+        speed: {
+          selected: 1,
+          options: isNarrowViewport ? [0.75, 1, 1.5] : [0.5, 0.75, 1, 1.25, 1.5, 2],
+        },
         tooltips: { controls: true, seek: true },
         resetOnEnd: true,
         keyboard: { focused: true, global: false },
         autoplay,
+        i18n: {
+          restart: 'Chạy lại',
+          rewind: 'Lùi {seektime} giây',
+          play: 'Phát',
+          pause: 'Tạm dừng',
+          fastForward: 'Tiến {seektime} giây',
+          seek: 'Tua video',
+          seekLabel: '{currentTime} trên {duration}',
+          played: 'Đã phát',
+          buffered: 'Đã tải',
+          currentTime: 'Thời gian hiện tại',
+          duration: 'Thời lượng',
+          volume: 'Âm lượng',
+          mute: 'Tắt tiếng',
+          unmute: 'Bật tiếng',
+          enableCaptions: 'Bật phụ đề',
+          disableCaptions: 'Tắt phụ đề',
+          enterFullscreen: 'Toàn màn hình',
+          exitFullscreen: 'Thoát toàn màn hình',
+          settings: isNarrowViewport ? 'Tùy chọn phát' : 'Cài đặt',
+          pip: 'Hình trong hình',
+          menuBack: 'Quay lại menu trước',
+          speed: 'Tốc độ phát',
+          normal: 'Bình thường',
+        },
       });
 
       playerRef.current = player;

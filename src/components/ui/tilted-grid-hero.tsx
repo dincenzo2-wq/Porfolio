@@ -174,12 +174,53 @@ export function TiltedGridHero({
     return () => ro.disconnect();
   }, [tileHeight, aspectRatio, gap, bend]);
 
-  // Fetch every image up front. A tile picks up its next one just before
-  // it comes back into view, too late to start loading it then.
+  // Keep first paint light: only the opening stills load immediately; the rest are
+  // prefetched when the browser is idle, staggered so a phone is never fetching
+  // every frame at once. A tile still gets its next frame before it wraps into view.
   React.useEffect(() => {
-    for (const { src } of images) {
-      if (src) new Image().src = src;
-    }
+    const sources = images.map(({ src }) => src).filter(Boolean);
+    if (sources.length === 0) return;
+    let cancelled = false;
+    const preloaded: HTMLImageElement[] = [];
+    const load = (src: string) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = src;
+      preloaded.push(img);
+    };
+    const immediateCount = Math.min(2, sources.length);
+    sources.slice(0, immediateCount).forEach(load);
+
+    const rest = sources.slice(immediateCount);
+    const timers: number[] = [];
+    const prefetchRest = () => {
+      if (cancelled) return;
+      rest.forEach((src, index) => {
+        timers[index] = window.setTimeout(() => {
+          if (!cancelled) load(src);
+        }, index * 180);
+      });
+    };
+
+    // Give the first paint and the opening stills a head start before warming the rest.
+    let idleId: number | undefined;
+    let startTimer: number | undefined;
+    startTimer = window.setTimeout(() => {
+      if (cancelled) return;
+      if (typeof window.requestIdleCallback === 'function') {
+        idleId = window.requestIdleCallback(prefetchRest, { timeout: 1200 });
+      } else {
+        prefetchRest();
+      }
+    }, 1600);
+    return () => {
+      cancelled = true;
+      if (idleId !== undefined && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      }
+      if (startTimer !== undefined) window.clearTimeout(startTimer);
+      timers.forEach((timer) => window.clearTimeout(timer));
+    };
   }, [images]);
 
   const { columns, sweep, unit, limit } =
@@ -237,7 +278,8 @@ export function TiltedGridHero({
             // A shared vanishing point on the row's centre line, so the ends
             // grow evenly above and below it as they come toward the viewer.
             perspective: `${+(r * CAMERA).toFixed(3)}cqw`,
-            perspectiveOrigin: `50% ${axis}%`,
+          // `--tgh-axis` lets the caller tune the vertical axis per breakpoint (mobile sits a little higher).
+          perspectiveOrigin: `50% var(--tgh-axis, ${axis}%)`,
             maskImage: mask,
             WebkitMaskImage: mask,
           }}
@@ -253,7 +295,7 @@ export function TiltedGridHero({
                 className={cn(tile, "absolute")}
                 style={{
                   left: `calc(50% - ${u(aspectRatio / 2)})`,
-                  top: `calc(${axis}% - ${u(0.5)})`,
+                top: `calc(var(--tgh-axis, ${axis}%) - ${u(0.5)})`,
                   width: u(aspectRatio),
                   height: u(1),
                   transformStyle: "preserve-3d",

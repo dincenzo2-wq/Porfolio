@@ -385,7 +385,8 @@ export function ProjectArchiveSection({
                 </div>
 
                 <nav aria-label="Lọc video theo thể loại" className="project-archive__filters relative min-w-0">
-                  <div className="project-filter-scroll no-scrollbar inline-flex max-w-full snap-x snap-mandatory items-center gap-1 overflow-x-auto rounded-[12px] border border-white/10 bg-[#0f0f10] p-1 pr-6 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pr-1">
+                  {/* Mobile: wrap every chip onto two rows so nothing is clipped or hidden behind a swipe. */}
+                  <div className="project-filter-scroll flex flex-wrap items-center gap-2 rounded-[16px] border border-white/10 bg-[#0f0f10] p-2 sm:gap-1 sm:rounded-[12px] sm:p-1">
                     {filterTabs.map((name) => {
                       const isSelected = activeCategory === name;
                       return (
@@ -395,7 +396,7 @@ export function ProjectArchiveSection({
                           onClick={() => handleCategoryChange(name)}
                           aria-pressed={isSelected}
                           aria-label={`${name} (${countForCategory(name)})`}
-                          className="chip-filter chip-filter--sliding shrink-0 snap-start"
+                          className="chip-filter chip-filter--sliding shrink-0"
                         >
                           <span className="relative z-10">{name}</span>
                           <span
@@ -408,10 +409,6 @@ export function ProjectArchiveSection({
                       );
                     })}
                   </div>
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-px right-px w-8 rounded-r-[11px] bg-gradient-to-l from-[#0f0f10] to-transparent sm:hidden"
-                  />
                 </nav>
               </Reveal>
 
