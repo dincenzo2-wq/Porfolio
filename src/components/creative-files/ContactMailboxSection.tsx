@@ -33,8 +33,8 @@ function isUsableValue(value?: string): boolean {
 }
 
 const TILE_BASE =
-  'group flex min-h-[160px] flex-col justify-between rounded-[16px] border border-white/10 bg-[#16171a] p-6 text-left transition-colors duration-200';
-const TILE_LINK = `${TILE_BASE} cursor-pointer hover:border-white/25 hover:bg-[#1c1d1f]`;
+  'group flex min-h-[160px] flex-col justify-between rounded-[20px] bg-white p-6 text-left ring-1 ring-inset ring-[var(--app-border)] transition-colors duration-200';
+const TILE_LINK = `${TILE_BASE} cursor-pointer hover:ring-[rgba(17,17,17,0.2)]`;
 
 export function ContactMailboxSection({
   profile,
@@ -132,16 +132,15 @@ export function ContactMailboxSection({
         : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3';
 
   return (
-    <section id="lien-he" className="bg-black px-5 pb-20 pt-16 sm:px-8 sm:pb-24 sm:pt-20 lg:pt-24">
-      <div className="mx-auto w-full max-w-[1200px]">
-        {/* Quiet solid obsidian CTA panel — zero diagonal hue gradient */}
-        <Reveal className="rounded-[24px] border border-white/10 bg-[#0f0f10] p-6 sm:p-10 lg:p-12">
+    <section id="lien-he" className="px-5 pb-24 pt-20 sm:px-8 sm:pb-28 sm:pt-24 lg:pb-32 lg:pt-32">
+      <div className="mx-auto w-full max-w-[1240px]">
+        <Reveal>
           <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
-            <div className="max-w-[640px]">
-              <h2 className="type-section max-w-[16ch] text-white">
+            <div className="max-w-[720px]">
+              <h2 className="type-hero max-w-[14ch] text-[#111111]">
                 {headlineDisplay}
               </h2>
-              <p className="type-body mt-4 max-w-[54ch] text-[var(--app-text-2)]">
+              <p className="type-lead mt-5 max-w-[54ch] text-[var(--app-text-2)]">
                 {profile.footerDescription || fallbackDescription}
               </p>
             </div>
@@ -157,7 +156,7 @@ export function ContactMailboxSection({
 
         {/* Direct channels — inline copy integrated on Email tile instead of duplicating a 4th box */}
         {channels.length > 0 && (
-          <Reveal delay={0.08} className={`mt-4 grid gap-4 ${gridColsClass}`}>
+          <Reveal delay={0.08} className={`mt-14 grid gap-4 sm:mt-16 ${gridColsClass}`}>
             {channels.map((channel) => {
               const Icon = channel.icon;
 
@@ -166,17 +165,17 @@ export function ContactMailboxSection({
                 return (
                   <div
                     key={channel.id}
-                    className="flex min-h-[168px] flex-col rounded-[16px] border border-white/10 bg-[#16171a] p-5 text-left"
+                    className="flex min-h-[168px] flex-col rounded-[20px] bg-white p-5 text-left ring-1 ring-inset ring-[var(--app-border)]"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-white/12 bg-white/[0.04] text-[var(--app-text-2)]">
+                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[var(--app-border)] bg-[#f7f6f3] text-[var(--app-text-2)]">
                         <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                       </span>
                       <span className="type-small font-medium text-[var(--app-text-2)]">
                         {channel.label}
                       </span>
                     </div>
-                    <div className="type-subtitle mt-4 min-w-0 [overflow-wrap:anywhere] text-white">
+                    <div className="type-subtitle mt-4 min-w-0 [overflow-wrap:anywhere] text-[#111111]">
                       {channel.value}
                     </div>
                     <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
@@ -191,7 +190,7 @@ export function ContactMailboxSection({
                           type="button"
                           onClick={handleCopyEmail}
                           aria-live="polite"
-                          className={`btn-secondary !px-4 ${copied ? '!border-white/30 !text-white' : ''}`}
+                          className={`btn-secondary !px-4 ${copied ? '!border-[rgba(17,17,17,0.3)] !text-[#111111]' : ''}`}
                         >
                           {copied ? (
                             <Check className="h-4 w-4" aria-hidden="true" />
@@ -221,7 +220,7 @@ export function ContactMailboxSection({
                 return (
                   <div key={channel.id} className={TILE_BASE}>
                     <div className="flex items-center justify-between gap-3">
-                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-white/12 bg-white/[0.04] text-[var(--app-text-2)]">
+                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[var(--app-border)] bg-[#f7f6f3] text-[var(--app-text-2)]">
                         <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                       </span>
                       <div className="flex items-center gap-3">
@@ -229,10 +228,10 @@ export function ContactMailboxSection({
                           type="button"
                           onClick={handleCopyEmail}
                           aria-live="polite"
-                          className={`type-meta inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[9px] px-2.5 font-medium transition-colors hover:bg-white/[0.06] sm:min-h-9 ${
+                          className={`type-meta inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[9px] px-2.5 font-medium transition-colors hover:bg-[#efede8] sm:min-h-9 ${
                             copied
-                              ? 'text-white'
-                              : 'text-[var(--app-text-3)] hover:text-white'
+                              ? 'text-[#111111]'
+                              : 'text-[var(--app-text-3)] hover:text-[#111111]'
                           }`}
                         >
                           {copied ? (
@@ -245,7 +244,7 @@ export function ContactMailboxSection({
                         {channel.href && (
                           <a
                             href={channel.href}
-                            className="type-meta inline-flex min-h-11 items-center gap-1 rounded-[9px] px-2.5 font-medium text-[var(--app-text-2)] transition-colors hover:bg-white/[0.06] hover:text-white sm:min-h-9"
+                            className="type-meta inline-flex min-h-11 items-center gap-1 rounded-[9px] px-2.5 font-medium text-[var(--app-text-2)] transition-colors hover:bg-[#efede8] hover:text-[#111111] sm:min-h-9"
                           >
                             <span>{channel.actionLabel}</span>
                             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -258,12 +257,12 @@ export function ContactMailboxSection({
                       {channel.href ? (
                         <a
                           href={channel.href}
-                          className="type-subtitle mt-0.5 flex min-h-11 items-center [overflow-wrap:anywhere] text-white transition-colors hover:text-white sm:mt-1.5 sm:block sm:min-h-0"
+                          className="type-subtitle mt-0.5 flex min-h-11 items-center [overflow-wrap:anywhere] text-[#111111] transition-colors hover:text-[#111111] sm:mt-1.5 sm:block sm:min-h-0"
                         >
                           {channel.value}
                         </a>
                       ) : (
-                        <div className="type-subtitle mt-1.5 [overflow-wrap:anywhere] text-white">
+                        <div className="type-subtitle mt-1.5 [overflow-wrap:anywhere] text-[#111111]">
                           {channel.value}
                         </div>
                       )}
@@ -275,17 +274,17 @@ export function ContactMailboxSection({
               const content = (
                 <>
                   <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-white/12 bg-white/[0.04] text-[var(--app-text-2)]">
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[var(--app-border)] bg-[#f7f6f3] text-[var(--app-text-2)]">
                       <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                     </span>
-                    <span className="type-meta inline-flex items-center gap-1 font-medium text-[var(--app-text-3)] transition-colors group-hover:text-white">
+                    <span className="type-meta inline-flex items-center gap-1 font-medium text-[var(--app-text-3)] transition-colors group-hover:text-[#111111]">
                       {channel.actionLabel}
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
                   </div>
                   <div className="mt-6 min-w-0">
                     <div className="type-meta text-[var(--app-text-3)]">{channel.label}</div>
-                    <div className="type-subtitle mt-1.5 [overflow-wrap:anywhere] text-white">
+                    <div className="type-subtitle mt-1.5 [overflow-wrap:anywhere] text-[#111111]">
                       {channel.value}
                     </div>
                   </div>

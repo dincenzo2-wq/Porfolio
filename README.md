@@ -1,41 +1,49 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Vt production — portfolio của Trần Quốc Vinh
 
-# Run and deploy your AI Studio app
+Website portfolio quay phim & dựng phim (sự kiện, studio cưới, thương hiệu,
+video ngắn 9:16) tại TP.HCM. Live tại https://vtproduction.pages.dev/
 
-This contains everything you need to run your app locally.
-https://ai.studio/apps/63fe4196-c4c7-434f-8a49-dc90a8f8752d
+## Stack
 
-## Run Locally
+- **Frontend:** React 19 + TypeScript + Vite + Tailwind CSS 4, một trang duy nhất
+  (Hero → Đối tác → Hồ sơ → Dự án → Nguyên tắc làm việc → Dịch vụ → Quy trình → Liên hệ).
+- **CMS:** trang `/admin` (lazy-loaded, đăng nhập bằng mật khẩu) sửa nội dung
+  lưu ở **Cloudflare D1** (một document JSON `portfolio_content`) và media ở
+  **Cloudflare R2** (serve qua `/media/*`).
+- **Backend:** Cloudflare Pages Functions trong `functions/` —
+  `GET /api/content` (public), ghi nội dung/upload/xoá/dọn R2/video-proxy
+  đều yêu cầu phiên đăng nhập admin.
+- **Thiết kế:** phong cách Framer — nền sáng ấm off-white, chữ đen mềm, nhiều
+  khoảng trắng, Inter cho toàn bộ chữ (serif italic nhấn rất tiết chế), ảnh/video
+  thật làm nhân vật chính. Token nằm ở đầu `src/index.css`; trang `/admin` giữ
+  giao diện tối riêng.
 
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
-
-## Quy trình nâng thẩm mỹ UI/UX
-
-- [Quy trình 6 bước + scorecard](docs/ui-ux-workflow.md)
-- [Bộ prompt copy-paste](prompts/ui-ux-improvement.md)
-- Script đo tái sử dụng: `scripts/ui-ux-audit.mjs`
+## Chạy local
 
 ```bash
-npm run dev
-npm run audit:ui -- --url http://localhost:3000/ --name home --out reports/ui-ux/2026-12-29-home --state before
-npm run lint
+npm ci
+npm run dev        # http://localhost:3000
+npm test           # unit test (node:test qua tsx)
+npm run lint       # tsc --noEmit
+npm run build      # build ra dist/
 ```
 
-Script chụp desktop `1440×1000` + mobile `390×844` và ghi `metrics.json` (font-size, màu chữ, accent, control, overflow) vào thư mục `--out`, không sửa dữ liệu hay giao diện.
+Dev server đọc nội dung/media thật từ production nhưng **mặc định không ghi
+lên production**: lưu/xoá/upload ở local chỉ ở máy bạn. Chỉ khi thật sự cần
+mới bật `ALLOW_PROD_WRITES=true npm run dev` (terminal cảnh báo đỏ; bạn vẫn
+phải đăng nhập admin trên production để cookie phiên được chuyển tiếp).
+Dọn R2 không chạy được từ dev.
+
+## Deploy (Cloudflare Pages)
+
+- Build command: `npm run build`, output: `dist`.
+- Binding cần có (xem `wrangler.toml`): D1 `DB`, R2 `BUCKET`/`R2_BUCKET`.
+- `public/_routes.json` giới hạn Functions ở `/api/*` và `/media/*`;
+  `public/_headers` chứa security/cache headers.
 
 ## Bảo mật admin (quan trọng — đọc trước khi deploy)
 
-Từ bản vá bảo mật, mọi thao tác ghi (lưu nội dung, upload/xoá file, dọn R2,
-video-proxy) đều yêu cầu đăng nhập admin. Trang public không thay đổi.
+Mọi thao tác ghi đều yêu cầu đăng nhập admin. Trang public không thay đổi.
 
 ### Đặt secret TRƯỚC khi merge/deploy
 
@@ -63,7 +71,11 @@ Lưu ý:
 - Phiên đăng nhập kéo dài 7 ngày, cookie HttpOnly + Secure + SameSite=Strict.
 - Muốn thêm một lớp nữa, bật **Cloudflare Access** cho đường dẫn `/admin`
   (Zero Trust → Access → Applications) — lớp này nằm ngoài code, rất nên bật.
-- Chạy `npm run dev` ở local mặc định **không ghi lên production** nữa.
-  Chỉ khi thật sự cần mới dùng `ALLOW_PROD_WRITES=true npm run dev`
-  (terminal sẽ cảnh báo đỏ, và bạn vẫn phải đăng nhập admin trên production
-  để cookie phiên được chuyển tiếp).
+
+## Nội dung
+
+Nội dung thật nằm trong CMS (D1), sửa qua `/admin`. Dữ liệu trong
+`src/data/` chỉ là fallback khi API không phản hồi — dự án/ảnh trong đó được
+ghi nhãn “Dự án mẫu”/“Khung hình mẫu”, không phải khách hàng thật.
+Ảnh OG dùng `public/og-cover.jpg` (nguồn: `public/og-cover.svg`, render
+1200×630).

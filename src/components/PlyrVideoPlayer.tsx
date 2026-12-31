@@ -194,8 +194,8 @@ export function PlyrVideoPlayer({
       />
       {hasError && (
         <div className="absolute inset-0 flex h-full w-full flex-col items-center justify-center gap-3 bg-[var(--app-media)] px-6 text-center text-white">
-          <AlertCircle className="h-6 w-6 text-[var(--app-accent-bright)]" aria-hidden="true" />
-          <p className="max-w-[38ch] text-sm leading-relaxed text-[var(--app-text-2)]">
+          <AlertCircle className="h-6 w-6 text-white/80" aria-hidden="true" />
+          <p className="max-w-[38ch] text-sm leading-relaxed text-white/70">
             Không thể phát trực tiếp file video này trong trình duyệt.
           </p>
           <a

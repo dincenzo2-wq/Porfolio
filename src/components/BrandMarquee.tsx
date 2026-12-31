@@ -3,7 +3,7 @@ import { Reveal } from './ui/reveal';
 import { normalizePartnerLogos } from '../utils/partnerLogos';
 
 const FALLBACK_QUOTE =
-  'Khung hình rõ ý, nhịp dựng đúng cảm xúc và giao đúng hẹn';
+  'Máy quay chỉ là một nửa công việc. Nửa còn lại là ngồi dựng tới khi nhịp cắt khớp với cảm xúc của cảnh quay.';
 
 interface PartnerLogosBandProps {
   showBrandMarquee?: boolean;
@@ -34,7 +34,7 @@ function formatAuthor(raw?: string): string {
     .replace(/(^|[\s-])(\p{L})/gu, (_, sep: string, ch: string) => sep + ch.toUpperCase());
 }
 
-/** White emphasis on the core promise inside the full-bleed aurora band. */
+/** A single italic serif phrase inside the manifesto quote — nothing more. */
 function renderQuote(quote: string): ReactNode {
   const match = quote.match(/đúng hẹn/i) || quote.match(/đúng cảm xúc/i);
   if (!match || match.index === undefined) return quote;
@@ -42,9 +42,9 @@ function renderQuote(quote: string): ReactNode {
   const end = start + match[0].length;
   return (
     <>
-      <span className="text-[var(--app-text-2)]">{quote.slice(0, start)}</span>
-      <span className="font-semibold text-white">{quote.slice(start, end)}</span>
-      <span className="text-[var(--app-text-2)]">{quote.slice(end)}</span>
+      <span>{quote.slice(0, start)}</span>
+      <span className="serif-accent">{quote.slice(start, end)}</span>
+      <span>{quote.slice(end)}</span>
     </>
   );
 }
@@ -265,7 +265,7 @@ interface PartnerLogoMarkProps {
 
 /** Renders every partner logo inside a uniform 1:1 rounded-square badge so mixed
  *  sources (1:1 Facebook avatars, solid-background JPG boxes, transparent PNG wordmarks)
- *  share one visual weight and corner radius on the dark Midnight Aurora canvas. */
+ *  share one visual weight and corner radius on the light canvas. */
 export function PartnerLogoMark({
   url,
   name,
@@ -292,9 +292,9 @@ export function PartnerLogoMark({
     const whiteTransparent = isTransparentWhiteLogo(img);
     const cropped = getCroppedLogo(img);
 
-    // Pure-white transparent mark: sit on a dark obsidian badge with original crisp white ink.
+    // Pure-white transparent mark: sit on an ink badge with original crisp white ink.
     if (whiteTransparent) {
-      setTileBg('#1c1d1f');
+      setTileBg('#111111');
       setIsFullBleedSquare(false);
       setSrc(cropped ? cropped.src : url);
       return;
@@ -351,9 +351,8 @@ export function PartnerLogoMark({
   );
 }
 
-/** Partner plate: the real uploaded artwork (including opaque JPEG/WebP) sits inside
- *  a subdued obsidian frame. No recolouring, no background-keying and no cropping of
- *  the brand mark — only a neutral surface lift on hover. */
+/** Partner plate: the real uploaded artwork (including opaque JPEG/WebP) sits on a
+ *  quiet white tile, grayscale until hover. No background-keying or cropping. */
 export function MarqueeLogoTile({
   url,
   name,
@@ -394,9 +393,9 @@ export function MarqueeLogoTile({
   );
 }
 
-/** Section 2 (directly below Hero): a slow film-strip of partner plates.
- *  - Real artwork stays in its uploaded colour inside obsidian frames (opaque JPEG is fine).
- *  - The rail loops seamlessly for large rosters and keeps travelling on hover.
+/** Section 2 (directly below Hero): a slow strip of partner plates.
+ *  - Artwork sits grayscale on white tiles, full colour on hover (opaque JPEG is fine).
+ *  - The rail loops seamlessly and pauses on hover/focus, off-screen and hidden tabs.
  *    Reduced motion switches to a static wrap instead of moving.
  *  - Captions are optional and off by default. Names still feed every image's alt text. */
 export function PartnerLogosBand({
@@ -413,8 +412,8 @@ export function PartnerLogosBand({
     }));
   }, [brandLogos, brandLogoNames]);
 
-  // Motion respects the viewer: pause off-screen, on hidden tabs and under reduced motion.
-  // The rail stays chrome-free like the original design (no visible pause button).
+  // Motion respects the viewer: pause off-screen, on hidden tabs and under reduced
+  // motion (hover/focus pause lives in CSS). No visible pause button, per owner. */
   const railRef = useRef<HTMLDivElement | null>(null);
   const [inView, setInView] = useState(true);
   const [pageVisible, setPageVisible] = useState(true);
@@ -482,25 +481,19 @@ export function PartnerLogosBand({
   return (
     <section
       aria-label="Đối tác và thương hiệu đã hợp tác"
-      className="relative overflow-hidden bg-black px-5 py-16 sm:px-8 sm:py-20 lg:py-24"
+      className="relative overflow-hidden px-5 py-14 sm:px-8 sm:py-16"
     >
-      <div className="relative z-10 mx-auto w-full max-w-[1200px]">
-        <Reveal className="overflow-hidden rounded-[24px] bg-[#0f0f10]">
-          {/* Asymmetric 3fr / 2fr header */}
-          <div className="px-6 pt-7 sm:px-8 sm:pt-9 lg:px-10 lg:pt-10">
-            <div className="grid grid-cols-1 gap-4 border-b border-white/10 pb-6 sm:pb-7 lg:grid-cols-[3fr_2fr] lg:items-end lg:gap-8 lg:pb-8">
-          <h2 className="type-section text-balance text-white">
-                Thương hiệu &amp; studio đã hợp tác
-              </h2>
-              <div className="flex items-center gap-4 lg:justify-self-end">
-                <p className="type-body max-w-[44ch] text-balance text-[var(--app-text-2)] lg:text-right">
-                  Quay và dựng cho <span className="text-white">sự kiện, nha khoa, studio cưới</span> và thương hiệu tại TP.HCM
-                </p>
-              </div>
-            </div>
+      <div className="mx-auto w-full max-w-[1240px]">
+        <Reveal>
+          <div className="mb-8 flex flex-col items-start gap-2 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+            <h2 className="type-subtitle text-[#111111]">
+              Thương hiệu &amp; studio đã hợp tác
+            </h2>
+            <p className="type-small max-w-[44ch] text-[var(--app-text-2)] sm:text-right">
+              Sự kiện, nha khoa, studio cưới và thương hiệu tại TP.HCM
+            </p>
           </div>
 
-          {/* Colour-true partner plates on a slow, continuous rail. */}
           <div ref={railRef} className="partner-rail partner-rail-viewport">
             <div
               className="partner-rail-track"
@@ -519,7 +512,7 @@ export function PartnerLogosBand({
   );
 }
 
-/** Section 6 (between Projects and Services): full-bleed second aurora band ending in a hard cut to #000000. */
+/** Section 6 (between Projects and Services): one quiet quote on the light canvas. */
 export function ManifestoAuroraBand({ manifestoQuote, authorName }: ManifestoAuroraBandProps) {
   const quote = (manifestoQuote || '').trim() || FALLBACK_QUOTE;
 
@@ -527,15 +520,15 @@ export function ManifestoAuroraBand({ manifestoQuote, authorName }: ManifestoAur
     <section
       id="dinh-huong"
       aria-label="Định hướng làm việc"
-      className="aurora-band relative px-5 py-16 sm:px-8 sm:py-32 lg:py-36"
+      className="relative px-5 py-20 sm:px-8 sm:py-28 lg:py-32"
     >
-      <Reveal y={16} duration={0.55} className="mx-auto w-full max-w-[920px] text-center">
+      <Reveal y={12} duration={0.55} className="mx-auto w-full max-w-[880px] text-center">
         <figure>
-          <blockquote className="type-quote mx-auto max-w-[28ch] text-white">
+          <blockquote className="type-quote mx-auto max-w-[30ch] text-[#111111]">
             “{renderQuote(quote)}”
           </blockquote>
-          <figcaption className="type-small mt-8 font-medium text-[var(--app-text-2)]">
-            — {formatAuthor(authorName)}
+          <figcaption className="type-small mt-8 font-medium text-[var(--app-text-3)]">
+            {formatAuthor(authorName)}
           </figcaption>
         </figure>
       </Reveal>

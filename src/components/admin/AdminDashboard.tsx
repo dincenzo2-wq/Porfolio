@@ -186,7 +186,7 @@ export function AdminDashboard({ onNavigateHome, onLogout }: AdminDashboardProps
           className="admin-brand__link"
         >
           <span className="admin-brand__mark">
-            <BrandLogo branding={content.branding} height={24} />
+            <BrandLogo branding={content.branding} height={24} tone="light" />
           </span>
           <span className="admin-brand__copy">
             <span className="admin-brand__name">{brandName}</span>
