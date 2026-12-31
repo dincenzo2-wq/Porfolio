@@ -1,4 +1,3 @@
-import { Reveal } from '../ui/reveal';
 
 const PROCESS_STEPS = [
   {
@@ -21,15 +20,15 @@ const PROCESS_STEPS = [
 
 export function ProcessDeskSection() {
   return (
-    <section id="quy-trinh" className="bg-black px-5 py-16 sm:px-8 sm:py-24 lg:py-28">
+    <section id="quy-trinh" className="bg-[var(--app-bg)] px-5 py-16 sm:px-8 sm:py-24 lg:py-28">
       <div className="mx-auto w-full max-w-[1200px]">
-        <Reveal className="mb-10 max-w-[54ch] sm:mb-12">
+        <div className="mb-10 max-w-[54ch] sm:mb-12">
           <h2 className="type-section text-white">Quy trình làm việc</h2>
-        </Reveal>
+        </div>
 
         <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
-          <Reveal delay={0.06} className="lg:col-span-7">
-          <ol className="divide-y divide-white/10 border-y border-white/10">
+          <div className="lg:col-span-7">
+          <ol className="divide-y divide-white/10 border-y border-[var(--app-border)]">
             {PROCESS_STEPS.map((step, index) => (
               <li
                 key={step.title}
@@ -47,10 +46,10 @@ export function ProcessDeskSection() {
               </li>
             ))}
           </ol>
-          </Reveal>
+          </div>
 
-          <Reveal delay={0.12} className="lg:col-span-5 lg:sticky lg:top-28">
-            <aside className="rounded-[20px] border border-white/10 bg-[#0f0f10] p-6 sm:p-7">
+          <div className="lg:col-span-5 lg:sticky lg:top-28">
+            <aside className="rounded-[12px] border border-[var(--app-border)] bg-[var(--app-surface)] p-6 sm:p-7">
               <p className="type-lead text-white">
                 Từ nhận brief đến lúc gửi file cuối
               </p>
@@ -58,7 +57,7 @@ export function ProcessDeskSection() {
                 Duyệt bản dựng nháp trực tiếp theo từng vòng góp ý trước khi xuất bản cuối đúng tỷ lệ 16:9 hoặc 9:16.
               </p>
 
-              <dl className="mt-6 space-y-4 border-t border-white/10 pt-5">
+              <dl className="mt-6 space-y-4 border-t border-[var(--app-border)] pt-5">
                 <div className="flex items-baseline justify-between gap-4">
                   <dt className="type-meta text-[var(--app-text-3)]">Phản hồi nháp</dt>
                   <dd className="type-small tabular-nums font-medium text-white">Theo mốc thống nhất</dd>
@@ -73,7 +72,7 @@ export function ProcessDeskSection() {
                 </div>
               </dl>
             </aside>
-          </Reveal>
+          </div>
         </div>
       </div>
     </section>

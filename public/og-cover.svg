@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <!-- Vt production OG cover: typographic film slate. Source for og-cover.jpg
+       (render at 1200x630). No gradient, no mascot. -->
+  <rect width="1200" height="630" fill="#0a0908"/>
+  <rect x="72" y="72" width="48" height="4" fill="#e8a33d"/>
+  <text x="140" y="88" font-family="Inter, system-ui, sans-serif" font-size="24" font-weight="600" letter-spacing="4" fill="#c9c2b8">VT PRODUCTION — TP.HCM</text>
+  <text x="72" y="300" font-family="Anton, 'Arial Narrow', sans-serif" font-size="128" letter-spacing="1" fill="#ffffff">TRẦN QUỐC VINH</text>
+  <text x="74" y="372" font-family="Inter, system-ui, sans-serif" font-size="34" fill="#c9c2b8">Videographer · Film editor</text>
+  <text x="74" y="430" font-family="Inter, system-ui, sans-serif" font-size="26" fill="#9a9286">Sự kiện / Studio cưới / Thương hiệu / Video 9:16</text>
+  <line x1="72" y1="540" x2="1128" y2="540" stroke="rgba(232,220,200,0.18)" stroke-width="1"/>
+  <text x="72" y="582" font-family="Inter, system-ui, sans-serif" font-size="22" letter-spacing="2" fill="#9a9286">VTPRODUCTION.PAGES.DEV</text>
+  <text x="1128" y="582" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-size="22" letter-spacing="2" fill="#e8a33d">16:9 · 9:16</text>
+</svg>

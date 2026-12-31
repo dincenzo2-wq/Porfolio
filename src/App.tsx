@@ -4,7 +4,7 @@ import { Navbar } from './components/Navbar';
 import { HeroDossier } from './components/creative-files/HeroDossier';
 import { PersonalDossierSection } from './components/creative-files/PersonalDossierSection';
 import { ProjectArchiveSection } from './components/creative-files/ProjectArchiveSection';
-import { ManifestoAuroraBand, PartnerLogosBand } from './components/BrandMarquee';
+import { ManifestoBand, PartnerLogosBand } from './components/BrandMarquee';
 import { ProcessDeskSection } from './components/creative-files/ProcessDeskSection';
 import { ServicesTabsSection } from './components/creative-files/ServicesTabsSection';
 import { ContactMailboxSection } from './components/creative-files/ContactMailboxSection';
@@ -78,11 +78,11 @@ function PortfolioApp() {
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-[42vh] bg-[linear-gradient(180deg,transparent,#030719)]"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[42vh] bg-[linear-gradient(180deg,transparent,#171008)]"
             />
             <BrandLogo branding={content.branding} height={44} className="relative" />
             <h1 className="type-title relative mt-5 text-white">
-              {content.branding?.brandName?.trim() || content.profile.shortMark?.trim() || 'Portfolio'}
+              {content.branding?.brandName?.trim() || 'Vt production'}
             </h1>
             <p className="type-small relative mt-2.5 font-medium text-[var(--app-text-2)]">
               Đang tải dự án &amp; hồ sơ…
@@ -91,9 +91,9 @@ function PortfolioApp() {
               className="relative mt-7 grid w-full max-w-[780px] grid-cols-3 gap-3 sm:gap-4"
               aria-hidden="true"
             >
-              <div className="aspect-video animate-pulse rounded-[14px] border border-white/10 bg-[#0f0f10]" />
-              <div className="aspect-video animate-pulse rounded-[14px] border border-white/10 bg-[#0f0f10]" />
-              <div className="aspect-video animate-pulse rounded-[14px] border border-white/10 bg-[#0f0f10]" />
+              <div className="aspect-video animate-pulse rounded-[14px] border border-[var(--app-border)] bg-[var(--app-surface)]" />
+              <div className="aspect-video animate-pulse rounded-[14px] border border-[var(--app-border)] bg-[var(--app-surface)]" />
+              <div className="aspect-video animate-pulse rounded-[14px] border border-[var(--app-border)] bg-[var(--app-surface)]" />
             </div>
           </section>
         </div>
@@ -144,7 +144,7 @@ function PortfolioApp() {
               onOpenContact={openContact}
             />
 
-            <ManifestoAuroraBand
+            <ManifestoBand
               manifestoQuote={content.profile.manifestoQuote}
               authorName={content.profile.fullName}
             />

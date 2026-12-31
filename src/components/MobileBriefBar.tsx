@@ -66,7 +66,7 @@ export function MobileBriefBar({ enabled, availability, onOpenContact }: MobileB
       <div
         role="region"
         aria-label="Liên hệ nhanh"
-        className="mobile-brief-bar pointer-events-auto mx-auto flex max-w-[460px] items-center justify-between gap-3 rounded-[18px] border border-white/12 bg-[#0f0f10]/95 py-2 pl-4 pr-2 shadow-[0_18px_44px_rgba(0,0,0,0.65)] backdrop-blur-xl"
+        className="mobile-brief-bar pointer-events-auto mx-auto flex max-w-[460px] items-center justify-between gap-3 rounded-[12px] border border-[var(--app-border-control)] bg-[var(--app-surface)] py-2 pl-4 pr-2 shadow-[0_18px_44px_rgba(0,0,0,0.65)]"
       >
         <span className="type-meta flex min-w-0 items-center gap-2 font-medium text-white">
           <span

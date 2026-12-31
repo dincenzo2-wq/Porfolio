@@ -27,16 +27,16 @@ import type {
 } from '../types/portfolio';
 
 export const DEFAULT_STILLS: StillsItem[] = [
-  { id: 'top-1', title: 'Saigon Neon Commercial', src: reelSaigonNeon, alt: 'Commercial TVC neon setup & reflections', row: 'top', year: '2025', heroFeatured: true },
-  { id: 'top-2', title: 'Highland Brand Cinematography', src: reelHighlandMist, alt: 'Highland brand cinematography & atmospheric mist', row: 'top', year: '2024', heroFeatured: true },
-  { id: 'top-3', title: 'Automotive Sunset Silhouette', src: reelDesertSilhouette, alt: 'Automotive golden hour headlights & landscape', row: 'top', year: '2025', heroFeatured: true },
-  { id: 'top-5', title: 'Atelier Glass Product Lighting', src: projectAtelierGlass, alt: 'Product commercial studio lighting & glass refraction', row: 'top', year: '2025', heroFeatured: true },
-  { id: 'bot-2', title: 'Concert Event Crimson Stage', src: frameCrimsonStage, alt: 'Concert event stage lighting & performance energy', row: 'bottom', year: '2024', heroFeatured: true },
-  { id: 'bot-3', title: 'Fashion Campaign Twilight Smile', src: frameTwilightSmile, alt: 'Fashion campaign portrait & natural twilight mood', row: 'bottom', year: '2024', heroFeatured: true },
-  { id: 'bot-4', title: 'Warm Amber Product Macro', src: frameAmberProfile, alt: 'Warm amber product macro & organic studio grade', row: 'bottom', year: '2025' },
-  { id: 'top-4', title: 'Motion Graphic Visual Effects', src: frameDuskMotion, alt: 'Motion graphic visual effects & 3D title design', row: 'top', year: '2024', heroFeatured: true },
-  { id: 'bot-1', title: 'Monochrome High-Contrast Stage', src: reelMonochromeStage, alt: 'High contrast studio performance & key lighting', row: 'bottom', year: '2025' },
-  { id: 'bot-5', title: 'Architectural Sunbeam Lighting', src: frameDoorwaySunbeam, alt: 'Architectural studio set lighting & geometric shadow', row: 'bottom', year: '2024' },
+  { id: 'top-1', title: 'Khung hình mẫu — phố đêm', src: reelSaigonNeon, alt: 'Commercial TVC neon setup & reflections', row: 'top', year: '2025', heroFeatured: true },
+  { id: 'top-2', title: 'Khung hình mẫu — cao nguyên', src: reelHighlandMist, alt: 'Highland brand cinematography & atmospheric mist', row: 'top', year: '2024', heroFeatured: true },
+  { id: 'top-3', title: 'Khung hình mẫu — hoàng hôn', src: reelDesertSilhouette, alt: 'Automotive golden hour headlights & landscape', row: 'top', year: '2025', heroFeatured: true },
+  { id: 'top-5', title: 'Khung hình mẫu — sản phẩm', src: projectAtelierGlass, alt: 'Product commercial studio lighting & glass refraction', row: 'top', year: '2025', heroFeatured: true },
+  { id: 'bot-2', title: 'Khung hình mẫu — sân khấu', src: frameCrimsonStage, alt: 'Concert event stage lighting & performance energy', row: 'bottom', year: '2024', heroFeatured: true },
+  { id: 'bot-3', title: 'Khung hình mẫu — chân dung', src: frameTwilightSmile, alt: 'Fashion campaign portrait & natural twilight mood', row: 'bottom', year: '2024', heroFeatured: true },
+  { id: 'bot-4', title: 'Khung hình mẫu — cận cảnh', src: frameAmberProfile, alt: 'Warm amber product macro & organic studio grade', row: 'bottom', year: '2025' },
+  { id: 'top-4', title: 'Khung hình mẫu — chuyển động', src: frameDuskMotion, alt: 'Motion graphic visual effects & 3D title design', row: 'top', year: '2024', heroFeatured: true },
+  { id: 'bot-1', title: 'Khung hình mẫu — đơn sắc', src: reelMonochromeStage, alt: 'High contrast studio performance & key lighting', row: 'bottom', year: '2025' },
+  { id: 'bot-5', title: 'Khung hình mẫu — kiến trúc', src: frameDoorwaySunbeam, alt: 'Architectural studio set lighting & geometric shadow', row: 'bottom', year: '2024' },
 ];
 
 export const DEFAULT_GEAR: GearSpecSheetData = {
@@ -69,7 +69,7 @@ export const DEFAULT_PROFILE: SiteProfileData = {
   zalo: ARTIST_PROFILE.zalo,
   telegram: ARTIST_PROFILE.telegram,
   heroIntro:
-    'Quay phim và dựng phim cho sự kiện, thương hiệu và video ngắn tại TP.HCM.',
+    'Quay sự kiện, studio cưới và video thương hiệu ở TP.HCM. Nhận dựng từ xa.',
   projectsSubtitle: 'Video thương mại, sự kiện và nội dung 9:16 đã bàn giao',
   agencySubtitle: 'Chọn hạng mục phù hợp: chỉ quay, nhận source dựng từ xa hoặc trọn gói quay dựng.',
   showBrandMarquee: true,
@@ -94,7 +94,7 @@ export const DEFAULT_PROFILE: SiteProfileData = {
     { value: 'Remote', label: 'Nhận dựng từ xa' },
   ],
   manifestoQuote:
-    'Khung hình rõ ý, nhịp dựng đúng cảm xúc và giao đúng hẹn',
+    'Máy quay chỉ là một nửa công việc. Nửa còn lại là ngồi dựng tới khi nhịp cắt khớp với cảm xúc của cảnh quay.',
 };
 
 export const DEFAULT_CATEGORIES: string[] = [
@@ -128,7 +128,7 @@ export const DEFAULT_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox
 
 export const DEFAULT_BRANDING: SiteBrandingData = {
   logoSvg: DEFAULT_LOGO_SVG,
-  brandName: 'Quốc Vinh',
+  brandName: 'Vt production',
   showBrandName: true,
   logoHeight: 24,
   autoRemoveWhiteBg: true,

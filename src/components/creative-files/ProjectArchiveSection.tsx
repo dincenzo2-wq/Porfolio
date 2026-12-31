@@ -131,7 +131,7 @@ function ArchiveVideoCard({
       className={`project-archive__card project-archive__card--${variant} group flex h-full w-full flex-col text-left enabled:cursor-pointer disabled:cursor-not-allowed disabled:opacity-70`}
     >
       <div
-        className={`relative w-full overflow-hidden bg-[#0f0f10] ring-1 ring-inset ring-white/10 transition-[box-shadow] duration-200 group-hover:ring-white/25 group-focus-visible:ring-white/35 ${
+        className={`relative w-full overflow-hidden bg-[var(--app-surface)] ring-1 ring-inset ring-white/10 transition-[box-shadow] duration-200 group-hover:ring-white/25 group-focus-visible:ring-white/35 ${
           variant === 'vertical' ? 'aspect-[9/16] rounded-[12px]' : 'aspect-video rounded-[16px]'
         }`}
       >
@@ -170,14 +170,14 @@ function ArchiveVideoCard({
 
         {/* Quiet bottom-right play + duration tag: never blocks subjects' faces */}
         {hasVideo && (
-          <span className="type-meta pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-[8px] border border-white/15 bg-black/75 px-2.5 py-1.5 font-medium text-white backdrop-blur-sm transition-colors duration-200 group-hover:border-white group-hover:bg-white group-hover:text-black group-focus-visible:border-white group-focus-visible:bg-white group-focus-visible:text-black">
+          <span className="type-meta pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-[8px] border border-white/15 bg-[var(--app-bg)]/75 px-2.5 py-1.5 font-medium text-white backdrop-blur-sm transition-colors duration-200 group-hover:border-white group-hover:bg-white group-hover:text-black group-focus-visible:border-white group-focus-visible:bg-white group-focus-visible:text-black">
             <Play className="h-3 w-3 fill-current" aria-hidden="true" />
             <span className="tabular-nums">{durationLabel || 'Xem'}</span>
           </span>
         )}
 
         {!hasVideo && (
-          <span className="type-meta absolute bottom-3 left-3 rounded-[8px] border border-white/10 bg-black/75 px-2.5 py-1.5 font-medium text-[var(--app-text-2)]">
+          <span className="type-meta absolute bottom-3 left-3 rounded-[8px] border border-[var(--app-border)] bg-[var(--app-bg)]/75 px-2.5 py-1.5 font-medium text-[var(--app-text-2)]">
             Chưa có video
           </span>
         )}
@@ -365,7 +365,7 @@ export function ProjectArchiveSection({
       >
         <div className="mx-auto w-full max-w-[1200px]">
           {visibleProjects.length === 0 ? (
-            <div className="type-body rounded-[16px] border border-white/10 bg-[#0f0f10] p-10 text-center text-[var(--app-text-2)]">
+            <div className="type-body rounded-[16px] border border-[var(--app-border)] bg-[var(--app-surface)] p-10 text-center text-[var(--app-text-2)]">
               Chưa có dự án nào được công khai
             </div>
           ) : (
@@ -386,7 +386,7 @@ export function ProjectArchiveSection({
 
                 <nav aria-label="Lọc video theo thể loại" className="project-archive__filters relative min-w-0">
                   {/* Mobile: wrap every chip onto two rows so nothing is clipped or hidden behind a swipe. */}
-                  <div className="project-filter-scroll flex flex-wrap items-center gap-2 rounded-[16px] border border-white/10 bg-[#0f0f10] p-2 sm:gap-1 sm:rounded-[12px] sm:p-1">
+                  <div className="project-filter-scroll flex flex-wrap items-center gap-2 rounded-[16px] border border-[var(--app-border)] bg-[var(--app-surface)] p-2 sm:gap-1 sm:rounded-[12px] sm:p-1">
                     {filterTabs.map((name) => {
                       const isSelected = activeCategory === name;
                       return (
@@ -429,7 +429,7 @@ export function ProjectArchiveSection({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
                     transition={{ duration: 0.18, ease: APP_EASE }}
-                    className="type-body space-y-4 rounded-[16px] border border-white/10 bg-[#0f0f10] p-8 text-center text-[var(--app-text-2)] sm:p-10"
+                    className="type-body space-y-4 rounded-[16px] border border-[var(--app-border)] bg-[var(--app-surface)] p-8 text-center text-[var(--app-text-2)] sm:p-10"
                   >
                     <p>Chưa có video ở mục này</p>
                     <button
@@ -506,7 +506,7 @@ export function ProjectArchiveSection({
                   {verticalProjects.length > 0 && (
                     <div
                       className={`space-y-6 sm:space-y-7 ${
-                        landscapeProjects.length > 0 ? 'border-t border-white/10 pt-12 sm:pt-14' : ''
+                        landscapeProjects.length > 0 ? 'border-t border-[var(--app-border)] pt-12 sm:pt-14' : ''
                       }`}
                     >
                       <div className="flex items-baseline gap-2">

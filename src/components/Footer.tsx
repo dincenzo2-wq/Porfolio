@@ -45,7 +45,7 @@ const FOOTER_LINKS = [
 
 export function Footer({ profile, branding, onOpenContact }: FooterProps) {
   const fullName = formatPersonName((profile.fullName || 'Trần Quốc Vinh').trim());
-  const brandLabel = branding?.brandName?.trim() || fullName;
+  const brandLabel = branding?.brandName?.trim() || 'Vt production';
   const availability = profile.availabilityText?.trim() || 'Đang nhận lịch quay dựng';
 
   const zaloRaw = (profile.zalo || profile.phone || '').trim();
@@ -62,7 +62,7 @@ export function Footer({ profile, branding, onOpenContact }: FooterProps) {
     'type-small inline-flex min-h-11 min-w-11 items-center text-[var(--app-text-2)] transition-colors duration-150 hover:text-white sm:min-h-9 sm:min-w-0';
 
   return (
-    <footer className="border-t border-white/10 bg-black px-5 pb-[calc(40px+var(--safe-bottom))] pt-14 text-white sm:px-8 sm:pt-16">
+    <footer className="border-t border-[var(--app-border)] bg-[var(--app-bg)] px-5 pb-[calc(40px+var(--safe-bottom))] pt-14 text-white sm:px-8 sm:pt-16">
       <div className="mx-auto w-full max-w-[1200px]">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           {/* Brand summary */}
@@ -168,7 +168,7 @@ export function Footer({ profile, branding, onOpenContact }: FooterProps) {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-6">
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--app-border)] pt-6">
           <span className="type-small text-[var(--app-text-3)]">
             © {new Date().getFullYear()} {fullName}
           </span>

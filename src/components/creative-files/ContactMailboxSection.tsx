@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import type { SiteProfileData } from '../../types/portfolio';
 import { PHONE_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
-import { Reveal } from '../ui/reveal';
 
 interface ContactMailboxSectionProps {
   profile: SiteProfileData;
@@ -33,7 +32,7 @@ function isUsableValue(value?: string): boolean {
 }
 
 const TILE_BASE =
-  'group flex min-h-[160px] flex-col justify-between rounded-[16px] border border-white/10 bg-[#16171a] p-6 text-left transition-colors duration-200';
+  'group flex min-h-[160px] flex-col justify-between rounded-[16px] border border-[var(--app-border)] bg-[#16171a] p-6 text-left transition-colors duration-200';
 const TILE_LINK = `${TILE_BASE} cursor-pointer hover:border-white/25 hover:bg-[#1c1d1f]`;
 
 export function ContactMailboxSection({
@@ -132,10 +131,10 @@ export function ContactMailboxSection({
         : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3';
 
   return (
-    <section id="lien-he" className="bg-black px-5 pb-20 pt-16 sm:px-8 sm:pb-24 sm:pt-20 lg:pt-24">
+    <section id="lien-he" className="bg-[var(--app-bg)] px-5 pb-20 pt-16 sm:px-8 sm:pb-24 sm:pt-20 lg:pt-24">
       <div className="mx-auto w-full max-w-[1200px]">
         {/* Quiet solid obsidian CTA panel — zero diagonal hue gradient */}
-        <Reveal className="rounded-[24px] border border-white/10 bg-[#0f0f10] p-6 sm:p-10 lg:p-12">
+        <div className="rounded-[12px] border border-[var(--app-border)] bg-[var(--app-surface)] p-6 sm:p-10 lg:p-12">
           <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
             <div className="max-w-[640px]">
               <h2 className="type-section max-w-[16ch] text-white">
@@ -153,11 +152,11 @@ export function ContactMailboxSection({
               </button>
             </div>
           </div>
-        </Reveal>
+        </div>
 
         {/* Direct channels — inline copy integrated on Email tile instead of duplicating a 4th box */}
         {channels.length > 0 && (
-          <Reveal delay={0.08} className={`mt-4 grid gap-4 ${gridColsClass}`}>
+          <div className={`mt-4 grid gap-4 ${gridColsClass}`}>
             {channels.map((channel) => {
               const Icon = channel.icon;
 
@@ -166,10 +165,10 @@ export function ContactMailboxSection({
                 return (
                   <div
                     key={channel.id}
-                    className="flex min-h-[168px] flex-col rounded-[16px] border border-white/10 bg-[#16171a] p-5 text-left"
+                    className="flex min-h-[168px] flex-col rounded-[16px] border border-[var(--app-border)] bg-[#16171a] p-5 text-left"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-white/12 bg-white/[0.04] text-[var(--app-text-2)]">
+                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[var(--app-border-control)] bg-white/[0.04] text-[var(--app-text-2)]">
                         <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                       </span>
                       <span className="type-small font-medium text-[var(--app-text-2)]">
@@ -221,7 +220,7 @@ export function ContactMailboxSection({
                 return (
                   <div key={channel.id} className={TILE_BASE}>
                     <div className="flex items-center justify-between gap-3">
-                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-white/12 bg-white/[0.04] text-[var(--app-text-2)]">
+                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[var(--app-border-control)] bg-white/[0.04] text-[var(--app-text-2)]">
                         <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                       </span>
                       <div className="flex items-center gap-3">
@@ -275,7 +274,7 @@ export function ContactMailboxSection({
               const content = (
                 <>
                   <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-white/12 bg-white/[0.04] text-[var(--app-text-2)]">
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[var(--app-border-control)] bg-white/[0.04] text-[var(--app-text-2)]">
                       <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                     </span>
                     <span className="type-meta inline-flex items-center gap-1 font-medium text-[var(--app-text-3)] transition-colors group-hover:text-white">
@@ -308,7 +307,7 @@ export function ContactMailboxSection({
                 </div>
               );
             })}
-          </Reveal>
+          </div>
         )}
 
         {copyFailed && (

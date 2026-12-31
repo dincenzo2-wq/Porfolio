@@ -744,12 +744,12 @@ export function BrandingTab({ branding, onChange, onMarkUnsaved }: BrandingTabPr
                 Mô phỏng Navbar &amp; Tương phản
               </span>
 
-              <span className="type-meta text-[var(--app-text-3)]">Midnight Aurora</span>
+              <span className="type-meta text-[var(--app-text-3)]">Vt production</span>
             </div>
 
             {/* Same floating glass nav pill and dark canvas as the public homepage */}
             <div className="border-b border-white/[0.08] bg-black p-4 sm:p-5">
-              <div className="glass-nav relative mx-auto flex h-14 w-fit max-w-full items-center justify-between gap-2 rounded-full px-2 sm:h-[58px] lg:gap-3">
+              <div className="site-nav relative mx-auto flex h-14 w-full max-w-full items-center justify-between gap-2 px-4 sm:h-16">
                 <div className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full px-2 sm:min-h-10">
                   {processedNavbarSvg ? (
                     <div

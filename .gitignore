@@ -12,9 +12,7 @@ coverage/
 .aistudio/
 .impeccable/
 .vscode/
-.agents/*
-!.agents/skills/
-.agents/skills/design-taste-frontend/
+.agents/
 .codex/
 .taste-skill/
 skills-lock.json
@@ -22,3 +20,8 @@ skills-lock.json
 
 # Regenerable audit artifacts (scripts/ui-ux-audit.mjs rebuilds them)
 reports/
+
+# AI-process artifacts: keep prompts/audits/generated assets out of the repo
+prompts/
+unslop-*.md
+design-assets/

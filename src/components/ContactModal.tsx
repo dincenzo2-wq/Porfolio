@@ -269,7 +269,7 @@ export function ContactModal({ isOpen, onClose, profile, prefill }: ContactModal
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/75 px-4 pb-[calc(16px+var(--safe-bottom))] pt-[calc(16px+var(--safe-top))] backdrop-blur-md sm:items-center sm:p-6"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[var(--app-bg)]/75 px-4 pb-[calc(16px+var(--safe-bottom))] pt-[calc(16px+var(--safe-top))] backdrop-blur-md sm:items-center sm:p-6"
         >
           <motion.div
             ref={dialogRef}
@@ -278,7 +278,7 @@ export function ContactModal({ isOpen, onClose, profile, prefill }: ContactModal
             exit={{ opacity: 0, y: 6, scale: 0.985 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="my-auto w-full max-w-xl space-y-6 rounded-[24px] border border-white/10 bg-[#0f0f10] p-5 text-[var(--app-text)] shadow-[0_28px_80px_rgba(0,0,0,0.65)] sm:p-8"
+            className="my-auto w-full max-w-xl space-y-6 rounded-[12px] border border-[var(--app-border)] bg-[var(--app-surface)] p-5 text-[var(--app-text)] shadow-[0_28px_80px_rgba(0,0,0,0.65)] sm:p-8"
           >
             <div className="flex items-start justify-between gap-4 border-b border-[var(--app-border)] pb-4">
               <div className="min-w-0">
@@ -294,7 +294,7 @@ export function ContactModal({ isOpen, onClose, profile, prefill }: ContactModal
                 type="button"
                 onClick={onClose}
                 aria-label="Đóng hộp thoại liên hệ"
-                className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/10 text-[var(--app-text-2)] transition-colors hover:bg-white/10 hover:text-white"
+                className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--app-border)] text-[var(--app-text-2)] transition-colors hover:bg-white/10 hover:text-white"
               >
                 <X className="h-[18px] w-[18px]" />
               </button>
@@ -327,7 +327,7 @@ export function ContactModal({ isOpen, onClose, profile, prefill }: ContactModal
                   để gửi.
                 </p>
 
-                <pre className="type-small max-h-44 overflow-y-auto whitespace-pre-wrap rounded-[14px] border border-white/10 bg-black/45 p-4 text-[var(--app-text-2)]">
+                <pre className="type-small max-h-44 overflow-y-auto whitespace-pre-wrap rounded-[14px] border border-[var(--app-border)] bg-[var(--app-bg)]/45 p-4 text-[var(--app-text-2)]">
                   {briefText}
                 </pre>
 
