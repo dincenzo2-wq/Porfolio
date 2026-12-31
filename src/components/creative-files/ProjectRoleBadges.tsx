@@ -103,7 +103,7 @@ export function ProjectRoleBadges({
         <span
           key={key}
           className={`type-meta inline-flex items-center gap-1.5 font-medium leading-tight ${
-            isDark ? 'text-[var(--app-text-2)]' : 'text-[var(--app-text-2)]'
+            isDark ? 'text-white/70' : 'text-[var(--app-text-2)]'
           }`}
         >
           <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

@@ -116,17 +116,17 @@ export function PersonalDossierSection({
 
   const experienceBody =
     experience.length > 0 ? (
-      <ol className="space-y-0 border-l border-white/10 pl-5">
+      <ol className="space-y-0 border-l border-[var(--app-border)] pl-5">
         {experience.map((exp, index) => (
           <li key={exp.id} className="relative pb-7 last:pb-0">
             <span
               aria-hidden="true"
-              className={`absolute -left-[25px] top-1.5 h-2 w-2 rounded-full ring-4 ring-black ${
-                index === 0 ? 'bg-[var(--app-accent)]' : 'bg-white/35'
+              className={`absolute -left-[25px] top-1.5 h-2 w-2 rounded-full ring-4 ring-[#f7f6f3] ${
+                index === 0 ? 'bg-[#111111]' : 'bg-[#c9c4bb]'
               }`}
             />
             <div className="type-meta tabular-nums text-[var(--app-text-3)]">{exp.period}</div>
-            <div className="type-small mt-1 font-medium text-white">{exp.role}</div>
+            <div className="type-small mt-1 font-medium text-[#111111]">{exp.role}</div>
             {exp.companyOrClients?.trim() && (
               <div className="type-small mt-0.5 text-[var(--app-text-2)]">{exp.companyOrClients}</div>
             )}
@@ -146,7 +146,7 @@ export function PersonalDossierSection({
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
       {coreSkillGroups.map((group) => (
         <div key={group.group}>
-          <div className="type-small mb-3 font-medium text-white">{group.group}</div>
+          <div className="type-small mb-3 font-medium text-[#111111]">{group.group}</div>
           <ul className="space-y-2.5">
             {group.items.map((item) => (
               <li
@@ -171,7 +171,7 @@ export function PersonalDossierSection({
       <div className="space-y-4">
         {education.map((edu) => (
           <div key={edu.id}>
-            <div className="type-small text-balance font-medium leading-snug text-white">
+            <div className="type-small text-balance font-medium leading-snug text-[#111111]">
               {edu.degree}
             </div>
             <div className="type-meta tabular-nums mt-1.5 leading-snug text-[var(--app-text-3)]">
@@ -193,7 +193,7 @@ export function PersonalDossierSection({
         >
           <span
             aria-hidden="true"
-            className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-white/35"
+            className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#c9c4bb]"
           />
           <span>{item}</span>
         </li>
@@ -202,12 +202,12 @@ export function PersonalDossierSection({
   );
 
   return (
-    <section id="ho-so" className="bg-black px-5 py-14 sm:px-8 sm:py-20 lg:py-24">
-      <div className="mx-auto w-full max-w-[1200px] space-y-16 sm:space-y-20 lg:space-y-24">
-        {/* Beat 1: 50/50 split showcase (Superwhisper Adaptability rhythm) */}
+    <section id="ho-so" className="px-5 py-20 sm:px-8 sm:py-24 lg:py-32">
+      <div className="mx-auto w-full max-w-[1240px] space-y-20 sm:space-y-24 lg:space-y-28">
+        {/* Portrait beside the introduction, generous whitespace. */}
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
           <Reveal className="lg:col-span-5">
-            <div className="relative mx-auto aspect-[4/5] w-full max-w-[380px] overflow-hidden rounded-[24px] border border-white/10 bg-[#0f0f10] lg:mx-0">
+            <div className="relative mx-auto aspect-[4/5] w-full max-w-[380px] overflow-hidden rounded-[24px] bg-[#efede8] lg:mx-0">
               {profile.portraitUrl ? (
                 <img
                   src={profile.portraitUrl}
@@ -228,7 +228,7 @@ export function PersonalDossierSection({
             <p className="type-small font-medium text-[var(--app-text-2)]">
               {rolesText} · Quay trực tiếp &amp; Remote
             </p>
-            <h2 className="type-section mt-3 text-white">{displayName}</h2>
+            <h2 className="type-section mt-3 text-[#111111]">{displayName}</h2>
 
             {bioCopy && (
               <p className="type-lead mt-5 max-w-[54ch] text-[var(--app-text-2)]">{bioCopy}</p>
@@ -236,7 +236,7 @@ export function PersonalDossierSection({
 
             {metrics.length > 0 && (
               <dl
-                className={`mt-8 grid gap-x-8 gap-y-5 border-y border-white/10 py-6 ${
+                className={`mt-8 grid gap-x-8 gap-y-5 border-y border-[var(--app-border)] py-6 ${
                   metrics.length === 1
                     ? 'grid-cols-1'
                     : metrics.length === 2
@@ -249,7 +249,7 @@ export function PersonalDossierSection({
                 {metrics.map((metric, idx) => (
                   <div key={`${metric.label}-${idx}`}>
                     <dt className="type-meta text-[var(--app-text-3)]">{metric.label}</dt>
-                    <dd className="type-subtitle tabular-nums mt-1 text-white">{metric.value}</dd>
+                    <dd className="type-subtitle tabular-nums mt-1 text-[#111111]">{metric.value}</dd>
                   </div>
                 ))}
               </dl>
@@ -269,25 +269,25 @@ export function PersonalDossierSection({
         </div>
 
         {normalizedTools.length > 0 && (
-          <Reveal className="relative overflow-hidden py-6 text-center sm:py-10">
+          <Reveal className="relative py-2 sm:py-4">
             <div className="relative z-10">
-              <h3 className="type-subtitle mx-auto max-w-[18ch] text-white">
+              <h3 className="type-subtitle text-[#111111]">
                 Công cụ hậu kỳ
               </h3>
-              <p className="type-body mx-auto mt-4 max-w-[50ch] text-[var(--app-text-2)]">
+              <p className="type-body mt-3 max-w-[50ch] text-[var(--app-text-2)]">
                 Từ dựng thô, chỉnh màu, motion graphics đến xuất bản đa nền tảng
               </p>
 
               <ul
                 aria-label="Phần mềm sử dụng"
-                className="mx-auto mt-10 flex max-w-[780px] flex-wrap items-start justify-center gap-5 sm:gap-7"
+                className="mt-8 flex flex-wrap items-start gap-5 sm:gap-7"
               >
                 {normalizedTools.map((tool, idx) => (
                   <li
                     key={`${tool.name}-${idx}`}
                     className="flex w-[84px] flex-col items-center gap-2.5 text-center sm:w-[92px]"
                   >
-                    <span className="flex h-16 w-16 items-center justify-center rounded-[18px] border border-white/12 bg-[#0f0f10] sm:h-[72px] sm:w-[72px]">
+                    <span className="flex h-16 w-16 items-center justify-center rounded-[18px] border border-[var(--app-border)] bg-white sm:h-[72px] sm:w-[72px]">
                       {renderSoftwareIcon(
                         tool.name,
                         'md',
@@ -307,7 +307,7 @@ export function PersonalDossierSection({
 
         {/* Beat 3: desktop keeps the open 2-column split; compact screens use one-at-a-time disclosures. */}
         {isCompactLayout ? (
-          <div className="border-t border-white/10">
+          <div className="border-t border-[var(--app-border)]">
             {[
               { id: 'experience', title: 'Kinh nghiệm', body: experienceBody },
               { id: 'skills', title: 'Kỹ năng', body: skillsBody },
@@ -317,12 +317,12 @@ export function PersonalDossierSection({
                 body: (
                   <div className="space-y-6">
                     <div>
-                      <h4 className="type-small mb-3 font-medium text-white">Học vấn</h4>
+                      <h4 className="type-small mb-3 font-medium text-[#111111]">Học vấn</h4>
                       {educationBody}
                     </div>
                     {flatGearItems.length > 0 && (
                       <div>
-                        <h4 className="type-small mb-3 font-medium text-white">Bộ thiết bị quay</h4>
+                        <h4 className="type-small mb-3 font-medium text-[#111111]">Bộ thiết bị quay</h4>
                         {gearBody}
                       </div>
                     )}
@@ -332,8 +332,8 @@ export function PersonalDossierSection({
             ].map((panel) => {
               const isOpen = openProfilePanel === panel.id;
               return (
-                <div key={panel.id} className="border-b border-white/10 last:border-b-0">
-                  <h3 className="type-subtitle text-white">
+                <div key={panel.id} className="border-b border-[var(--app-border)] last:border-b-0">
+                  <h3 className="type-subtitle text-[#111111]">
                     <button
                       type="button"
                       aria-expanded={isOpen}
@@ -342,7 +342,7 @@ export function PersonalDossierSection({
                       className="flex min-h-16 w-full cursor-pointer items-center justify-between gap-3 py-4 text-left"
                     >
                       <span className="block">{panel.title}</span>
-                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-[var(--app-text-2)]">
+                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--app-border)] bg-white text-[var(--app-text-2)]">
                         <ChevronDown
                           className={`h-4 w-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
                           aria-hidden="true"
@@ -360,27 +360,27 @@ export function PersonalDossierSection({
             })}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-12 border-t border-white/10 pt-12 lg:grid-cols-12 lg:gap-14 lg:pt-14">
+          <div className="grid grid-cols-1 gap-12 border-t border-[var(--app-border)] pt-12 lg:grid-cols-12 lg:gap-14 lg:pt-14">
             <Reveal className="lg:col-span-6">
-              <h3 className="type-subtitle text-white">Kinh nghiệm</h3>
+              <h3 className="type-subtitle text-[#111111]">Kinh nghiệm</h3>
               <div className={experience.length > 0 ? 'mt-6' : 'mt-4'}>{experienceBody}</div>
             </Reveal>
 
             <Reveal delay={0.08} className="space-y-10 lg:col-span-6">
               <div>
-                <h3 className="type-subtitle text-white">Kỹ năng</h3>
+                <h3 className="type-subtitle text-[#111111]">Kỹ năng</h3>
                 <div className="mt-6">{skillsBody}</div>
               </div>
 
-              <div className="grid grid-cols-1 gap-8 border-t border-white/10 pt-8 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-8 border-t border-[var(--app-border)] pt-8 sm:grid-cols-2">
                 <div>
-                  <h3 className="type-subtitle text-white">Học vấn</h3>
+                  <h3 className="type-subtitle text-[#111111]">Học vấn</h3>
                   <div className="mt-4">{educationBody}</div>
                 </div>
 
                 {flatGearItems.length > 0 && (
                   <div>
-                    <h3 className="type-subtitle text-white">Bộ thiết bị quay</h3>
+                    <h3 className="type-subtitle text-[#111111]">Bộ thiết bị quay</h3>
                     <div className="mt-4">{gearBody}</div>
                   </div>
                 )}

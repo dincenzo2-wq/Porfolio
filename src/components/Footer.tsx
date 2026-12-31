@@ -59,11 +59,11 @@ export function Footer({ profile, branding, onOpenContact }: FooterProps) {
     : undefined;
 
   const linkClass =
-    'type-small inline-flex min-h-11 min-w-11 items-center text-[var(--app-text-2)] transition-colors duration-150 hover:text-white sm:min-h-9 sm:min-w-0';
+    'type-small inline-flex min-h-11 min-w-11 items-center text-[var(--app-text-2)] transition-colors duration-150 hover:text-[#111111] sm:min-h-9 sm:min-w-0';
 
   return (
-    <footer className="border-t border-white/10 bg-black px-5 pb-[calc(40px+var(--safe-bottom))] pt-14 text-white sm:px-8 sm:pt-16">
-      <div className="mx-auto w-full max-w-[1200px]">
+    <footer className="border-t border-[var(--app-border)] px-5 pb-[calc(48px+var(--safe-bottom))] pt-16 text-[#111111] sm:px-8 sm:pt-20">
+      <div className="mx-auto w-full max-w-[1240px]">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           {/* Brand summary */}
           <div className="space-y-4 lg:col-span-5">
@@ -74,7 +74,7 @@ export function Footer({ profile, branding, onOpenContact }: FooterProps) {
             >
               <BrandLogo branding={branding} height={36} />
               {(branding?.showBrandName !== false) && (
-                <span className="type-subtitle font-semibold tracking-tight text-white">
+                <span className="type-subtitle font-semibold tracking-tight text-[#111111]">
                   {brandLabel}
                 </span>
               )}
@@ -85,14 +85,14 @@ export function Footer({ profile, branding, onOpenContact }: FooterProps) {
               </p>
             )}
             <div className="type-small inline-flex items-center gap-2 text-[var(--app-text-2)]">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--app-accent-bright)]" />
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#16a34a]" />
               <span>{availability}</span>
             </div>
           </div>
 
           {/* Explore */}
           <nav aria-label="Khám phá" className="space-y-3 lg:col-span-3">
-            <div className="type-small font-medium text-white">Khám phá</div>
+            <div className="type-small font-medium text-[#111111]">Khám phá</div>
             <ul className="space-y-0.5 sm:space-y-2">
               {FOOTER_LINKS.map((item) => (
                 <li key={item.href}>
@@ -106,7 +106,7 @@ export function Footer({ profile, branding, onOpenContact }: FooterProps) {
 
           {/* Contact */}
           <div className="space-y-3 lg:col-span-4">
-            <div className="type-small font-medium text-white">Liên hệ</div>
+            <div className="type-small font-medium text-[#111111]">Liên hệ</div>
             <ul className="type-small space-y-0.5 sm:space-y-2">
               {profile.email && (
                 <li>
@@ -160,15 +160,15 @@ export function Footer({ profile, branding, onOpenContact }: FooterProps) {
             <button
               type="button"
               onClick={onOpenContact}
-              className="type-small inline-flex min-h-11 cursor-pointer items-center gap-2 font-medium text-white underline decoration-[var(--app-accent-bright)] decoration-[1.5px] underline-offset-[6px] transition-colors duration-150 hover:text-white sm:pt-1"
+              className="type-small inline-flex min-h-11 cursor-pointer items-center gap-2 font-medium text-[#111111] underline decoration-[rgba(17,17,17,0.35)] decoration-[1.5px] underline-offset-[6px] transition-colors duration-150 hover:text-[#111111] sm:pt-1"
             >
               Gửi brief dự án
-              <ArrowUpRight className="h-4 w-4 text-[var(--app-accent-bright)]" aria-hidden="true" />
+              <ArrowUpRight className="h-4 w-4 text-[#111111]" aria-hidden="true" />
             </button>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-6">
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--app-border)] pt-6">
           <span className="type-small text-[var(--app-text-3)]">
             © {new Date().getFullYear()} {fullName}
           </span>

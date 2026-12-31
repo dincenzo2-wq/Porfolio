@@ -130,7 +130,7 @@ export function AdminGate({ onNavigateHome }: AdminGateProps) {
   }
 
   return (
-    <div className="studio-ui flex min-h-screen items-center justify-center bg-[var(--app-bg)] px-5 py-10 font-sans text-[var(--app-text)]">
+    <div className="dinco-admin flex min-h-screen items-center justify-center px-5 py-10 font-sans">
       <main className="w-full max-w-[400px]">
         <div className="rounded-[16px] border border-white/10 bg-[#0f0f10] p-6 sm:p-8">
           <span className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-[#1c1d1f]">

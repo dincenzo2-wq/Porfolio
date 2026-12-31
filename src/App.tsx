@@ -59,7 +59,7 @@ function PortfolioApp() {
   if (currentPath.startsWith('/admin')) {
     return (
       <MotionConfig reducedMotion="user">
-        <Suspense fallback={<div className="studio-ui min-h-screen bg-[var(--app-bg)]" />}>
+        <Suspense fallback={<div className="min-h-screen bg-black" />}>
           <AdminGate onNavigateHome={() => navigate('/')} />
         </Suspense>
       </MotionConfig>
@@ -76,12 +76,8 @@ function PortfolioApp() {
             aria-label="Đang tải portfolio"
             className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-5 text-center"
           >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-[42vh] bg-[linear-gradient(180deg,transparent,#030719)]"
-            />
             <BrandLogo branding={content.branding} height={44} className="relative" />
-            <h1 className="type-title relative mt-5 text-white">
+            <h1 className="type-title relative mt-5 text-[#111111]">
               {content.branding?.brandName?.trim() || content.profile.shortMark?.trim() || 'Portfolio'}
             </h1>
             <p className="type-small relative mt-2.5 font-medium text-[var(--app-text-2)]">
@@ -91,9 +87,9 @@ function PortfolioApp() {
               className="relative mt-7 grid w-full max-w-[780px] grid-cols-3 gap-3 sm:gap-4"
               aria-hidden="true"
             >
-              <div className="aspect-video animate-pulse rounded-[14px] border border-white/10 bg-[#0f0f10]" />
-              <div className="aspect-video animate-pulse rounded-[14px] border border-white/10 bg-[#0f0f10]" />
-              <div className="aspect-video animate-pulse rounded-[14px] border border-white/10 bg-[#0f0f10]" />
+              <div className="aspect-video animate-pulse rounded-[16px] bg-[#efede8]" />
+              <div className="aspect-video animate-pulse rounded-[16px] bg-[#efede8]" />
+              <div className="aspect-video animate-pulse rounded-[16px] bg-[#efede8]" />
             </div>
           </section>
         </div>
@@ -106,7 +102,7 @@ function PortfolioApp() {
       <div className="studio-ui min-h-screen bg-[var(--app-bg)] font-sans text-[var(--app-text)]">
         <a
           href="#main-content"
-          className="type-small sr-only font-medium focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-white focus:px-4 focus:py-2.5 focus:text-black"
+          className="type-small sr-only font-medium focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-[#111111] focus:px-4 focus:py-2.5 focus:text-[#f7f6f3]"
         >
           Chuyển đến nội dung chính
         </a>
@@ -119,7 +115,7 @@ function PortfolioApp() {
 
         <div className="min-w-0">
           <main id="main-content" className="min-h-screen w-full overflow-x-clip">
-            <HeroDossier profile={content.profile} stills={content.stills} />
+            <HeroDossier profile={content.profile} stills={content.stills} onOpenContact={() => openContact()} />
 
             {/* Owner-confirmed order: the partner strip sits directly under the hero on every screen. */}
             <PartnerLogosBand

@@ -1,16 +1,16 @@
 import { useCallback, useMemo, type MouseEvent as ReactMouseEvent } from 'react';
 import { motion } from 'motion/react';
-import { ArrowDown } from 'lucide-react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import type { SiteProfileData, StillsItem } from '../../types/portfolio';
 import { curateHeroStills } from '../../utils/heroCuration';
 import { normalizeRoleList } from '../../utils/portfolioLogic';
 import { APP_EASE } from '../ui/reveal';
-import { TiltedGridHero, type TiltedGridImage } from '../ui/tilted-grid-hero';
 import { HeroRoles } from './HeroRoles';
 
 interface HeroDossierProps {
   profile: SiteProfileData;
   stills?: StillsItem[];
+  onOpenContact?: () => void;
 }
 
 /** CMS names are sometimes stored in ALL CAPS; render them as a title, never mutate the source. */
@@ -28,27 +28,35 @@ function formatDisplayName(raw?: string): string {
     .join(' ');
 }
 
-export function HeroDossier({ profile, stills = [] }: HeroDossierProps) {
+/** Still titles in the CMS are often raw filenames; only use them as alt text when they read like words. */
+function stillAlt(item: StillsItem): string {
+  const alt = item.alt?.trim();
+  if (alt) return alt;
+  const title = item.title?.trim() || '';
+  return title && !/[_]|\d{6,}/.test(title) ? title : '';
+}
+
+export function HeroDossier({ profile, stills = [], onOpenContact }: HeroDossierProps) {
   const roles = useMemo(
     () => normalizeRoleList(profile.roles, profile.roleTitle),
     [profile.roles, profile.roleTitle]
   );
 
-  const frames = useMemo<TiltedGridImage[]>(() => {
+  const frames = useMemo(() => {
     const curated = curateHeroStills(stills);
-    const mapped = curated.map((item, index) => ({
-      src: item.src,
-      alt: item.title?.trim() || item.alt?.trim() || `Khung hình ${index + 1}`,
-    }));
+    const mapped = curated.map((item) => ({ src: item.src, alt: stillAlt(item) }));
     if (mapped.length > 0) return mapped;
     const fallback = (profile.heroPosterUrl || '').trim();
-    return fallback ? [{ src: fallback, alt: 'Khung hình nổi bật' }] : [];
+    return fallback ? [{ src: fallback, alt: '' }] : [];
   }, [stills, profile.heroPosterUrl]);
 
   const positioning = (profile.positioning || '').trim();
   const heroIntro = (profile.heroIntro || '').trim();
   const shortCopy = (positioning || heroIntro).replace(/\.+$/, '');
   const displayName = formatDisplayName(profile.fullName) || (profile.shortMark || '').trim();
+  const nameParts = displayName.split(/\s+/).filter(Boolean);
+  const availability = profile.availabilityText?.trim();
+  const location = profile.location?.trim();
 
   const handleViewProjects = useCallback((e: ReactMouseEvent<HTMLAnchorElement>) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -60,85 +68,107 @@ export function HeroDossier({ profile, stills = [] }: HeroDossierProps) {
     if (window.history?.replaceState) window.history.replaceState(null, '', '#du-an');
   }, []);
 
+  const [mainFrame, ...sideFrames] = frames;
+
   return (
-    <section
-      id="top"
-      aria-label="Giới thiệu và khung hình nổi bật"
-      className="relative w-full"
-    >
-      <div className="w-full">
-        <TiltedGridHero
-          images={frames}
-          speed={4}
-          tileHeight={26}
-          aspectRatio={16 / 9}
-          gap={6}
-          axis={68}
-          curve={80}
-          fade={12}
-          className="aurora-card relative isolate h-[94svh] min-h-[640px] max-h-[1000px] w-full [--tgh-axis:66%] sm:h-[100svh] sm:min-h-[680px] sm:[--tgh-axis:68%]"
+    <section id="top" aria-label="Giới thiệu và khung hình nổi bật" className="w-full">
+      <div className="mx-auto w-full max-w-[1240px] px-5 pb-16 pt-[calc(128px+var(--safe-top))] sm:px-8 sm:pb-20 sm:pt-[calc(152px+var(--safe-top))] lg:pb-24">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: APP_EASE }}
+          className="max-w-[820px]"
         >
-          {/* Dark top canopy keeps the floating nav and headline crisp above the frames. */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-[56%] bg-[linear-gradient(180deg,rgba(0,0,0,0.68)_0%,rgba(0,0,0,0.24)_62%,transparent_100%)]"
-          />
-
-          {/* Bottom cinematic vignette melts the horizon cleanly into #000000. */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-[linear-gradient(180deg,transparent_0%,rgba(0,0,0,0.72)_65%,#000000_100%)]"
-          />
-
-          <div className="relative z-10 flex h-full flex-col pb-6 pt-[calc(100px+var(--safe-top))] sm:pb-7 sm:pt-[calc(116px+var(--safe-top))] lg:pt-[calc(120px+var(--safe-top))]">
-            <div className="mx-auto flex max-w-[960px] flex-col items-center px-5 text-center sm:px-8">
-              {roles.length > 0 && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.45, delay: 0.04, ease: APP_EASE }}
-                  className="flex items-center justify-center gap-3.5"
-                >
-                  <span aria-hidden="true" className="hidden h-px w-8 bg-white/20 sm:block" />
-                  <HeroRoles roles={roles} align="center" />
-                  <span aria-hidden="true" className="hidden h-px w-8 bg-white/20 sm:block" />
-                </motion.div>
+          {(availability || location) && (
+            <p className="type-small inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-full border border-[var(--app-border)] bg-white px-3.5 py-1.5 font-medium text-[var(--app-text-2)]">
+              {availability && (
+                <span className="inline-flex items-center gap-2">
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#16a34a]" />
+                  {availability}
+                </span>
               )}
-
-              <motion.h1
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.52, delay: 0.1, ease: APP_EASE }}
-                className="mt-3 text-balance font-sans text-[clamp(2.75rem,9.5vw,7.5rem)] font-semibold leading-[0.94] tracking-[-0.045em] text-white sm:mt-4"
-              >
-                {displayName || 'Portfolio'}
-              </motion.h1>
-
-              {shortCopy && (
-                <motion.p
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.48, delay: 0.16, ease: APP_EASE }}
-                  className="mt-4 max-w-[46ch] text-balance text-base font-normal leading-[1.55] text-[var(--app-text-2)] sm:mt-5"
-                >
-                  {shortCopy}
-                </motion.p>
+              {availability && location && (
+                <span aria-hidden="true" className="text-[var(--app-text-3)]">
+                  ·
+                </span>
               )}
+              {location && <span>{location}</span>}
+            </p>
+          )}
 
-              <motion.a
-                href="#du-an"
-                onClick={handleViewProjects}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.44, delay: 0.22, ease: APP_EASE }}
-                className="btn-primary mt-6 !px-6"
-              >
-                <span>Xem dự án</span>
-                <ArrowDown className="h-4 w-4" aria-hidden="true" />
-              </motion.a>
+          <h1 className="type-hero mt-7 text-[#111111]">
+            {nameParts.length > 1 ? (
+              <>
+                {nameParts.slice(0, -1).join(' ')}{' '}
+                <span className="serif-accent">{nameParts[nameParts.length - 1]}</span>
+              </>
+            ) : (
+              displayName || 'Portfolio'
+            )}
+          </h1>
+
+          {roles.length > 0 && (
+            <div className="mt-5">
+              <HeroRoles roles={roles} align="start" />
             </div>
+          )}
+
+          {shortCopy && (
+            <p className="type-lead mt-4 max-w-[54ch] text-[var(--app-text-2)]">
+              {shortCopy}.
+            </p>
+          )}
+
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <a href="#du-an" onClick={handleViewProjects} className="btn-primary">
+              <span>Xem dự án</span>
+              <ArrowDown className="h-4 w-4" aria-hidden="true" />
+            </a>
+            {onOpenContact && (
+              <button type="button" onClick={onOpenContact} className="btn-secondary">
+                <span>Gửi brief</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
           </div>
-        </TiltedGridHero>
+        </motion.div>
+
+        {mainFrame && (
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.12, ease: APP_EASE }}
+            className="mt-14 grid grid-cols-1 gap-4 sm:mt-16 sm:gap-5 lg:grid-cols-12"
+          >
+            <div className="overflow-hidden rounded-[20px] bg-[#efede8] sm:rounded-[24px] lg:col-span-8">
+              <img
+                src={mainFrame.src}
+                alt={mainFrame.alt}
+                loading="eager"
+                decoding="async"
+                className="aspect-[16/10] h-full w-full object-cover transition-transform duration-700 ease-out hover:scale-[1.02] motion-reduce:transition-none motion-reduce:hover:scale-100 lg:aspect-auto lg:min-h-[520px]"
+              />
+            </div>
+            {sideFrames.length > 0 && (
+              <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:col-span-4 lg:grid-cols-1">
+                {sideFrames.slice(0, 2).map((frame, index) => (
+                  <div
+                    key={`${frame.src}-${index}`}
+                    className="overflow-hidden rounded-[20px] bg-[#efede8] sm:rounded-[24px]"
+                  >
+                    <img
+                      src={frame.src}
+                      alt={frame.alt}
+                      loading="lazy"
+                      decoding="async"
+                      className="aspect-[4/3] h-full w-full object-cover transition-transform duration-700 ease-out hover:scale-[1.02] motion-reduce:transition-none motion-reduce:hover:scale-100 lg:aspect-auto lg:min-h-[250px]"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+          </motion.div>
+        )}
       </div>
     </section>
   );

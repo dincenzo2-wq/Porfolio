@@ -156,7 +156,7 @@ export function VideoModal({
             <div className="mb-3 flex items-start justify-between gap-3 text-white">
               <div className="min-w-0">
                 {video.subtitle && (
-                  <div className="type-small truncate text-[var(--app-text-2)]">
+                  <div className="type-small truncate text-white/70">
                     {video.subtitle}
                   </div>
                 )}
@@ -167,7 +167,7 @@ export function VideoModal({
                   {video.title}
                 </h3>
                 {metaBits.length > 0 && (
-                  <div className="type-meta tabular-nums mt-2 text-[var(--app-text-2)]">
+                  <div className="type-meta tabular-nums mt-2 text-white/70">
                     {metaBits.join(' · ')}
                   </div>
                 )}
@@ -189,7 +189,7 @@ export function VideoModal({
             </div>
 
             <div
-              className={`relative overflow-hidden border border-white/10 bg-[var(--app-media)] ${
+              className={`relative overflow-hidden bg-[var(--app-media)] ring-1 ring-inset ring-white/10 ${
                 isVertical ? 'aspect-[9/16] w-full rounded-[12px]' : 'aspect-video w-full rounded-[16px]'
               }`}
             >
@@ -203,7 +203,7 @@ export function VideoModal({
               ) : parsed?.embedUrl ? (
                 <>
                   {!iframeLoaded && (
-                    <div className="type-small absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[var(--app-media)] px-4 text-center text-[var(--app-text-2)]">
+                    <div className="type-small absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[var(--app-media)] px-4 text-center text-white/70">
                       <span>{iframeTimedOut ? 'Trình phát phản hồi chậm hoặc bị chặn.' : 'Đang tải trình phát…'}</span>
                       {iframeTimedOut && video.url && (
                         <a
@@ -229,7 +229,7 @@ export function VideoModal({
                   />
                 </>
               ) : (
-                <div className="type-small flex h-full w-full flex-col items-center justify-center gap-3 px-6 text-center text-[var(--app-text-2)]">
+                <div className="type-small flex h-full w-full flex-col items-center justify-center gap-3 px-6 text-center text-white/70">
                   <p>Video chưa sẵn sàng để phát trực tiếp.</p>
                   {video.url && (
                     <a
@@ -249,7 +249,7 @@ export function VideoModal({
             {(video.brief?.trim() || onPrev || onNext || onRequestBrief) && (
               <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 {video.brief?.trim() ? (
-                  <p className="type-small line-clamp-2 max-w-[60ch] text-[var(--app-text-2)]">
+                  <p className="type-small line-clamp-2 max-w-[60ch] text-white/70">
                     {video.brief}
                   </p>
                 ) : (
@@ -258,7 +258,7 @@ export function VideoModal({
 
                 <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
                   {positionLabel && (
-                    <span className="type-meta tabular-nums mr-1 font-medium text-[var(--app-text-2)]">
+                    <span className="type-meta tabular-nums mr-1 font-medium text-white/70">
                       {positionLabel}
                     </span>
                   )}
@@ -288,7 +288,7 @@ export function VideoModal({
                     <button
                       type="button"
                       onClick={() => onRequestBrief(video)}
-                      className="btn-primary"
+                      className="type-small inline-flex h-11 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-5 font-medium text-[#111111] transition-colors hover:bg-[#efede8]"
                     >
                       <Clapperboard className="h-4 w-4" aria-hidden="true" />
                       <span>Gửi brief tương tự</span>
@@ -298,7 +298,7 @@ export function VideoModal({
               </div>
             )}
 
-            <p className="type-meta mt-2.5 hidden text-center text-[var(--app-text-3)] sm:block">
+            <p className="type-meta mt-2.5 hidden text-center text-white/50 sm:block">
               Nhấn Esc hoặc bấm ra ngoài để đóng
               {(onPrev || onNext) ? ' · Phím ←/→ chuyển video' : ''}
             </p>
