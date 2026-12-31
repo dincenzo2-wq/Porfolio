@@ -26,9 +26,9 @@ export const ARTIST_PROFILE = {
   location: 'TP. Hồ Chí Minh',
   portraitUrl: directorPortrait,
   positioning:
-    'Quay và dựng phim cho sự kiện, thương hiệu và nội dung mạng xã hội tại TP.HCM.',
+    'Quay sự kiện, studio cưới và video thương hiệu ở TP.HCM. Cũng nhận source dựng từ xa cho agency và creator.',
   bioDetail:
-    'Tập trung vào khung hình rõ ý, nhịp dựng chắc tay và bàn giao đúng hẹn. Nhận quay trực tiếp tại TP.HCM hoặc nhận source dựng từ xa (Remote).',
+    'Mình quay bằng Sony ZV-E1 với gimbal DJI RS 3 — bộ máy gọn để luồn được trong tiệc cưới và sân khấu chật mà không làm phiền khách. Dựng thì ngồi với DaVinci Resolve và Premiere, cắt theo nhịp nhạc trước rồi mới tới màu. Quay trực tiếp tại TP.HCM, hoặc bạn gửi source, mình dựng từ xa và gửi bản nháp để duyệt mạch trước khi chốt.',
   email: 'dincenzo2@gmail.com',
   phone: '',
   zalo: '',
@@ -49,7 +49,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   {
     id: 'commercial-sample',
     title: 'Phim giới thiệu sản phẩm',
-    clientOrAgency: 'Thương hiệu',
+    clientOrAgency: 'Dự án mẫu',
     category: 'TVC',
     aspectRatio: '16:9',
     gridSpan: 'col-span-12 md:col-span-8',
@@ -65,7 +65,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   {
     id: 'social-vertical-sample-1',
     title: 'Đô thị buổi chiều',
-    clientOrAgency: 'Video ngắn 9:16',
+    clientOrAgency: 'Dự án mẫu',
     category: 'Social 9:16',
     aspectRatio: '9:16',
     gridSpan: 'col-span-12 sm:col-span-6 md:col-span-4',
@@ -81,7 +81,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   {
     id: 'social-vertical-sample-2',
     title: 'Nhịp phố',
-    clientOrAgency: 'Video ngắn 9:16',
+    clientOrAgency: 'Dự án mẫu',
     category: 'Social 9:16',
     aspectRatio: '9:16',
     gridSpan: 'col-span-12 sm:col-span-6 md:col-span-4',
@@ -97,7 +97,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   {
     id: 'atelier-sample',
     title: 'Thủ công ánh sáng',
-    clientOrAgency: 'Sản xuất độc lập',
+    clientOrAgency: 'Dự án mẫu',
     category: 'TVC',
     aspectRatio: '16:9',
     gridSpan: 'col-span-12 md:col-span-8',
@@ -113,7 +113,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   {
     id: 'motion-sample',
     title: 'Gói đồ họa chuyển động',
-    clientOrAgency: 'Sản xuất độc lập',
+    clientOrAgency: 'Dự án mẫu',
     category: 'Motion',
     aspectRatio: '16:9',
     gridSpan: 'col-span-12 md:col-span-6',
@@ -128,7 +128,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   {
     id: 'event-recap-sample',
     title: 'Recap sự kiện sân khấu',
-    clientOrAgency: 'Sự kiện sân khấu',
+    clientOrAgency: 'Dự án mẫu',
     category: 'Event Recap',
     aspectRatio: '16:9',
     gridSpan: 'col-span-12 md:col-span-8',
@@ -149,7 +149,7 @@ export const AGENCY_SERVICES: AgencyServiceItem[] = [
     title: 'Chỉ Quay phim',
     tagline: 'Nhận theo buổi hoặc ngày, bàn giao đủ source',
     description:
-      'Ghi hình trực tiếp tại TP.HCM với bộ thiết bị gọn nhẹ, chủ động bố cục, ánh sáng và thu âm hiện trường rõ nét.',
+      'Mình tới quay tại TP.HCM với Sony ZV-E1, gimbal DJI RS 3 và micro không dây đôi. Hợp khi bạn đã có ekip dựng riêng và chỉ thiếu người cầm máy.',
     deliverables: [
       'Quay sự kiện, sản phẩm, phỏng vấn & video ngắn',
       'Setup máy quay, gimbal chống rung & micro không dây',
@@ -166,7 +166,7 @@ export const AGENCY_SERVICES: AgencyServiceItem[] = [
     title: 'Chỉ Dựng phim (Remote)',
     tagline: 'Nhận source từ xa, dựng chắc nhịp',
     description:
-      'Hoàn thiện video từ source quay thô với nhịp cắt gọn, âm thanh sạch và màu sắc đồng bộ theo nền tảng đăng tải.',
+      'Bạn gửi source qua Drive, mình dựng và gửi bản nháp để duyệt mạch trước. Đã dựng nhiều video dọc 9:16 cho TikTok/Reels nên nhịp cắt và phụ đề sẽ theo đúng thói quen xem trên điện thoại.',
     deliverables: [
       'Gửi bản dựng nháp (Offline cut) để duyệt mạch trước',
       'Dựng nhịp, ghép nhạc, SFX & phụ đề rõ ràng',
@@ -183,7 +183,7 @@ export const AGENCY_SERVICES: AgencyServiceItem[] = [
     title: 'Quay & Dựng trọn gói',
     tagline: 'Một đầu mối từ lúc bấm máy đến file thành phẩm',
     description:
-      'Đồng bộ từ khâu lên shotlist, trực tiếp đi quay đến hậu kỳ hoàn chỉnh để tiết kiệm thời gian trao đổi.',
+      'Một mình mình lo từ shotlist, đi quay tới dựng xong file cuối. Đỡ phải giải thích lại ý tưởng qua nhiều người, và lúc dựng mình nhớ rõ cảnh nào quay để làm gì.',
     deliverables: [
       'Tư vấn góc quay & lên danh sách cảnh quay (Shotlist)',
       'Ghi hình trực tiếp với bộ máy, gimbal & micro đầy đủ',

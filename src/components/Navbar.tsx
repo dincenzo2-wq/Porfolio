@@ -78,7 +78,7 @@ export function Navbar({ profile, branding, onOpenContact }: NavbarProps) {
     };
   }, []);
 
-  // Strengthen the glass pill once the page leaves the top.
+  // Solidify the nav bar once the page leaves the top.
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 4);
     onScroll();
@@ -198,24 +198,21 @@ export function Navbar({ profile, branding, onOpenContact }: NavbarProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18, ease: APP_EASE }}
-            className="fixed inset-0 z-40 bg-black/70 backdrop-blur-[3px] lg:hidden"
+            className="fixed inset-0 z-40 bg-[var(--app-bg)]/70 backdrop-blur-[3px] lg:hidden"
           />
         )}
       </AnimatePresence>
 
-      <header
-        ref={headerRef}
-        className="fixed inset-x-0 top-0 z-50 px-3 pt-[calc(12px+var(--safe-top))] sm:px-6 sm:pt-[calc(20px+var(--safe-top))] lg:px-8"
-      >
+      <header ref={headerRef} className="fixed inset-x-0 top-0 z-50 pt-[var(--safe-top)]">
         <div
           data-scrolled={scrolled || mobileOpen ? 'true' : 'false'}
-          className="glass-nav relative mx-auto flex h-14 w-full items-center justify-between gap-2 rounded-full pl-2 pr-2 sm:h-[58px] lg:w-fit lg:max-w-[calc(100vw-32px)] lg:gap-3 lg:pl-2 lg:pr-2"
+          className="site-nav relative flex h-14 w-full items-center justify-between gap-2 px-4 sm:h-16 sm:px-6 lg:px-8"
         >
           <a
             href="#top"
             onClick={handleNavClick('#top')}
             aria-label={`${branding?.brandName?.trim() || profile?.shortMark?.trim() || 'Portfolio'} — về đầu trang`}
-            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full px-2 sm:min-h-10"
+            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2.5 rounded-md px-1 sm:min-h-10"
           >
             <BrandLogo
               branding={branding}
@@ -228,7 +225,7 @@ export function Navbar({ profile, branding, onOpenContact }: NavbarProps) {
             )}
           </a>
 
-          {/* Desktop navigation: hugs pill width (Superwhisper compact floating pill). */}
+          {/* Desktop navigation: plain text links on the solid bar. */}
           <nav aria-label="Điều hướng chính" className="hidden lg:block">
             <ul className="flex items-center gap-0.5">
               {SITE_NAV_ITEMS.map((item) => {
@@ -239,7 +236,7 @@ export function Navbar({ profile, branding, onOpenContact }: NavbarProps) {
                       href={item.href}
                       onClick={handleNavClick(item.href)}
                       aria-current={isActive ? 'location' : undefined}
-                      className={`type-small relative inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 font-medium transition-colors duration-150 ${
+                      className={`type-small relative inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-md px-3 font-medium transition-colors duration-150 ${
                         isActive
                           ? 'text-white'
                           : 'text-[var(--app-text-2)] hover:bg-white/[0.04] hover:text-white'
@@ -250,7 +247,7 @@ export function Navbar({ profile, branding, onOpenContact }: NavbarProps) {
                           layoutId="nav-active-pill"
                           aria-hidden="true"
                           transition={{ duration: 0.28, ease: APP_EASE }}
-                          className="pointer-events-none absolute inset-0 rounded-full bg-white/[0.08]"
+                          className="pointer-events-none absolute inset-x-3 bottom-1 h-px bg-[var(--app-accent)]"
                         />
                       )}
                       <span className="relative z-10">{item.label}</span>
@@ -286,7 +283,7 @@ export function Navbar({ profile, branding, onOpenContact }: NavbarProps) {
               aria-label={mobileOpen ? 'Đóng menu' : 'Mở menu'}
               aria-expanded={mobileOpen}
               aria-controls="mobile-menu"
-              className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/12 bg-white/[0.04] text-white transition-colors duration-150 hover:bg-white/10 lg:hidden"
+              className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-[var(--app-border-control)] text-white transition-colors duration-150 hover:bg-white/[0.06] lg:hidden"
             >
               {mobileOpen ? <X className="h-[18px] w-[18px]" /> : <Menu className="h-[18px] w-[18px]" />}
             </button>
@@ -306,7 +303,7 @@ export function Navbar({ profile, branding, onOpenContact }: NavbarProps) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -8, scale: 0.985 }}
               transition={{ duration: 0.2, ease: APP_EASE }}
-              className="fixed inset-x-3 top-[calc(76px+var(--safe-top))] z-50 max-h-[calc(100svh-96px-var(--safe-top)-var(--safe-bottom))] overflow-y-auto overscroll-contain rounded-[24px] border border-white/10 bg-[#0f0f10]/97 p-3 pb-[calc(12px+var(--safe-bottom))] shadow-[0_28px_70px_rgba(0,0,0,0.65)] backdrop-blur-xl sm:inset-x-6 sm:top-[calc(96px+var(--safe-top))] lg:hidden"
+              className="fixed inset-x-0 top-[calc(56px+var(--safe-top))] z-50 max-h-[calc(100svh-56px-var(--safe-top)-var(--safe-bottom))] overflow-y-auto overscroll-contain border-b border-[var(--app-border)] bg-[#141210] p-3 pb-[calc(12px+var(--safe-bottom))] sm:top-[calc(64px+var(--safe-top))] lg:hidden"
             >
               <nav aria-label="Điều hướng di động">
                 <ul className="space-y-1">
@@ -338,7 +335,7 @@ export function Navbar({ profile, branding, onOpenContact }: NavbarProps) {
                 </ul>
               </nav>
 
-              <div className="type-small mt-4 flex items-center gap-2 border-t border-white/10 px-2 pt-4 text-[var(--app-text-2)]">
+              <div className="type-small mt-4 flex items-center gap-2 border-t border-[var(--app-border)] px-2 pt-4 text-[var(--app-text-2)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--app-accent)]" />
                 <span>{availability}</span>
               </div>

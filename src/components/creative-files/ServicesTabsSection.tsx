@@ -1,7 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import type { AgencyServiceItem, ContactPrefill } from '../../types/portfolio';
 import { mapCategoryToInquiryType } from '../../utils/portfolioLogic';
-import { Reveal } from '../ui/reveal';
 
 interface ServicesTabsSectionProps {
   services: AgencyServiceItem[];
@@ -17,15 +16,15 @@ export function ServicesTabsSection({
   if (!services || services.length === 0) return null;
 
   return (
-    <section id="dich-vu" className="bg-black px-5 py-20 sm:px-8 sm:py-24 lg:py-28">
+    <section id="dich-vu" className="bg-[var(--app-bg)] px-5 py-20 sm:px-8 sm:py-24 lg:py-28">
       <div className="mx-auto w-full max-w-[1200px]">
-        <Reveal className="mb-12 max-w-[56ch] sm:mb-14">
+        <div className="mb-12 max-w-[56ch] sm:mb-14">
           <h2 className="type-section text-white">Dịch vụ</h2>
           <p className="type-body mt-3 text-[var(--app-text-2)]">
             {subtitle ||
               'Chỉ quay hiện trường, nhận source dựng từ xa hoặc trọn gói quay dựng'}
           </p>
-        </Reveal>
+        </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:gap-5">
           {services.map((service, index) => {
@@ -38,9 +37,9 @@ export function ServicesTabsSection({
             const stepNumber = service.index?.trim() || String(index + 1).padStart(2, '0');
 
             return (
-              <Reveal key={service.id} delay={index * 0.06} className="h-full">
+              <div key={service.id} className="h-full">
               <article
-                className="flex h-full flex-col rounded-[20px] border border-white/10 bg-[#0f0f10] p-6 transition-colors duration-200 hover:border-white/20 sm:p-7 lg:p-8"
+                className="flex h-full flex-col rounded-[12px] border border-[var(--app-border)] bg-[var(--app-surface)] p-6 transition-colors duration-200 hover:border-[var(--app-border-strong)] sm:p-7 lg:p-8"
               >
                 <div className="flex items-center justify-between gap-4">
                   <span className="type-meta tabular-nums font-semibold tracking-wider text-[var(--app-text-3)]">
@@ -62,7 +61,7 @@ export function ServicesTabsSection({
                 )}
 
                 {deliverables.length > 0 && (
-                  <ul className="mt-6 space-y-3 border-t border-white/10 pt-6">
+                  <ul className="mt-6 space-y-3 border-t border-[var(--app-border)] pt-6">
                     {deliverables.map((item, itemIndex) => (
                       <li
                         key={`${service.id}-${itemIndex}`}
@@ -80,7 +79,7 @@ export function ServicesTabsSection({
 
                 <div className="mt-auto pt-8">
                   {timeline && (
-                    <p className="type-small mb-4 border-t border-white/10 pt-4 text-[var(--app-text-3)]">
+                    <p className="type-small mb-4 border-t border-[var(--app-border)] pt-4 text-[var(--app-text-3)]">
                       {timeline}
                     </p>
                   )}
@@ -102,7 +101,7 @@ export function ServicesTabsSection({
                   </button>
                 </div>
               </article>
-              </Reveal>
+              </div>
             );
           })}
         </div>

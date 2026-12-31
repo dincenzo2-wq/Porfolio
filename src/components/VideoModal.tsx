@@ -140,7 +140,7 @@ export function VideoModal({
           aria-modal="true"
           aria-labelledby={titleId}
           onClick={onClose}
-          className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-black/80 px-3 pb-[calc(12px+var(--safe-bottom))] pt-[calc(12px+var(--safe-top))] backdrop-blur-md sm:items-center sm:p-6"
+          className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-[var(--app-bg)]/80 px-3 pb-[calc(12px+var(--safe-bottom))] pt-[calc(12px+var(--safe-top))] backdrop-blur-md sm:items-center sm:p-6"
         >
           <motion.div
             ref={dialogRef}
@@ -182,14 +182,14 @@ export function VideoModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Đóng video"
-                className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/50 text-white transition-colors duration-150 hover:border-white/30 hover:bg-white/10"
+                className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[var(--app-bg)]/50 text-white transition-colors duration-150 hover:border-white/30 hover:bg-white/10"
               >
                 <X className="h-[18px] w-[18px]" />
               </button>
             </div>
 
             <div
-              className={`relative overflow-hidden border border-white/10 bg-[var(--app-media)] ${
+              className={`relative overflow-hidden border border-[var(--app-border)] bg-[var(--app-media)] ${
                 isVertical ? 'aspect-[9/16] w-full rounded-[12px]' : 'aspect-video w-full rounded-[16px]'
               }`}
             >

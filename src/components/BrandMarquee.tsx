@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Reveal } from './ui/reveal';
 import { normalizePartnerLogos } from '../utils/partnerLogos';
 
 const FALLBACK_QUOTE =
-  'Khung hình rõ ý, nhịp dựng đúng cảm xúc và giao đúng hẹn';
+  'Máy quay chỉ là một nửa công việc. Nửa còn lại là ngồi dựng tới khi nhịp cắt khớp với cảm xúc của cảnh quay.';
 
 interface PartnerLogosBandProps {
   showBrandMarquee?: boolean;
@@ -13,12 +12,12 @@ interface PartnerLogosBandProps {
   showNames?: boolean;
 }
 
-interface ManifestoAuroraBandProps {
+interface ManifestoBandProps {
   manifestoQuote?: string;
   authorName?: string;
 }
 
-interface BrandMarqueeProps extends PartnerLogosBandProps, ManifestoAuroraBandProps {
+interface BrandMarqueeProps extends PartnerLogosBandProps, ManifestoBandProps {
   collaboratorsText?: string;
   brands?: string[];
 }
@@ -34,16 +33,16 @@ function formatAuthor(raw?: string): string {
     .replace(/(^|[\s-])(\p{L})/gu, (_, sep: string, ch: string) => sep + ch.toUpperCase());
 }
 
-/** White emphasis on the core promise inside the full-bleed aurora band. */
+/** Amber emphasis on the closing words of the working principle. */
 function renderQuote(quote: string): ReactNode {
-  const match = quote.match(/đúng hẹn/i) || quote.match(/đúng cảm xúc/i);
+  const match = quote.match(/cảm xúc của cảnh quay/i) || quote.match(/đúng hẹn/i);
   if (!match || match.index === undefined) return quote;
   const start = match.index;
   const end = start + match[0].length;
   return (
     <>
       <span className="text-[var(--app-text-2)]">{quote.slice(0, start)}</span>
-      <span className="font-semibold text-white">{quote.slice(start, end)}</span>
+      <span className="text-[var(--app-accent-bright)]">{quote.slice(start, end)}</span>
       <span className="text-[var(--app-text-2)]">{quote.slice(end)}</span>
     </>
   );
@@ -265,7 +264,7 @@ interface PartnerLogoMarkProps {
 
 /** Renders every partner logo inside a uniform 1:1 rounded-square badge so mixed
  *  sources (1:1 Facebook avatars, solid-background JPG boxes, transparent PNG wordmarks)
- *  share one visual weight and corner radius on the dark Midnight Aurora canvas. */
+ *  share one visual weight and corner radius on the warm black canvas. */
 export function PartnerLogoMark({
   url,
   name,
@@ -482,13 +481,13 @@ export function PartnerLogosBand({
   return (
     <section
       aria-label="Đối tác và thương hiệu đã hợp tác"
-      className="relative overflow-hidden bg-black px-5 py-16 sm:px-8 sm:py-20 lg:py-24"
+      className="relative overflow-hidden px-5 py-16 sm:px-8 sm:py-20 lg:py-24"
     >
       <div className="relative z-10 mx-auto w-full max-w-[1200px]">
-        <Reveal className="overflow-hidden rounded-[24px] bg-[#0f0f10]">
+        <div className="overflow-hidden rounded-[12px] border border-[var(--app-border)] bg-[var(--app-surface)]">
           {/* Asymmetric 3fr / 2fr header */}
           <div className="px-6 pt-7 sm:px-8 sm:pt-9 lg:px-10 lg:pt-10">
-            <div className="grid grid-cols-1 gap-4 border-b border-white/10 pb-6 sm:pb-7 lg:grid-cols-[3fr_2fr] lg:items-end lg:gap-8 lg:pb-8">
+            <div className="grid grid-cols-1 gap-4 border-b border-[var(--app-border)] pb-6 sm:pb-7 lg:grid-cols-[3fr_2fr] lg:items-end lg:gap-8 lg:pb-8">
           <h2 className="type-section text-balance text-white">
                 Thương hiệu &amp; studio đã hợp tác
               </h2>
@@ -513,32 +512,36 @@ export function PartnerLogosBand({
               {renderGroup('clone')}
             </div>
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );
 }
 
-/** Section 6 (between Projects and Services): full-bleed second aurora band ending in a hard cut to #000000. */
-export function ManifestoAuroraBand({ manifestoQuote, authorName }: ManifestoAuroraBandProps) {
+/** Working-principle band between Projects and Services. */
+export function ManifestoBand({ manifestoQuote, authorName }: ManifestoBandProps) {
   const quote = (manifestoQuote || '').trim() || FALLBACK_QUOTE;
 
   return (
     <section
       id="dinh-huong"
       aria-label="Định hướng làm việc"
-      className="aurora-band relative px-5 py-16 sm:px-8 sm:py-32 lg:py-36"
+      className="manifesto-band film-grain relative px-5 py-16 sm:px-8 sm:py-24 lg:py-28"
     >
-      <Reveal y={16} duration={0.55} className="mx-auto w-full max-w-[920px] text-center">
-        <figure>
-          <blockquote className="type-quote mx-auto max-w-[28ch] text-white">
-            “{renderQuote(quote)}”
+      <div className="relative z-10 mx-auto w-full max-w-[1200px]">
+        <p className="type-meta flex items-center gap-3 font-medium uppercase tracking-[0.14em] text-[var(--app-text-3)]">
+          <span aria-hidden="true" className="h-px w-8 bg-[var(--app-accent)]" />
+          Nguyên tắc làm việc
+        </p>
+        <figure className="mt-6">
+          <blockquote className="type-quote max-w-[24ch] text-white">
+            {renderQuote(quote)}
           </blockquote>
-          <figcaption className="type-small mt-8 font-medium text-[var(--app-text-2)]">
-            — {formatAuthor(authorName)}
+          <figcaption className="type-small mt-6 font-medium text-[var(--app-text-2)]">
+            — {formatAuthor(authorName)}, Vt production
           </figcaption>
         </figure>
-      </Reveal>
+      </div>
     </section>
   );
 }
@@ -552,7 +555,7 @@ export function BrandMarquee(props: BrandMarqueeProps) {
         brandLogoNames={props.brandLogoNames}
         showNames={props.showNames}
       />
-      <ManifestoAuroraBand
+      <ManifestoBand
         manifestoQuote={props.manifestoQuote}
         authorName={props.authorName}
       />

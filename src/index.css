@@ -1,15 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  /* dinco — Screening Room: pure black canvas, obsidian surfaces and quiet electric-blue function marks. */
-  --app-bg: #000000;
-  --app-surface: #0f0f10; /* obsidian card */
-  --app-raised: #1c1d1f; /* fields / raised controls */
-  --app-tint-navy: #030719;
-  --app-tint-ocean: #001b33;
-  --app-overlay: #0f0f10;
+  /* Vt production — warm screening-room black, amber practical-light accent.
+     Colours are sampled from the footage itself (street-lamp amber, warm
+     skin tones) instead of the default electric-blue-on-navy template. */
+  --app-bg: #0a0908;
+  --app-surface: #141210;
+  --app-raised: #1e1b18;
+  --app-tint-warm: #171008;
+  --app-overlay: #141210;
   --app-white: #ffffff;
-  --app-media: #0a0a0b;
+  --app-media: #0d0b0a;
 
   /* Device safe areas (notch, home indicator, landscape cutouts). Zero on desktop browsers. */
   --safe-top: env(safe-area-inset-top, 0px);
@@ -17,50 +18,50 @@
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
 
-  --app-border: rgba(255, 255, 255, 0.1);
-  --app-border-strong: rgba(255, 255, 255, 0.2);
-  --app-border-control: rgba(255, 255, 255, 0.16);
+  --app-border: rgba(232, 220, 200, 0.12);
+  --app-border-strong: rgba(232, 220, 200, 0.24);
+  --app-border-control: rgba(232, 220, 200, 0.18);
 
   --app-text: #ffffff;
-  --app-text-2: #b8babf;
-  --app-text-3: #888b91;
+  --app-text-2: #c9c2b8;
+  --app-text-3: #9a9286;
 
-  /* Electric blue is reserved for selection, focus and small functional marks. */
-  --app-accent: #0088ff;
-  --app-accent-hover: #2b9bff;
-  --app-accent-bright: #4da6ff;
-  --app-accent-soft: rgba(0, 136, 255, 0.12);
-  --app-accent-border: rgba(0, 136, 255, 0.34);
-  --app-lavender: #b855e7;
+  /* Amber is reserved for selection, focus and small functional marks.
+     #e8a33d on #0a0908 is ~8.4:1; black text on amber is ~8.9:1 (AA). */
+  --app-accent: #e8a33d;
+  --app-accent-hover: #f0b354;
+  --app-accent-bright: #f2b85c;
+  --app-accent-soft: rgba(232, 163, 61, 0.12);
+  --app-accent-border: rgba(232, 163, 61, 0.38);
 
-  /* Signature horizon: a restrained midnight blue field reserved for the hero. */
-  --app-aurora:
-    linear-gradient(180deg, #000000 0%, #030719 58%, #001b33 100%);
+  /* Hero horizon: warm black deepening to a faint amber floor, no aurora. */
+  --app-horizon:
+    linear-gradient(180deg, #0a0908 0%, #100c08 58%, #171008 100%);
 
   --app-success: #4ade80;
   --app-warning: #fbbf24;
   --app-danger: #ff8a8a;
 
-  /* Functional glass: only the floating nav pill and dark sheets */
-  --glass-nav-bg: rgba(15, 15, 16, 0.72);
-  --glass-nav-bg-scrolled: rgba(15, 15, 16, 0.9);
-  --glass-nav-border: rgba(255, 255, 255, 0.1);
-  --glass-blur: 18px;
+  /* Solid nav bar (no glass blur): warm black with a hairline underneath. */
+  --nav-bg: rgba(10, 9, 8, 0.94);
+  --nav-bg-scrolled: rgba(10, 9, 8, 0.98);
+  --nav-border: rgba(232, 220, 200, 0.12);
 
-  --font-display: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* Anton carries the poster/film-slate voice (full Vietnamese subset);
+     Inter stays for body and UI text. */
+  --font-display: 'Anton', 'Inter', system-ui, sans-serif;
   --font-ui: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'Inter', system-ui, sans-serif; /* no monospace in the public UI */
+  --font-mono: 'Inter', system-ui, sans-serif;
 
-  /* Public type roles: Inter throughout, with tighter tracking only on display roles. */
   --type-meta: 0.75rem; /* 12px */
   --type-small: 0.875rem; /* 14px */
   --type-body: 1rem; /* 16px */
   --type-lead: 1rem; /* 16px */
   --type-subtitle: 1.25rem; /* 20px */
   --type-title: 1.75rem; /* 28px */
-  --type-section: clamp(1.75rem, 4.4vw, 3rem); /* 28 → 48px */
-  --type-hero: clamp(2.75rem, 6.6vw, 4.25rem); /* 44 → 68px */
-  --type-quote: 1.75rem; /* 28px */
+  --type-section: clamp(2rem, 4.6vw, 3.25rem); /* 32 → 52px, Anton runs narrow */
+  --type-hero: clamp(3rem, 8.5vw, 7rem); /* matches HeroDossier H1 */
+  --type-quote: clamp(1.75rem, 3.6vw, 2.75rem);
 
   --ease-app: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 160ms;
@@ -121,7 +122,7 @@
   }
 
   ::selection {
-   background-color: rgba(0, 136, 255, 0.28);
+   background-color: rgba(232, 163, 61, 0.32);
     color: #ffffff;
   }
 
@@ -159,40 +160,41 @@
   }
 }
 
-/* Public typography roles — balanced tracking for Vietnamese diacritics. */
+/* Public typography roles. Anton needs air above stacked Vietnamese tone
+   marks, so display leading stays >= 1.02 and tracking stays near zero. */
 .type-hero {
   font-family: var(--font-display);
   font-size: var(--type-hero);
-  font-weight: 600;
-  line-height: 1.04;
-  letter-spacing: -0.035em;
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: 0.005em;
   text-wrap: balance;
 }
 
 .type-section {
   font-family: var(--font-display);
   font-size: var(--type-section);
-  font-weight: 600;
-  line-height: 1.06;
-  letter-spacing: -0.05em;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: 0.01em;
   text-wrap: balance;
 }
 
 .type-quote {
   font-family: var(--font-display);
   font-size: var(--type-quote);
-  font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: -0.025em;
+  font-weight: 400;
+  line-height: 1.18;
+  letter-spacing: 0.01em;
   text-wrap: balance;
 }
 
 .type-title {
   font-family: var(--font-display);
   font-size: var(--type-title);
-  font-weight: 600;
-  line-height: 1.16;
-  letter-spacing: -0.025em;
+  font-weight: 400;
+  line-height: 1.14;
+  letter-spacing: 0.01em;
   text-wrap: balance;
 }
 
@@ -240,10 +242,10 @@
   background-color: var(--app-bg);
   background-image: linear-gradient(
     180deg,
-    #030719 0%,
-    #000000 24%,
-    #000000 74%,
-    #020b18 100%
+    #100c08 0%,
+    #0a0908 24%,
+    #0a0908 78%,
+    #120d08 100%
   );
   background-repeat: no-repeat;
   background-size: 100% 100%;
@@ -259,62 +261,54 @@
   stroke-width: 1.75;
 }
 
-/* Signature aurora hero card: black → navy → indigo → lavender → pale pink */
-.aurora-card {
-  background-color: #000000;
-  background-image: var(--app-aurora);
+/* Hero horizon: warm black, no gradient aurora. */
+.hero-horizon {
+  background-color: var(--app-bg);
+  background-image: var(--app-horizon);
 }
 
-/* A quiet dark band separates the manifesto from the archive. */
-.aurora-band {
-  background-color: #000000;
-  background-image: linear-gradient(180deg, #000000 0%, #030719 52%, #000000 100%);
+/* Manifesto band: plain warm black separated by an amber hairline. */
+.manifesto-band {
+  background-color: var(--app-bg);
+  border-top: 1px solid var(--app-accent-border);
+  border-bottom: 1px solid var(--app-border);
+}
+
+/* Film grain: generated SVG noise, no image asset. Sits above backgrounds,
+   below content; never intercepts input. */
+.film-grain {
+  position: relative;
+}
+
+.film-grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* Neutral obsidian highlight for featured service content. */
 .featured-tier {
-  background-color: #111315;
-  border-color: rgba(255, 255, 255, 0.16);
+  background-color: #171310;
+  border-color: rgba(232, 220, 200, 0.18);
 }
 
-/* Outer framed dark shell fading cleanly into #000000 at bottom (Superwhisper feature shell) */
-.shell-open-bottom {
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 24px 24px 0 0;
-  background-image: linear-gradient(180deg, #0b0c10 0%, #050507 68%, #000000 100%);
-}
 
-/* Subtle dot-matrix texture fading radially into pure black */
-.dot-backdrop {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
-  background-size: 24px 24px;
-  -webkit-mask-image: radial-gradient(ellipse 68% 64% at 50% 50%, #000 15%, transparent 78%);
-  mask-image: radial-gradient(ellipse 68% 64% at 50% 50%, #000 15%, transparent 78%);
-}
 
-/* Floating nav pill: the only glass surface on the page */
-.glass-nav {
-  background-color: var(--glass-nav-bg);
-  border: 1px solid var(--glass-nav-border);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+/* Solid nav bar: warm black, hairline underneath, no glass blur. */
+.site-nav {
+  background-color: var(--nav-bg);
+  border-bottom: 1px solid var(--nav-border);
   transition:
     background-color var(--dur-base) ease,
     border-color var(--dur-base) ease;
 }
 
-.glass-nav[data-scrolled='true'] {
-  background-color: var(--glass-nav-bg-scrolled);
-  border-color: rgba(255, 255, 255, 0.16);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass-nav {
-    background-color: rgba(15, 15, 16, 0.97);
-  }
+.site-nav[data-scrolled='true'] {
+  background-color: var(--nav-bg-scrolled);
+  border-bottom-color: rgba(232, 220, 200, 0.2);
 }
 
 /* Entrance: crisp settle that never hides the LCP headline on first paint */
@@ -474,7 +468,7 @@
   display: block;
 }
 
-/* Filter pills: dark chip by default, electric blue marks the selected state. */
+/* Filter pills: dark chip by default, amber marks the selected state. */
 .chip-filter {
   display: inline-flex;
   align-items: center;
@@ -782,6 +776,11 @@
   }
 }
 
+.partner-rail:hover .partner-rail-track,
+.partner-rail:focus-within .partner-rail-track {
+  animation-play-state: paused !important;
+}
+
 @keyframes partner-rail-scroll {
   from {
     transform: translate3d(0, 0, 0);
@@ -920,26 +919,26 @@ select.field option {
 
 /* Plyr overrides — dark stage, electric-blue range/active states, white overlaid play control */
 :root {
-  --plyr-color-main: #0088ff;
+  --plyr-color-main: #e8a33d;
   --plyr-video-controls-background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.88));
   --plyr-video-control-color: #ffffff;
   --plyr-video-control-color-hover: #ffffff;
-  --plyr-video-control-background-hover: #0088ff;
-  --plyr-control-toggle-checked-color: #0088ff;
+  --plyr-video-control-background-hover: #e8a33d;
+  --plyr-control-toggle-checked-color: #e8a33d;
   --plyr-menu-color: #ffffff;
   --plyr-menu-background: rgba(15, 15, 16, 0.96);
   --plyr-menu-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-  --plyr-range-fill-background: #0088ff;
+  --plyr-range-fill-background: #e8a33d;
   --plyr-range-thumb-background: #ffffff;
   --plyr-range-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
   --plyr-control-radius: 9px;
 }
 
 .plyr {
-  --plyr-color-main: #0088ff;
+  --plyr-color-main: #e8a33d;
   --plyr-video-control-color: #ffffff;
   --plyr-video-control-color-hover: #ffffff;
-  --plyr-video-control-background-hover: #0088ff;
+  --plyr-video-control-background-hover: #e8a33d;
   font-family: var(--font-ui);
   width: 100% !important;
   height: 100% !important;
@@ -1111,9 +1110,9 @@ select.field option {
   --ink-navy: #ffffff;
   --ink-muted: #b8babf;
   --ink-subtle: #888b91;
-  --accent-cobalt: #0088ff;
-  --accent-cobalt-deep: #2b9bff;
-  --accent-washi: rgba(0, 136, 255, 0.14);
+  --accent-cobalt: #e8a33d;
+  --accent-cobalt-deep: #f0b354;
+  --accent-washi: rgba(232, 163, 61, 0.14);
   --border-ink: rgba(255, 255, 255, 0.24);
   --border-grid: rgba(255, 255, 255, 0.1);
   --accent-rec: #ff8a8a;
