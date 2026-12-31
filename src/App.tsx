@@ -17,8 +17,8 @@ import { BrandLogo } from './components/BrandLogo';
 import { COMPACT_LAYOUT_QUERY, useMediaQuery } from './hooks/useMediaQuery';
 
 // The admin CMS is a separate, heavy surface: keep it out of the public bundle.
-const AdminDashboard = lazy(() =>
-  import('./components/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
+const AdminGate = lazy(() =>
+  import('./components/admin/AdminGate').then((m) => ({ default: m.AdminGate }))
 );
 
 function PortfolioApp() {
@@ -60,7 +60,7 @@ function PortfolioApp() {
     return (
       <MotionConfig reducedMotion="user">
         <Suspense fallback={<div className="studio-ui min-h-screen bg-[var(--app-bg)]" />}>
-          <AdminDashboard onNavigateHome={() => navigate('/')} />
+          <AdminGate onNavigateHome={() => navigate('/')} />
         </Suspense>
       </MotionConfig>
     );
@@ -167,7 +167,6 @@ function PortfolioApp() {
             profile={content.profile}
             branding={content.branding}
             onOpenContact={() => openContact()}
-            onNavigateAdmin={() => navigate('/admin')}
           />
         </div>
 

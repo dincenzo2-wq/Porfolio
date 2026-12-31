@@ -4,7 +4,6 @@ import {
   Mail,
   MapPin,
   MessageCircle,
-  Settings,
 } from 'lucide-react';
 import type { SiteBrandingData, SiteProfileData } from '../types/portfolio';
 import { BrandLogo } from './BrandLogo';
@@ -13,7 +12,6 @@ interface FooterProps {
   profile: SiteProfileData;
   branding?: SiteBrandingData;
   onOpenContact: () => void;
-  onNavigateAdmin: () => void;
 }
 
 function isUsableValue(value?: string): boolean {
@@ -45,7 +43,7 @@ const FOOTER_LINKS = [
   { href: '#quy-trinh', label: 'Quy trình' },
 ];
 
-export function Footer({ profile, branding, onOpenContact, onNavigateAdmin }: FooterProps) {
+export function Footer({ profile, branding, onOpenContact }: FooterProps) {
   const fullName = formatPersonName((profile.fullName || 'Trần Quốc Vinh').trim());
   const brandLabel = branding?.brandName?.trim() || fullName;
   const availability = profile.availabilityText?.trim() || 'Đang nhận lịch quay dựng';
@@ -174,14 +172,6 @@ export function Footer({ profile, branding, onOpenContact, onNavigateAdmin }: Fo
           <span className="type-small text-[var(--app-text-3)]">
             © {new Date().getFullYear()} {fullName}
           </span>
-          <button
-            type="button"
-            onClick={onNavigateAdmin}
-            className="type-meta inline-flex min-h-11 cursor-pointer items-center gap-1.5 font-medium text-[var(--app-text-3)] underline-offset-4 transition-colors duration-150 hover:text-white hover:underline sm:min-h-8"
-          >
-            <Settings className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Quản trị</span>
-          </button>
         </div>
       </div>
     </footer>

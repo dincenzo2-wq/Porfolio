@@ -18,7 +18,9 @@ interface R2ObjectSummary {
   uploaded?: Date | string;
 }
 
-interface Env {
+import { requireAdmin, type AuthEnv } from '../../_shared/auth';
+
+interface Env extends AuthEnv {
   DB?: {
     prepare: (query: string) => {
       bind: (...args: any[]) => {
@@ -44,11 +46,11 @@ interface Env {
   };
 }
 
+// Same-origin admin tool only: no CORS allowance.
 const CORS_HEADERS = {
   'Content-Type': 'application/json',
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  'Cache-Control': 'no-store',
+  'X-Content-Type-Options': 'nosniff',
 };
 
 const GRACE_PERIOD_MS = 30 * 60 * 1000; // 30 minutes safety window
@@ -331,10 +333,12 @@ export async function onRequestOptions() {
 
 export async function onRequestGet(context: { request: Request; env: Env }) {
   try {
+    const auth = await requireAdmin(context.request, context.env);
+    if (!auth.ok) return auth.response;
     return await runCleanup(context.env, true);
   } catch (err: any) {
     return new Response(
-      JSON.stringify({ success: false, error: err?.message || 'Error scanning R2 bucket' }),
+      JSON.stringify({ success: false, error: 'Không quét được R2 bucket.' }),
       { status: 500, headers: CORS_HEADERS }
     );
   }
@@ -342,6 +346,8 @@ export async function onRequestGet(context: { request: Request; env: Env }) {
 
 export async function onRequestPost(context: { request: Request; env: Env }) {
   try {
+    const auth = await requireAdmin(context.request, context.env);
+    if (!auth.ok) return auth.response;
     let dryRun = false;
     try {
       const body = (await context.request.json()) as { dryRun?: boolean } | null;
@@ -352,7 +358,7 @@ export async function onRequestPost(context: { request: Request; env: Env }) {
     return await runCleanup(context.env, dryRun);
   } catch (err: any) {
     return new Response(
-      JSON.stringify({ success: false, error: err?.message || 'Error cleaning up R2 bucket' }),
+      JSON.stringify({ success: false, error: 'Không dọn được R2 bucket.' }),
       { status: 500, headers: CORS_HEADERS }
     );
   }
