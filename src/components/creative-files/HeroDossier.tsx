@@ -162,25 +162,27 @@ export function HeroDossier({ profile, stills = [], onOpenContact }: HeroDossier
           </Suspense>
         )}
 
-        {/* Scrim keeps the headline readable over any frame. */}
+        {/* Scrim keeps the centered headline readable over any frame:
+            a soft vignette concentrated behind the middle of the hero,
+            plus a light top/bottom falloff for the nav and scroll cue. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,5,6,0.42)_0%,rgba(5,5,6,0.08)_34%,rgba(5,5,6,0.18)_58%,rgba(5,5,6,0.78)_100%)]"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,5,6,0.45)_0%,rgba(5,5,6,0.05)_30%,rgba(5,5,6,0.05)_68%,rgba(5,5,6,0.72)_100%)]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_28%_72%,rgba(5,5,6,0.55),transparent_70%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_66%_52%_at_50%_50%,rgba(5,5,6,0.55)_0%,rgba(5,5,6,0.30)_58%,transparent_80%)]"
         />
 
-        {/* Copy overlay: real DOM text for SEO/screen readers; only the
-            interactive elements take pointer events so dragging the
-            gallery works everywhere else. */}
-        <div className="pointer-events-none relative z-10 mx-auto flex min-h-[100svh] w-full max-w-[1240px] flex-col justify-end px-5 pb-[calc(88px+var(--safe-bottom))] pt-[calc(120px+var(--safe-top))] sm:px-8 sm:pb-[calc(96px+var(--safe-bottom))]">
+        {/* Copy overlay, centered like the reference demo: real DOM text
+            for SEO/screen readers; only the interactive elements take
+            pointer events so dragging the gallery works everywhere else. */}
+        <div className="pointer-events-none relative z-10 mx-auto flex min-h-[100svh] w-full max-w-[1240px] flex-col items-center justify-center px-5 pb-[calc(104px+var(--safe-bottom))] pt-[calc(104px+var(--safe-top))] text-center sm:px-8">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: APP_EASE }}
-            className="max-w-[820px]"
+            className="flex max-w-[880px] flex-col items-center"
           >
             {(availability || location) && (
               <p className="type-small inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-full border border-white/25 bg-black/35 px-3.5 py-1.5 font-medium text-white/90 backdrop-blur-md">
@@ -199,7 +201,7 @@ export function HeroDossier({ profile, stills = [], onOpenContact }: HeroDossier
               </p>
             )}
 
-            <h1 className="type-hero mt-6 text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.45)]">
+            <h1 className="type-hero mt-6 text-center text-white [font-size:clamp(2.75rem,7.5vw,5.75rem)] [text-shadow:0_2px_24px_rgba(0,0,0,0.45)]">
               {nameParts.length > 1 ? (
                 <>
                   {nameParts.slice(0, -1).join(' ')}{' '}
@@ -211,18 +213,18 @@ export function HeroDossier({ profile, stills = [], onOpenContact }: HeroDossier
             </h1>
 
             {roles.length > 0 && (
-              <div className="mt-4 [&_*]:!text-white/85">
-                <HeroRoles roles={roles} align="start" />
+              <div className="mt-4 flex justify-center [&_*]:!text-white/85">
+                <HeroRoles roles={roles} align="center" />
               </div>
             )}
 
             {shortCopy && (
-              <p className="type-lead mt-3 max-w-[54ch] text-white/85 [text-shadow:0_1px_12px_rgba(0,0,0,0.5)]">
+              <p className="type-lead mx-auto mt-3 max-w-[54ch] text-center text-white/85 [text-shadow:0_1px_12px_rgba(0,0,0,0.5)]">
                 {shortCopy}.
               </p>
             )}
 
-            <div className="pointer-events-auto mt-7 flex flex-wrap items-center gap-3">
+            <div className="pointer-events-auto mt-7 flex flex-wrap items-center justify-center gap-3">
               <a
                 href="#du-an"
                 onClick={handleViewProjects}
@@ -247,7 +249,7 @@ export function HeroDossier({ profile, stills = [], onOpenContact }: HeroDossier
 
         {/* Scroll cue + interaction hint */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10">
-          <div className="mx-auto flex w-full max-w-[1240px] items-end justify-start gap-8 gap-4 px-5 pb-[calc(20px+var(--safe-bottom))] sm:px-8">
+          <div className="relative mx-auto flex w-full max-w-[1240px] items-end justify-center px-5 pb-[calc(20px+var(--safe-bottom))] sm:px-8">
             <a
               href="#ho-so"
               onClick={handleScrollDown}
@@ -260,7 +262,7 @@ export function HeroDossier({ profile, stills = [], onOpenContact }: HeroDossier
               <span>Cuộn xuống</span>
             </a>
             {showGallery && (
-              <p className="type-meta hidden items-center font-medium text-white/60 lg:inline-flex" aria-hidden="true">
+              <p className="type-meta absolute bottom-[calc(20px+var(--safe-bottom))] left-8 hidden min-h-11 items-center font-medium text-white/60 lg:inline-flex" aria-hidden="true">
                 Kéo ngang hoặc lăn chuột để xem khung hình
               </p>
             )}
