@@ -572,6 +572,22 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
         body: JSON.stringify(payloadToSave),
       });
 
+      if (res.status === 401 || res.status === 503) {
+        // Session expired or admin secrets not configured: do NOT pretend the
+        // save succeeded. AdminGate's fetch watcher returns to the login
+        // screen on 401; the draft remains in localStorage.
+        const data = (await res.json().catch(() => null)) as { error?: string } | null;
+        setSaveStatus('error');
+        setErrorMessage(
+          data?.error ||
+            (res.status === 401
+              ? 'Phiên đăng nhập đã hết hạn, chưa lưu được lên máy chủ.'
+              : 'Admin chưa được cấu hình secret trên máy chủ, chưa lưu được.')
+        );
+        setIsSaving(false);
+        return false;
+      }
+
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}: ${res.statusText}`);
       }

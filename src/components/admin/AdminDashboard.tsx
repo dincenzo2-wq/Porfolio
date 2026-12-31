@@ -12,6 +12,7 @@ import {
   Palette,
   Menu,
   X,
+  LogOut,
   Database,
   ChevronRight,
 } from 'lucide-react';
@@ -24,13 +25,14 @@ import { BrandingTab } from './BrandingTab';
 
 interface AdminDashboardProps {
   onNavigateHome: () => void;
+  onLogout?: () => void;
 }
 
 type TabType = 'general' | 'projects' | 'stills-gear' | 'branding';
 
 const APP_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-export function AdminDashboard({ onNavigateHome }: AdminDashboardProps) {
+export function AdminDashboard({ onNavigateHome, onLogout }: AdminDashboardProps) {
   const [activeTab, setActiveTab] = useState<TabType>('general');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [showToast, setShowToast] = useState(false);
@@ -279,6 +281,15 @@ export function AdminDashboard({ onNavigateHome }: AdminDashboardProps) {
             </div>
           </div>
         </div>
+
+        {onLogout && (
+          <button type="button" onClick={onLogout} className="admin-home-link">
+            <span className="inline-flex items-center gap-2">
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              <span>Đăng xuất</span>
+            </span>
+          </button>
+        )}
 
         <button type="button" onClick={onNavigateHome} className="admin-home-link">
           <span className="inline-flex items-center gap-2">

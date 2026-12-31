@@ -23,6 +23,27 @@ function inferContentType(key: string): string {
   return 'application/octet-stream';
 }
 
+
+/**
+ * Hardening headers for served media. `nosniff` stops browsers from
+ * re-interpreting an upload as HTML; SVG (and anything unrecognised) is
+ * additionally sandboxed so a legacy upload can never run script in this
+ * origin when opened directly.
+ */
+function applyMediaSecurityHeaders(headers: Headers, key: string): void {
+  headers.set('X-Content-Type-Options', 'nosniff');
+  const contentType = (headers.get('content-type') || '').toLowerCase();
+  if (
+    key.toLowerCase().endsWith('.svg') ||
+    contentType.includes('svg') ||
+    contentType.includes('octet-stream') ||
+    contentType.includes('text/html')
+  ) {
+    headers.set('Content-Security-Policy', "default-src 'none'; sandbox");
+    headers.set('Content-Disposition', 'inline');
+  }
+}
+
 function extractKey(rawPath?: string[] | string): string {
   const joined = Array.isArray(rawPath) ? rawPath.join('/') : (rawPath || '');
   try {
@@ -80,6 +101,7 @@ export async function onRequestHead(context: {
     headers.set('Cache-Control', 'public, max-age=31536000, immutable');
     headers.set('Access-Control-Allow-Origin', '*');
     headers.set('Accept-Ranges', 'bytes');
+    applyMediaSecurityHeaders(headers, key);
 
     return new Response(null, { status: 200, headers });
   } catch {
@@ -139,6 +161,7 @@ export async function onRequestGet(context: {
     headers.set('Cache-Control', 'public, max-age=31536000, immutable');
     headers.set('Access-Control-Allow-Origin', '*');
     headers.set('Accept-Ranges', 'bytes');
+    applyMediaSecurityHeaders(headers, key);
 
     const isPartialRange = Boolean(rangeHeader && object.range);
     if (isPartialRange && object.range) {
@@ -153,7 +176,7 @@ export async function onRequestGet(context: {
       headers,
     });
   } catch (err: any) {
-    return new Response('Error retrieving from R2: ' + (err?.message || 'unknown'), {
+    return new Response('Error retrieving from R2', {
       status: 500,
     });
   }
