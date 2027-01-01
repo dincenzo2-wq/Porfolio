@@ -26,9 +26,9 @@ export const ARTIST_PROFILE = {
   location: 'TP. Hồ Chí Minh',
   portraitUrl: directorPortrait,
   positioning:
-    'Quay sự kiện, studio cưới và video thương hiệu ở TP.HCM. Cũng nhận source dựng từ xa cho agency và creator.',
+    'Quay phim cưới và video thương hiệu tại TP.HCM; dựng hậu kỳ, motion graphics cho agency và brand.',
   bioDetail:
-    'Mình quay bằng Sony ZV-E1 với gimbal DJI RS 3 — bộ máy gọn để luồn được trong tiệc cưới và sân khấu chật mà không làm phiền khách. Dựng thì ngồi với DaVinci Resolve và Premiere, cắt theo nhịp nhạc trước rồi mới tới màu. Quay trực tiếp tại TP.HCM, hoặc bạn gửi source, mình dựng từ xa và gửi bản nháp để duyệt mạch trước khi chốt.',
+    'Làm theo brief: nhận yêu cầu, gửi bản dựng nháp để bạn góp ý, rồi mới hoàn thiện bản chốt. Một dự án có thể bàn giao cả bản ngang 16:9 và bản dọc 9:16.',
   email: 'dincenzo2@gmail.com',
   phone: '',
   zalo: '',
