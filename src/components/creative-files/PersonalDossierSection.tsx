@@ -1,11 +1,13 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowUpRight, Clapperboard, MapPin } from 'lucide-react';
 import type {
   EducationItem,
   ExperienceItem,
   GearSpecSheetData,
+  PortfolioProject,
   SiteProfileData,
   SoftwareToolType,
+  StillsItem,
 } from '../../types/portfolio';
 import { formatRoleSentence, normalizeRoleList } from '../../utils/portfolioLogic';
 import { parseToolEntry, renderSoftwareIcon } from '../../utils/softwareIcons';
@@ -17,6 +19,8 @@ interface PersonalDossierSectionProps {
   education: EducationItem[];
   gear: GearSpecSheetData;
   tools?: SoftwareToolType[];
+  stills?: StillsItem[];
+  projects?: PortfolioProject[];
   onOpenContact?: () => void;
 }
 
@@ -49,18 +53,54 @@ function startYear(period?: string): number {
   return match ? Number(match[0]) : 0;
 }
 
+interface ChapterImage {
+  src: string;
+  alt: string;
+}
+
 function Chapter({
   index,
   label,
+  active,
+  image,
+  imageNote,
+  registerRef,
   children,
 }: {
   index: string;
   label: string;
+  active: boolean;
+  image?: ChapterImage;
+  imageNote?: ReactNode;
+  registerRef: (el: HTMLElement | null) => void;
   children: ReactNode;
 }) {
   return (
     <Reveal>
-      <section aria-label={label}>
+      <section
+        ref={registerRef}
+        aria-label={label}
+        data-profile-chapter={label}
+        className={`transition-opacity duration-500 motion-reduce:transition-none ${
+          active ? 'lg:opacity-100' : 'lg:opacity-60'
+        }`}
+      >
+        {/* Mobile: each chapter carries its own frame, no sticky panel
+            competing with the reading column. */}
+        {image?.src && (
+          <div className="relative mb-7 aspect-[16/10] w-full overflow-hidden rounded-[22px] bg-[#efede8] lg:hidden">
+            <img
+              src={image.src}
+              alt={image.alt}
+              loading="lazy"
+              decoding="async"
+              className={`h-full w-full object-cover ${
+                label === 'Giới thiệu' ? 'object-[50%_16%]' : ''
+              }`}
+            />
+            {imageNote}
+          </div>
+        )}
         <div className="flex items-center gap-4">
           <span className="type-meta tabular-nums font-medium text-[var(--app-text-3)]">
             {index}
@@ -82,6 +122,8 @@ export function PersonalDossierSection({
   education,
   gear,
   tools,
+  stills = [],
+  projects = [],
   onOpenContact,
 }: PersonalDossierSectionProps) {
   // Existing profile copy: these skill groups already lived in the profile
@@ -198,34 +240,136 @@ export function PersonalDossierSection({
       ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  // Sticky scroll reveal (inspired by the pattern on 21st.dev, written
+  // from scratch): the pinned frame on the left crossfades to each
+  // chapter's own real CMS image as that chapter reaches the reading
+  // zone. Career journey and education stay separate chapters with
+  // separate frames.
+  const stillFrames = Array.from(
+    new Map(
+      stills
+        .filter((still) => still?.src?.trim() && still.src.trim() !== profile.portraitUrl)
+        .map((still) => [still.src.trim(), still])
+    ).values()
+  );
+  const frameAt = (i: number, label: string): ChapterImage | undefined => {
+    const still = stillFrames[i] || stillFrames[stillFrames.length - 1];
+    return still ? { src: still.src.trim(), alt: `Khung hình dự án — ${label}` } : undefined;
+  };
+  const behindTheScene = projects.find(
+    (project) => /behind/i.test(project.title || '') && project.coverImage?.trim()
+  );
+  const chapterImages: Record<string, ChapterImage | undefined> = {
+    intro: profile.portraitUrl
+      ? { src: profile.portraitUrl, alt: displayName }
+      : frameAt(0, 'Giới thiệu'),
+    experience: frameAt(0, 'Kinh nghiệm'),
+    journey: frameAt(2, 'Hành trình nghề nghiệp') || frameAt(1, 'Hành trình nghề nghiệp'),
+    education: profile.heroPosterUrl?.trim()
+      ? { src: profile.heroPosterUrl.trim(), alt: 'Khung hình dự án — Học vấn' }
+      : frameAt(3, 'Học vấn'),
+    skills: frameAt(4, 'Kỹ năng') || frameAt(1, 'Kỹ năng'),
+    gear: behindTheScene
+      ? { src: behindTheScene.coverImage.trim(), alt: 'Hậu trường quay dựng' }
+      : frameAt(5, 'Thiết bị & phần mềm') || frameAt(6, 'Thiết bị & phần mềm'),
+  };
+
+  const chapterMeta: { key: string; label: string }[] = [
+    { key: 'intro', label: 'Giới thiệu' },
+    ...(experience.length > 0 ? [{ key: 'experience', label: 'Kinh nghiệm' }] : []),
+    ...(careerJourney.length > 0
+      ? [{ key: 'journey', label: 'Hành trình nghề nghiệp' }]
+      : []),
+    ...(educationItems.length > 0 ? [{ key: 'education', label: 'Học vấn' }] : []),
+    { key: 'skills', label: 'Kỹ năng' },
+    ...(gearGroups.length > 0 || normalizedTools.length > 0
+      ? [{ key: 'gear', label: 'Thiết bị & phần mềm' }]
+      : []),
+  ];
+  const chapterOrder = new Map(chapterMeta.map((chapter, i) => [chapter.key, i]));
+
+  const [activeChapter, setActiveChapter] = useState(0);
+  const chapterRefs = useRef<(HTMLElement | null)[]>([]);
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const readingLine = window.innerHeight * 0.45;
+      let next = 0;
+      chapterRefs.current.forEach((el, i) => {
+        if (el && el.getBoundingClientRect().top <= readingLine) next = i;
+      });
+      setActiveChapter((prev) => (prev === next ? prev : next));
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [chapterMeta.length]);
+
+  const activeMeta = chapterMeta[activeChapter] || chapterMeta[0];
+  const chapterProps = (key: string) => {
+    const order = chapterOrder.get(key) ?? 0;
+    return {
+      active: order === activeChapter,
+      image: chapterImages[key],
+      registerRef: (el: HTMLElement | null) => {
+        chapterRefs.current[order] = el;
+      },
+    };
+  };
+
   let chapterIndex = 0;
   const nextChapter = () => String(++chapterIndex).padStart(2, '0');
 
   return (
     <section id="ho-so" className="px-5 py-20 sm:px-8 sm:py-24 lg:py-32">
       <div className="mx-auto grid w-full max-w-[1240px] grid-cols-1 items-start gap-12 lg:grid-cols-[minmax(0,42fr)_minmax(0,58fr)] lg:gap-16 xl:gap-20">
-        {/* Sticky editorial portrait. It stays in view while the chapters
-            on the right carry the complete profile story. */}
-        <div className="min-w-0 lg:sticky lg:top-28">
+        {/* Sticky scroll-reveal frame (desktop): crossfades to the
+            active chapter's real CMS image while chapters scroll by.
+            On mobile each chapter carries its own frame instead. */}
+        <div className="hidden min-w-0 lg:sticky lg:top-28 lg:block">
           <Reveal>
             <figure>
               <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[28px] bg-[#efede8]">
-                {profile.portraitUrl ? (
-                  <img
-                    src={profile.portraitUrl}
-                    alt={displayName}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-cover object-[42%_18%]"
-                  />
-                ) : (
+                {chapterMeta.map((chapter, i) => {
+                  const image = chapterImages[chapter.key];
+                  if (!image?.src) return null;
+                  const isActive = i === activeChapter;
+                  return (
+                    <img
+                      key={chapter.key}
+                      src={image.src}
+                      alt={isActive ? image.alt : ''}
+                      aria-hidden={!isActive}
+                      loading={i === 0 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      data-chapter-frame={chapter.key}
+                      className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-[650ms] ease-out motion-reduce:transition-none ${
+                        chapter.key === 'intro' ? 'object-[42%_18%]' : ''
+                      } ${isActive ? 'scale-100 opacity-100' : 'scale-[1.04] opacity-0'}`}
+                    />
+                  );
+                })}
+                {!chapterImages.intro?.src && (
                   <div className="type-title flex h-full w-full items-center justify-center text-[var(--app-text-3)]">
                     QV
                   </div>
                 )}
 
                 {(availability || locationLabel || mainGear) && (
-                  <figcaption className="absolute bottom-4 left-4 max-w-[calc(100%-2rem)] rounded-2xl border border-white/50 bg-white/88 px-4 py-3 shadow-[0_16px_40px_rgba(17,17,17,0.14)] backdrop-blur-md sm:bottom-5 sm:left-5">
+                  <figcaption
+                    className={`absolute bottom-5 left-5 max-w-[calc(100%-2.5rem)] rounded-2xl border border-white/50 bg-white/88 px-4 py-3 shadow-[0_16px_40px_rgba(17,17,17,0.14)] backdrop-blur-md transition-opacity duration-500 motion-reduce:transition-none ${
+                      activeMeta?.key === 'intro' ? 'opacity-100' : 'pointer-events-none opacity-0'
+                    }`}
+                  >
                     {availability && (
                       <span className="type-small flex items-center gap-2 font-medium text-[#111111]">
                         <span
@@ -244,7 +388,25 @@ export function PersonalDossierSection({
                 )}
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+              {/* Quiet chapter indicator: where the reader currently is. */}
+              <div className="mt-5" aria-hidden="true">
+                <div className="flex gap-1.5">
+                  {chapterMeta.map((chapter, i) => (
+                    <span
+                      key={chapter.key}
+                      className={`h-[3px] flex-1 rounded-full transition-colors duration-500 motion-reduce:transition-none ${
+                        i <= activeChapter ? 'bg-[#111111]' : 'bg-[#ddd8cf]'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <p className="type-meta tabular-nums mt-3 text-[var(--app-text-3)]">
+                  {String(activeChapter + 1).padStart(2, '0')} /{' '}
+                  {String(chapterMeta.length).padStart(2, '0')} — {activeMeta?.label}
+                </p>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
                 <p className="type-small font-medium text-[#111111]">{displayName}</p>
                 <p className="type-meta text-[var(--app-text-3)]">{rolesText}</p>
               </div>
@@ -275,7 +437,28 @@ export function PersonalDossierSection({
 
         {/* Right column: every existing profile chapter, in reading order. */}
         <div className="min-w-0 space-y-16 sm:space-y-20">
-          <Chapter index={nextChapter()} label="Giới thiệu">
+          <Chapter
+            index={nextChapter()}
+            label="Giới thiệu"
+            {...chapterProps('intro')}
+            imageNote={
+              availability || locationLabel || mainGear ? (
+                <span className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] rounded-2xl border border-white/50 bg-white/88 px-3.5 py-2.5 shadow-[0_16px_40px_rgba(17,17,17,0.14)] backdrop-blur-md">
+                  {availability && (
+                    <span className="type-small flex items-center gap-2 font-medium text-[#111111]">
+                      <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-[#22c55e]" />
+                      {availability}
+                    </span>
+                  )}
+                  {(locationLabel || mainGear) && (
+                    <span className="type-meta mt-0.5 block text-[var(--app-text-2)]">
+                      {[locationLabel, mainGear].filter(Boolean).join(' · ')}
+                    </span>
+                  )}
+                </span>
+              ) : undefined
+            }
+          >
             <p className="type-small font-medium text-[var(--app-text-2)]">
               {rolesText}
               {locationLabel ? ` · ${locationLabel}` : ''}
@@ -343,7 +526,7 @@ export function PersonalDossierSection({
           </Chapter>
 
           {experience.length > 0 && (
-            <Chapter index={nextChapter()} label="Kinh nghiệm">
+            <Chapter index={nextChapter()} label="Kinh nghiệm" {...chapterProps('experience')}>
               <ol>
                 {experience.map((item) => (
                   <li
@@ -373,7 +556,7 @@ export function PersonalDossierSection({
           )}
 
           {careerJourney.length > 0 && (
-            <Chapter index={nextChapter()} label="Hành trình nghề nghiệp">
+            <Chapter index={nextChapter()} label="Hành trình nghề nghiệp" {...chapterProps('journey')}>
               <ol className="relative ml-1 border-l border-[var(--app-border-strong)] pl-7 sm:ml-2 sm:pl-9">
                 {careerJourney.map((item, index) => (
                   <li key={item.id} className="relative pb-8 last:pb-0">
@@ -403,7 +586,7 @@ export function PersonalDossierSection({
           )}
 
           {educationItems.length > 0 && (
-            <Chapter index={nextChapter()} label="Học vấn">
+            <Chapter index={nextChapter()} label="Học vấn" {...chapterProps('education')}>
               <ol>
                 {educationItems.map((item) => (
                   <li
@@ -434,7 +617,7 @@ export function PersonalDossierSection({
             </Chapter>
           )}
 
-          <Chapter index={nextChapter()} label="Kỹ năng">
+          <Chapter index={nextChapter()} label="Kỹ năng" {...chapterProps('skills')}>
             <div>
               {coreSkillGroups.map((group) => (
                 <div
@@ -462,7 +645,7 @@ export function PersonalDossierSection({
           </Chapter>
 
           {(gearGroups.length > 0 || normalizedTools.length > 0) && (
-            <Chapter index={nextChapter()} label="Thiết bị & phần mềm">
+            <Chapter index={nextChapter()} label="Thiết bị & phần mềm" {...chapterProps('gear')}>
               {gearGroups.length > 0 && (
                 <dl>
                   {gearGroups.map((group) => (
@@ -515,6 +698,27 @@ export function PersonalDossierSection({
                 </div>
               )}
             </Chapter>
+          )}
+
+          {contactLinks.length > 0 && (
+            <nav
+              aria-label="Liên hệ nhanh"
+              className="flex flex-wrap gap-x-5 border-t border-[var(--app-border)] lg:hidden"
+            >
+              {contactLinks.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  {...(link.external
+                    ? { target: '_blank', rel: 'noreferrer' }
+                    : {})}
+                  className="type-small inline-flex min-h-11 items-center gap-1 font-medium text-[var(--app-text-2)] transition-colors hover:text-[#111111]"
+                >
+                  {link.label}
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              ))}
+            </nav>
           )}
         </div>
       </div>

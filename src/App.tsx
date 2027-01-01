@@ -131,6 +131,8 @@ function PortfolioApp() {
               education={content.education}
               gear={content.gear}
               tools={content.tools}
+              stills={content.stills}
+              projects={content.projects}
               onOpenContact={() => openContact()}
             />
 
