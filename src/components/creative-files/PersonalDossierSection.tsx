@@ -53,11 +53,12 @@ function startYear(period?: string): number {
 }
 
 /**
- * Bento Editorial profile: portrait + statement on the first row, a slim
- * horizontal career-journey strip under it, then experience / education,
- * skills / gear tiles. Career journey and education are separate CMS
- * collections and separate tiles — never merged. No glass, no gradients
- * on tiles, no icon-in-colored-box, no glow.
+ * Bento Editorial profile: portrait + statement on the first row, then
+ * experience (which IS the career journey — one merged timeline tile,
+ * not two copies of the same milestones), education, skills / gear
+ * tiles. Education stays its own tile, never merged into the career
+ * timeline. No glass, no gradients on tiles, no icon-in-colored-box,
+ * no glow.
  */
 const tileClassName =
   'flex min-w-0 flex-col rounded-[22px] border border-black/[0.09] bg-[var(--app-surface)] p-[21px] shadow-[0_1px_2px_rgba(17,17,17,0.04),0_12px_32px_rgba(17,17,17,0.035)] lg:rounded-[24px] lg:p-8';
@@ -147,18 +148,13 @@ export function PersonalDossierSection({
   const displayName = formatDisplayName(profile.fullName || '');
   const nameParts = displayName.split(/\s+/).filter(Boolean);
 
-  // Career journey and education are separate CMS collections and separate
-  // tiles — never merge them into one timeline.
-  const careerJourney = experience
-    .map((item) => ({
-      id: `experience-${item.id}`,
-      period: item.period,
-      title: item.role,
-      subtitle: item.companyOrClients,
-      sortYear: startYear(item.period),
-    }))
-    .filter((item) => item.title?.trim() || item.period?.trim())
-    .sort((a, b) => a.sortYear - b.sortYear);
+  // Experience and career journey are the same milestones, so they are
+  // one merged timeline tile (newest first). Education is a separate CMS
+  // collection and stays its own tile — never merged into this timeline.
+  const experienceItems = experience
+    .filter((item) => item.role?.trim() || item.period?.trim())
+    .slice()
+    .sort((a, b) => startYear(b.period) - startYear(a.period));
 
   const educationItems = education
     .filter((item) => item.degree?.trim() || item.period?.trim())
@@ -317,70 +313,36 @@ export function PersonalDossierSection({
               </div>
             </section>
 
-            {/* Career journey — slim horizontal strip, oldest to newest,
-                its own tile separate from education. */}
-            {careerJourney.length > 0 && (
-              <section
-                aria-label="Hành trình nghề nghiệp"
-                className={`${tileClassName} md:col-span-2 lg:col-span-12 lg:px-8 lg:py-6`}
+            {/* Experience & career journey — one merged vertical
+                timeline; the same three milestones, told once. */}
+            {experienceItems.length > 0 && (
+              <Tile
+                label="Kinh nghiệm & hành trình nghề nghiệp"
+                className="md:col-span-2 lg:col-span-7"
               >
-                <div className="grid gap-5 lg:grid-cols-12 lg:gap-8">
-                  <div className="lg:col-span-3">
-                    <TileLabel>Hành trình nghề nghiệp</TileLabel>
-                    <p className="mt-3 max-w-[30ch] text-[15px] font-medium leading-snug text-[var(--app-text-2)]">
-                      Từ quay dựng ở phòng khám tới quay dựng phim cưới cho studio cưới.
-                    </p>
-                  </div>
-                  <ol className="relative grid gap-4 self-center sm:grid-cols-3 sm:gap-6 lg:col-span-9">
-                    <span
-                      aria-hidden="true"
-                      className="absolute bottom-1 left-[5px] top-1 w-px bg-[var(--app-border-strong)] sm:hidden"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="absolute left-0 right-[calc(33.333%-16px)] top-[5px] hidden h-px bg-[var(--app-border-strong)] sm:block"
-                    />
-                    {careerJourney.map((item, index) => (
-                      <li key={item.id} className="relative pl-6 sm:pl-0 sm:pt-6">
-                        <span
-                          aria-hidden="true"
-                          className={`absolute left-0 top-[5px] h-2.5 w-2.5 rounded-full ring-4 ring-white sm:top-0 ${
-                            index === careerJourney.length - 1
-                              ? 'bg-[#111111]'
-                              : 'bg-[#c9c4bb]'
-                          }`}
-                        />
-                        <div className="type-meta tabular-nums font-medium text-[var(--app-text-3)]">
-                          {item.period}
-                        </div>
-                        <h4 className="mt-1 text-[15.5px] font-semibold leading-snug text-[#111111]">
-                          {item.title}
-                        </h4>
-                        {item.subtitle?.trim() && (
-                          <p className="mt-0.5 text-[13.5px] leading-snug text-[var(--app-text-2)]">
-                            {item.subtitle}
-                          </p>
-                        )}
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              </section>
-            )}
-
-            {/* Experience */}
-            {experience.length > 0 && (
-              <Tile label="Kinh nghiệm" className="lg:col-span-7">
-                <ol className="flex flex-1 flex-col justify-between gap-5">
-                  {experience.map((item) => (
+                <p className="-mt-1 mb-6 max-w-[44ch] text-[15px] font-medium leading-snug text-[var(--app-text-2)]">
+                  Từ quay dựng ở phòng khám tới quay dựng phim cưới cho studio cưới.
+                </p>
+                <ol className="relative flex flex-1 flex-col justify-between gap-6">
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-2 left-[5px] top-2 w-px bg-[var(--app-border-strong)]"
+                  />
+                  {experienceItems.map((item, index) => (
                     <li
                       key={item.id}
-                      className="grid gap-1 border-b border-[var(--app-border)] pb-5 last:border-b-0 last:pb-0 lg:grid-cols-[84px_minmax(0,1fr)] lg:gap-4"
+                      className="relative grid grid-cols-[20px_minmax(0,1fr)] gap-x-3 lg:grid-cols-[20px_84px_minmax(0,1fr)] lg:gap-x-4"
                     >
-                      <div className="type-meta tabular-nums font-medium text-[var(--app-text-3)] lg:pt-1.5">
+                      <span
+                        aria-hidden="true"
+                        className={`relative z-10 mt-[5px] h-2.5 w-2.5 justify-self-start rounded-full ring-4 ring-white ${
+                          index === 0 ? 'bg-[#111111]' : 'bg-[#c9c4bb]'
+                        }`}
+                      />
+                      <div className="type-meta tabular-nums font-medium text-[var(--app-text-3)] lg:pt-[3px]">
                         {item.period}
                       </div>
-                      <div className="min-w-0">
+                      <div className="col-start-2 min-w-0 lg:col-start-3">
                         <h4 className="text-[17px] font-semibold leading-snug text-[#111111]">
                           {item.role}
                           {item.companyOrClients?.trim() && (
@@ -403,7 +365,7 @@ export function PersonalDossierSection({
 
             {/* Education — separate tile, never merged with the journey. */}
             {educationItems.length > 0 && (
-              <Tile label="Học vấn" className="lg:col-span-5">
+              <Tile label="Học vấn" className="md:col-span-2 lg:col-span-5">
                 <ol className="flex flex-1 flex-col justify-between gap-6">
                   {educationItems.map((item) => (
                     <li
