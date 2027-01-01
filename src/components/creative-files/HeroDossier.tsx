@@ -137,7 +137,7 @@ export function HeroDossier({ profile, stills = [] }: HeroDossierProps) {
       aria-hidden="true"
       loading="eager"
       decoding="async"
-      className="h-full w-full scale-[1.02] object-cover brightness-[0.5] saturate-[0.8]"
+      className="h-full w-full scale-[1.02] object-cover"
     />
   ) : null;
 
@@ -166,16 +166,18 @@ export function HeroDossier({ profile, stills = [] }: HeroDossierProps) {
           </Suspense>
         )}
 
-        {/* Scrim keeps the centered headline readable over any frame:
-            a soft vignette concentrated behind the middle of the hero,
-            plus a light top/bottom falloff for the nav. */}
+        {/* The cover photo itself stays untouched (no dimming filter):
+            only a soft vignette concentrated behind the centered copy
+            keeps the headline readable, plus a whisper of top/bottom
+            falloff for the nav and the section transition. Outside the
+            middle the cover shows at full brightness and colour. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,5,6,0.45)_0%,rgba(5,5,6,0.05)_30%,rgba(5,5,6,0.05)_68%,rgba(5,5,6,0.72)_100%)]"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,5,6,0.28)_0%,transparent_18%,transparent_82%,rgba(5,5,6,0.42)_100%)]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_58%_46%_at_50%_47%,rgba(5,5,6,0.72)_0%,rgba(5,5,6,0.48)_52%,transparent_78%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_74%_60%_at_50%_47%,rgba(5,5,6,0.58)_0%,rgba(5,5,6,0.40)_42%,rgba(5,5,6,0.18)_66%,rgba(5,5,6,0.05)_84%,transparent_100%)]"
         />
 
         {/* Copy overlay, centered like the reference demo: real DOM text
