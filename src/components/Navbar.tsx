@@ -31,7 +31,14 @@ const APP_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export function Navbar({ profile, branding, onOpenContact }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeId, setActiveId] = useState<string>('');
-  const [scrolled, setScrolled] = useState(false);
+  const [hoveredId, setHoveredId] = useState<string>('');
+  // Morphing scroll navbar (inspired by the 21st.dev pattern, written from
+  // scratch): transparent over the dark hero, then a floating light capsule
+  // once the page scrolls. Deep downward scroll compacts it a step further;
+  // scrolling back up restores it immediately. It never hides entirely, so
+  // navigation is always reachable.
+  const [capsule, setCapsule] = useState(false);
+  const [compact, setCompact] = useState(false);
   const headerRef = useRef<HTMLElement | null>(null);
   const menuToggleRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -78,12 +85,33 @@ export function Navbar({ profile, branding, onOpenContact }: NavbarProps) {
     };
   }, []);
 
-  // A hairline appears under the bar once the page leaves the top.
+  // Morph state follows scroll position + direction. Threshold sits just
+  // past the hero's first screenful of movement so the bar is already a
+  // capsule before the light sections arrive underneath it.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 4);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    let lastY = window.scrollY;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      const dy = y - lastY;
+      lastY = y;
+      setCapsule(y > 96);
+      if (y <= 560 || dy < -4) {
+        setCompact(false);
+      } else if (dy > 4) {
+        setCompact(true);
+      }
+    };
+    const requestUpdate = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', requestUpdate);
+    };
   }, []);
 
   // Mobile sheet is a modal while open: lock background scroll, move focus inside,
@@ -187,6 +215,15 @@ export function Navbar({ profile, branding, onOpenContact }: NavbarProps) {
     }
   };
 
+  // Opening the mobile sheet forces the capsule look so the bar and the
+  // light sheet read as one surface even at the very top of the hero.
+  const isCapsule = capsule || mobileOpen;
+  const onHero = !isCapsule;
+  const pillId = hoveredId || activeId;
+  const focusRing = onHero
+    ? 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+    : 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]';
+
   return (
     <>
       <AnimatePresence>
@@ -205,53 +242,83 @@ export function Navbar({ profile, branding, onOpenContact }: NavbarProps) {
 
       <header
         ref={headerRef}
-        className={`fixed inset-x-0 top-0 z-50 pt-[var(--safe-top)] transition-colors duration-200 ${
-          scrolled || mobileOpen
-            ? 'border-b border-[var(--app-border)] bg-[rgba(247,246,243,0.86)] backdrop-blur-md'
-            : 'border-b border-transparent bg-[rgba(247,246,243,0.6)] backdrop-blur-md'
+        onFocusCapture={() => setCompact(false)}
+        className={`pointer-events-none fixed inset-x-0 top-0 z-50 transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          isCapsule ? 'px-3 sm:px-6' : 'px-0'
         }`}
       >
-        <div className="mx-auto flex h-16 w-full max-w-[1240px] items-center justify-between gap-3 px-5 sm:px-8">
+        <div
+          className={`pointer-events-auto mx-auto flex w-full items-center justify-between gap-3 border transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+            isCapsule
+              ? `mt-[calc(12px+var(--safe-top))] max-w-[1100px] rounded-full border-[rgba(17,17,17,0.08)] bg-[rgba(247,246,243,0.8)] pl-5 pr-2 shadow-[0_12px_40px_rgba(17,17,17,0.10)] backdrop-blur-xl backdrop-saturate-150 sm:pl-6 ${
+                  compact ? 'h-12' : 'h-14'
+                }`
+              : 'mt-[var(--safe-top)] h-[72px] max-w-[1240px] rounded-none border-transparent bg-transparent px-5 shadow-none sm:px-8'
+          }`}
+        >
           <a
             href="#top"
             onClick={handleNavClick('#top')}
             aria-label={`${branding?.brandName?.trim() || profile?.shortMark?.trim() || 'Portfolio'} — về đầu trang`}
-            className="inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-full pr-2"
+            className={`inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-full pr-2 ${focusRing}`}
           >
             <BrandLogo
               branding={branding}
+              tone={onHero ? 'light' : 'ink'}
               height={Math.min(Math.max(branding?.logoHeight || 22, 18), 26)}
+              className={
+                onHero ? '[filter:drop-shadow(0_1px_10px_rgba(0,0,0,0.45))]' : ''
+              }
             />
             {branding?.showBrandName && branding.brandName?.trim() && (
-              <span className="type-small hidden whitespace-nowrap font-semibold tracking-tight text-[#111111] sm:inline">
+              <span
+                className={`type-small hidden whitespace-nowrap font-semibold tracking-tight transition-colors duration-300 sm:inline ${
+                  onHero
+                    ? 'text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.5)]'
+                    : 'text-[#111111]'
+                }`}
+              >
                 {branding.brandName.trim()}
               </span>
             )}
           </a>
 
-          <nav aria-label="Điều hướng chính" className="hidden lg:block">
+          <nav
+            aria-label="Điều hướng chính"
+            className="hidden lg:block"
+            onMouseLeave={() => setHoveredId('')}
+          >
             <ul className="flex items-center gap-1">
               {SITE_NAV_ITEMS.map((item) => {
                 const isActive = activeId === item.id;
+                const showPill = pillId === item.id;
                 return (
-                  <li key={item.href}>
+                  <li key={item.href} onMouseEnter={() => setHoveredId(item.id)}>
                     <a
                       href={item.href}
                       onClick={handleNavClick(item.href)}
                       aria-current={isActive ? 'location' : undefined}
-                      className={`type-small relative inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 font-medium transition-colors duration-150 ${
-                        isActive
-                          ? 'text-[#111111]'
-                          : 'text-[var(--app-text-2)] hover:text-[#111111]'
+                      className={`type-small relative inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-3.5 font-medium transition-colors duration-200 ${focusRing} ${
+                        onHero
+                          ? `${
+                              isActive || showPill ? 'text-white' : 'text-white/85'
+                            } [text-shadow:0_1px_14px_rgba(0,0,0,0.65)] hover:text-white`
+                          : isActive || showPill
+                            ? 'text-[#111111]'
+                            : 'text-[var(--app-text-2)] hover:text-[#111111]'
                       }`}
                     >
-                      <span>{item.label}</span>
-                      {isActive && (
-                        <span
+                      {showPill && (
+                        <motion.span
+                          layoutId="nav-pill"
                           aria-hidden="true"
-                          className="h-1 w-1 rounded-full bg-[#111111]"
+                          transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                          className={`absolute inset-0 rounded-full ${
+                            onHero ? 'bg-white/15' : 'bg-[rgba(17,17,17,0.06)]'
+                          }`}
                         />
                       )}
+                      <span className="relative">{item.label}</span>
                     </a>
                   </li>
                 );
@@ -264,7 +331,11 @@ export function Navbar({ profile, branding, onOpenContact }: NavbarProps) {
               <button
                 type="button"
                 onClick={onOpenContact}
-                className="btn-primary btn-primary--compact whitespace-nowrap"
+                className={`type-small inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 font-medium transition-colors duration-300 ${focusRing} ${
+                  onHero
+                    ? 'bg-white text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.22)] hover:bg-[#efede8]'
+                    : 'bg-[#111111] text-[#f7f6f3] hover:bg-[#2b2b2b]'
+                }`}
               >
                 <span>Bắt đầu dự án</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -278,7 +349,11 @@ export function Navbar({ profile, branding, onOpenContact }: NavbarProps) {
               aria-label={mobileOpen ? 'Đóng menu' : 'Mở menu'}
               aria-expanded={mobileOpen}
               aria-controls="mobile-menu"
-              className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--app-border-control)] bg-white text-[#111111] transition-colors duration-150 hover:bg-[#efede8] lg:hidden"
+              className={`inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors duration-300 lg:hidden ${focusRing} ${
+                onHero
+                  ? 'border-white/25 bg-white/10 text-white backdrop-blur-md hover:bg-white/20'
+                  : 'border-[var(--app-border-control)] bg-white text-[#111111] hover:bg-[#efede8]'
+              }`}
             >
               {mobileOpen ? <X className="h-[18px] w-[18px]" /> : <Menu className="h-[18px] w-[18px]" />}
             </button>
@@ -298,7 +373,7 @@ export function Navbar({ profile, branding, onOpenContact }: NavbarProps) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.2, ease: APP_EASE }}
-              className="fixed inset-x-4 top-[calc(76px+var(--safe-top))] z-50 max-h-[calc(100svh-96px-var(--safe-top)-var(--safe-bottom))] overflow-y-auto overscroll-contain rounded-[20px] border border-[var(--app-border)] bg-white p-3 pb-[calc(12px+var(--safe-bottom))] shadow-[0_24px_60px_rgba(17,17,17,0.14)] sm:inset-x-8 lg:hidden"
+              className="fixed inset-x-3 top-[calc(76px+var(--safe-top))] z-50 max-h-[calc(100svh-96px-var(--safe-top)-var(--safe-bottom))] overflow-y-auto overscroll-contain rounded-[24px] border border-[var(--app-border)] bg-white p-3 pb-[calc(12px+var(--safe-bottom))] shadow-[0_24px_60px_rgba(17,17,17,0.14)] sm:inset-x-6 lg:hidden"
             >
               <nav aria-label="Điều hướng di động">
                 <ul className="space-y-1">
