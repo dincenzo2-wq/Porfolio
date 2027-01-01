@@ -395,8 +395,8 @@ export function MarqueeLogoTile({
 
 /** Section 2 (directly below Hero): a slow strip of partner plates.
  *  - Artwork sits grayscale on white tiles, full colour on hover (opaque JPEG is fine).
- *  - The rail loops seamlessly and pauses on hover/focus, off-screen and hidden tabs.
- *    Reduced motion switches to a static wrap instead of moving.
+ *  - The rail loops seamlessly and keeps moving on hover/focus and off-screen,
+ *    per owner. Reduced motion switches to a static wrap instead of moving.
  *  - Captions are optional and off by default. Names still feed every image's alt text. */
 export function PartnerLogosBand({
   showBrandMarquee = true,
@@ -412,11 +412,9 @@ export function PartnerLogosBand({
     }));
   }, [brandLogos, brandLogoNames]);
 
-  // Motion respects the viewer: pause off-screen, on hidden tabs and under reduced
-  // motion (hover/focus pause lives in CSS). No visible pause button, per owner. */
-  const railRef = useRef<HTMLDivElement | null>(null);
-  const [inView, setInView] = useState(true);
-  const [pageVisible, setPageVisible] = useState(true);
+  // The rail never pauses for hover, focus or scrolling off-screen — the owner
+  // wants it running constantly. Reduced motion is the only exception, and the
+  // CSS below also swaps it for a static wrap in that case.
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -427,26 +425,9 @@ export function PartnerLogosBand({
     return () => mq.removeEventListener('change', sync);
   }, []);
 
-  useEffect(() => {
-    const el = railRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { threshold: 0.01 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [showBrandMarquee, validLogos.length]);
-
-  useEffect(() => {
-    const onVisibility = () => setPageVisible(!document.hidden);
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => document.removeEventListener('visibilitychange', onVisibility);
-  }, []);
-
   if (showBrandMarquee === false || validLogos.length === 0) return null;
 
-  const isRailPaused = reducedMotion || !inView || !pageVisible;
+  const isRailPaused = reducedMotion;
 
   // Each half of the track is identical and wide enough to cover the 1200px panel.
   const repeatCount = Math.max(1, Math.ceil(12 / validLogos.length));
@@ -494,7 +475,7 @@ export function PartnerLogosBand({
             </p>
           </div>
 
-          <div ref={railRef} className="partner-rail partner-rail-viewport">
+          <div className="partner-rail partner-rail-viewport">
             <div
               className="partner-rail-track"
               style={{

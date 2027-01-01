@@ -624,8 +624,8 @@
   color: #111111;
 }
 
-/* Partner rail: one slow, continuous strip; it pauses on hover/focus so a
- * logo can actually be read, and off-screen / hidden tabs (handled in JS). */
+/* Partner rail: one slow, continuous strip. It keeps moving on hover/focus
+ * and off-screen per owner; only reduced motion (below) stills it. */
 .partner-rail-viewport {
   position: relative;
   overflow: hidden;
@@ -642,11 +642,6 @@
   animation-timing-function: linear;
   animation-iteration-count: infinite;
   will-change: transform;
-}
-
-.partner-rail-viewport:hover .partner-rail-track,
-.partner-rail-viewport:focus-within .partner-rail-track {
-  animation-play-state: paused !important;
 }
 
 .partner-rail-group {
