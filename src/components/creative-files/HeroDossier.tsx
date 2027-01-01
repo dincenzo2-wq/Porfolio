@@ -65,7 +65,10 @@ function usePrefersReducedMotion(): boolean {
 }
 
 export function HeroDossier({ profile, stills = [], onOpenContact }: HeroDossierProps) {
-  const [motionPaused, setMotionPaused] = useState(false);
+  // null = no explicit choice yet: motion runs continuously by default,
+  // except under prefers-reduced-motion where the static frame shows
+  // until the visitor presses play (userMotion === true).
+  const [userMotion, setUserMotion] = useState<boolean | null>(null);
   const reducedMotion = usePrefersReducedMotion();
 
   const roles = useMemo(
@@ -103,7 +106,9 @@ export function HeroDossier({ profile, stills = [], onOpenContact }: HeroDossier
     .map((item) => item.trim().toLocaleUpperCase('vi-VN'))
     .join('  ·  ');
   const mainFrame = frames[0];
-  const showGallery = !reducedMotion && frames.length > 1;
+  const hasGallery = frames.length > 1;
+  const showGallery = hasGallery && (!reducedMotion || userMotion === true);
+  const motionPaused = userMotion === false;
 
   const scrollToId = useCallback((id: string) => {
     const target = document.getElementById(id);
@@ -272,16 +277,24 @@ export function HeroDossier({ profile, stills = [], onOpenContact }: HeroDossier
           </div>
         </div>
 
-        {/* Pause/play for the gallery motion (WCAG 2.2.2). */}
-        {showGallery && (
+        {/* Pause/play for the gallery motion (WCAG 2.2.2). Also shown
+            under prefers-reduced-motion, where it is the play button
+            that opts into the moving gallery from the static frame. */}
+        {hasGallery && (
           <button
             type="button"
-            onClick={() => setMotionPaused((value) => !value)}
-            aria-pressed={motionPaused}
-            aria-label={motionPaused ? 'Phát chuyển động khung hình' : 'Tạm dừng chuyển động khung hình'}
+            onClick={() =>
+              setUserMotion(!showGallery || motionPaused ? true : false)
+            }
+            aria-pressed={motionPaused || !showGallery}
+            aria-label={
+              !showGallery || motionPaused
+                ? 'Phát chuyển động khung hình'
+                : 'Tạm dừng chuyển động khung hình'
+            }
             className="absolute bottom-[calc(72px+var(--safe-bottom))] right-5 z-20 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-black/35 text-white backdrop-blur-md transition-colors hover:bg-black/55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:right-8"
           >
-            {motionPaused ? (
+            {!showGallery || motionPaused ? (
               <Play className="h-[18px] w-[18px]" aria-hidden="true" />
             ) : (
               <Pause className="h-[18px] w-[18px]" aria-hidden="true" />

@@ -23,8 +23,14 @@
  *   SRGBColorSpace, and materials/textures/geometry are disposed.
  * - Blur shader reduced from 25 taps to 9 and scaled down on small
  *   screens; DPR is capped (<= 1.5 on mobile).
- * - Rendering pauses when the gallery leaves the viewport, the tab is
- *   hidden, or `paused` is set.
+ * - Motion is continuous by design (site owner's request): the gallery
+ *   starts flying as soon as textures are ready, keeps moving while
+ *   hovered and while scrolled off-screen, and interaction impulses
+ *   always decay back to a positive base velocity — never to zero.
+ *   The only stops are the explicit `paused` prop (pause button /
+ *   prefers-reduced-motion in the hero) and the browser throttling
+ *   requestAnimationFrame in a hidden tab; returning resumes in place
+ *   with no position reset.
  */
 import {
   Component,
@@ -78,7 +84,11 @@ interface PlaneData {
   y: number;
 }
 
-const AUTOPLAY_RESUME_MS = 3000;
+/** Continuous forward speed the gallery always returns to. */
+const baseVelocityFor = (speed: number) => 1.9 * speed;
+/** Velocity floor: interaction can slow the gallery, never stop/reverse it. */
+const minVelocityFor = (speed: number) => baseVelocityFor(speed) * 0.75;
+const MAX_VELOCITY = 16;
 
 const createClothMaterial = () =>
   new THREE.ShaderMaterial({
@@ -172,7 +182,6 @@ interface GallerySceneProps {
   /** Shared mutable interaction state owned by the DOM wrapper. */
   interaction: React.MutableRefObject<{
     velocity: number;
-    lastInteraction: number;
     parallaxX: number;
     parallaxY: number;
   }>;
@@ -262,15 +271,18 @@ function GalleryScene({
     if (paused) return;
     const dt = Math.min(delta, 0.05);
     const stateRef = interaction.current;
-    const baseVelocity = 1.15 * speed;
+    const baseVelocity = baseVelocityFor(speed);
 
-    // Autoplay resumes after a few seconds without interaction.
-    if (Date.now() - stateRef.lastInteraction > AUTOPLAY_RESUME_MS) {
-      stateRef.velocity += (baseVelocity - stateRef.velocity) * Math.min(1, dt * 1.6);
-    } else {
-      stateRef.velocity *= Math.pow(0.94, dt * 60);
-    }
-    const velocity = THREE.MathUtils.clamp(stateRef.velocity, -16, 16);
+    // Continuous motion: velocity always eases back to the positive
+    // base speed. Wheel/drag/key impulses only add on top of it and
+    // decay into it — there is no idle wait and no full stop, whether
+    // the pointer is hovering the hero or the page is scrolled away.
+    stateRef.velocity += (baseVelocity - stateRef.velocity) * Math.min(1, dt * 1.6);
+    const velocity = THREE.MathUtils.clamp(
+      stateRef.velocity,
+      minVelocityFor(speed),
+      MAX_VELOCITY
+    );
     stateRef.velocity = velocity;
 
     // Gentle pointer parallax on the camera.
@@ -424,16 +436,17 @@ export default function InfiniteGallery({
   style,
 }: InfiniteGalleryProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  // Starts above base velocity so the gallery is visibly flying on the
+  // first rendered frame, then settles into the continuous base speed —
+  // no interaction or idle wait needed.
   const interactionRef = useRef({
-    velocity: 1.15 * speed,
-    lastInteraction: 0,
+    velocity: baseVelocityFor(speed) * 1.7,
     parallaxX: 0,
     parallaxY: 0,
   });
   const inViewRef = useRef(true);
   const [webglSupported, setWebglSupported] = useState(true);
   const [texturesReady, setTexturesReady] = useState(false);
-  const [renderActive, setRenderActive] = useState(true);
   const [isSmallScreen] = useState(
     () => typeof window !== 'undefined' && window.innerWidth < 640
   );
@@ -472,13 +485,13 @@ export default function InfiniteGallery({
 
     const onWheel = (event: WheelEvent) => {
       // No preventDefault: the page keeps scrolling, the gallery just
-      // picks up speed as you pass through the hero.
+      // picks up speed as you pass through the hero. Scrolling up can
+      // only ease it toward the floor velocity, never stop/reverse it.
       state.velocity = THREE.MathUtils.clamp(
         state.velocity + event.deltaY * 0.006 * speed,
-        -16,
-        16
+        minVelocityFor(speed),
+        MAX_VELOCITY
       );
-      state.lastInteraction = Date.now();
     };
 
     let dragging = false;
@@ -502,8 +515,11 @@ export default function InfiniteGallery({
       // via touch-action: pan-y); mouse drag may use both axes.
       const delta = event.pointerType === 'mouse' ? dx - dy : dx;
       if (delta !== 0) {
-        state.velocity = THREE.MathUtils.clamp(state.velocity + delta * 0.045 * speed, -16, 16);
-        state.lastInteraction = Date.now();
+        state.velocity = THREE.MathUtils.clamp(
+          state.velocity + delta * 0.045 * speed,
+          minVelocityFor(speed),
+          MAX_VELOCITY
+        );
       }
     };
     const endDrag = () => {
@@ -526,10 +542,9 @@ export default function InfiniteGallery({
       event.preventDefault();
       state.velocity = THREE.MathUtils.clamp(
         state.velocity + (event.key === 'ArrowRight' ? 3.2 : -3.2) * speed,
-        -16,
-        16
+        minVelocityFor(speed),
+        MAX_VELOCITY
       );
-      state.lastInteraction = Date.now();
     };
 
     container.addEventListener('wheel', onWheel, { passive: true });
@@ -548,26 +563,22 @@ export default function InfiniteGallery({
     };
   }, [speed]);
 
-  // Pause rendering off-screen or when the tab is hidden.
+  // Track visibility only to scope the arrow-key handler. Rendering
+  // deliberately does NOT pause off-screen: the owner wants the frames
+  // to have kept moving while the visitor is further down the page, so
+  // scrolling back up never finds a frozen hero. (DPR/plane caps above
+  // bound the GPU cost; a hidden tab is throttled by the browser.)
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    const update = () => {
-      setRenderActive(inViewRef.current && !document.hidden);
-    };
     const observer = new IntersectionObserver(
       (entries) => {
         inViewRef.current = entries[0]?.isIntersecting ?? false;
-        update();
       },
       { threshold: 0.02 }
     );
     observer.observe(container);
-    document.addEventListener('visibilitychange', update);
-    return () => {
-      observer.disconnect();
-      document.removeEventListener('visibilitychange', update);
-    };
+    return () => observer.disconnect();
   }, []);
 
   if (!webglSupported || normalizedImages.length === 0) {
@@ -589,11 +600,20 @@ export default function InfiniteGallery({
     >
       {!texturesReady && <div className="absolute inset-0">{fallback}</div>}
       <GalleryErrorBoundary fallback={fallback}>
+        {/* Cross-fade from the static fallback into the already-moving
+            gallery once textures land — no frozen first frame. */}
+        <div
+          className="absolute inset-0"
+          style={{
+            opacity: texturesReady ? 1 : 0,
+            transition: 'opacity 700ms ease-out',
+          }}
+        >
         <Canvas
           camera={{ position: [0, 0, 0], fov: 55, near: 0.1, far: 80 }}
           gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
           dpr={isSmallScreen ? [1, 1.5] : [1, 1.75]}
-          frameloop={renderActive && !paused ? 'always' : 'never'}
+          frameloop={paused ? 'never' : 'always'}
           style={{ touchAction: 'pan-y' }}
         >
           <Suspense fallback={null}>
@@ -613,6 +633,7 @@ export default function InfiniteGallery({
             />
           </Suspense>
         </Canvas>
+        </div>
       </GalleryErrorBoundary>
     </div>
   );
