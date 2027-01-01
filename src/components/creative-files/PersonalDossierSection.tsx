@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowUpRight, Clapperboard, MapPin } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { ArrowUpRight, Clapperboard } from 'lucide-react';
 import type {
   EducationItem,
   ExperienceItem,
@@ -53,66 +53,34 @@ function startYear(period?: string): number {
   return match ? Number(match[0]) : 0;
 }
 
-interface ChapterImage {
-  src: string;
-  alt: string;
-}
-
-function Chapter({
-  index,
+/**
+ * Bento Editorial profile (inspired by Framer-style bento grids, written
+ * from scratch): the whole dossier lives in one asymmetric tile grid —
+ * tall portrait, wide statement, then experience / career journey /
+ * education / skills / gear tiles. Career journey and education are
+ * separate tiles, never merged. No glass, no gradients on tiles, no
+ * icon-in-colored-box, no glow.
+ */
+function Tile({
   label,
-  active,
-  image,
-  imageNote,
-  registerRef,
+  className = '',
   children,
 }: {
-  index: string;
   label: string;
-  active: boolean;
-  image?: ChapterImage;
-  imageNote?: ReactNode;
-  registerRef: (el: HTMLElement | null) => void;
+  className?: string;
   children: ReactNode;
 }) {
   return (
-    <Reveal>
-      <section
-        ref={registerRef}
-        aria-label={label}
-        data-profile-chapter={label}
-        className={`transition-opacity duration-500 motion-reduce:transition-none ${
-          active ? 'lg:opacity-100' : 'lg:opacity-60'
-        }`}
-      >
-        {/* Mobile: each chapter carries its own frame, no sticky panel
-            competing with the reading column. */}
-        {image?.src && (
-          <div className="relative mb-7 aspect-[16/10] w-full overflow-hidden rounded-[22px] bg-[#efede8] lg:hidden">
-            <img
-              src={image.src}
-              alt={image.alt}
-              loading="lazy"
-              decoding="async"
-              className={`h-full w-full object-cover ${
-                label === 'Giới thiệu' ? 'object-[50%_16%]' : ''
-              }`}
-            />
-            {imageNote}
-          </div>
-        )}
-        <div className="flex items-center gap-4">
-          <span className="type-meta tabular-nums font-medium text-[var(--app-text-3)]">
-            {index}
-          </span>
-          <h3 className="text-[11px] font-semibold uppercase leading-none tracking-[0.18em] text-[#111111]">
-            {label}
-          </h3>
-          <span aria-hidden="true" className="h-px flex-1 bg-[var(--app-border-strong)]" />
-        </div>
-        <div className="mt-7 sm:mt-8">{children}</div>
-      </section>
-    </Reveal>
+    <section
+      aria-label={label}
+      className={`flex min-w-0 flex-col rounded-[26px] border border-[var(--app-border)] bg-[var(--app-surface)] p-6 transition-shadow duration-300 hover:shadow-[0_18px_44px_rgba(17,17,17,0.07)] motion-reduce:transition-none sm:p-7 ${className}`}
+    >
+      <h3 className="flex items-center gap-3 text-[11px] font-semibold uppercase leading-none tracking-[0.18em] text-[var(--app-text-3)]">
+        {label}
+        <span aria-hidden="true" className="h-px flex-1 bg-[var(--app-border)]" />
+      </h3>
+      <div className="mt-5 flex flex-1 flex-col">{children}</div>
+    </section>
   );
 }
 
@@ -122,7 +90,6 @@ export function PersonalDossierSection({
   education,
   gear,
   tools,
-  stills = [],
   projects = [],
   onOpenContact,
 }: PersonalDossierSectionProps) {
@@ -164,7 +131,6 @@ export function PersonalDossierSection({
     }))
     .filter((group) => group.items.length > 0);
 
-  const mainGear = gearGroups[0]?.items[0];
   const rawLocation = (profile.location || '').trim();
   const locationLabel = !rawLocation
     ? ''
@@ -188,7 +154,7 @@ export function PersonalDossierSection({
   const nameParts = displayName.split(/\s+/).filter(Boolean);
 
   // Career journey and education are separate CMS collections and separate
-  // chapters — never merge them into one timeline.
+  // tiles — never merge them into one timeline.
   const careerJourney = experience
     .map((item) => ({
       id: `experience-${item.id}`,
@@ -240,364 +206,207 @@ export function PersonalDossierSection({
       ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  // Sticky scroll reveal (inspired by the pattern on 21st.dev, written
-  // from scratch): the pinned frame on the left crossfades to each
-  // chapter's own real CMS image as that chapter reaches the reading
-  // zone. Career journey and education stay separate chapters with
-  // separate frames.
-  const stillFrames = Array.from(
-    new Map(
-      stills
-        .filter((still) => still?.src?.trim() && still.src.trim() !== profile.portraitUrl)
-        .map((still) => [still.src.trim(), still])
-    ).values()
-  );
-  const frameAt = (i: number, label: string): ChapterImage | undefined => {
-    const still = stillFrames[i] || stillFrames[stillFrames.length - 1];
-    return still ? { src: still.src.trim(), alt: `Khung hình dự án — ${label}` } : undefined;
-  };
   const behindTheScene = projects.find(
     (project) => /behind/i.test(project.title || '') && project.coverImage?.trim()
   );
-  const chapterImages: Record<string, ChapterImage | undefined> = {
-    intro: profile.portraitUrl
-      ? { src: profile.portraitUrl, alt: displayName }
-      : frameAt(0, 'Giới thiệu'),
-    experience: frameAt(0, 'Kinh nghiệm'),
-    journey: frameAt(2, 'Hành trình nghề nghiệp') || frameAt(1, 'Hành trình nghề nghiệp'),
-    education: profile.heroPosterUrl?.trim()
-      ? { src: profile.heroPosterUrl.trim(), alt: 'Khung hình dự án — Học vấn' }
-      : frameAt(3, 'Học vấn'),
-    skills: frameAt(4, 'Kỹ năng') || frameAt(1, 'Kỹ năng'),
-    gear: behindTheScene
-      ? { src: behindTheScene.coverImage.trim(), alt: 'Hậu trường quay dựng' }
-      : frameAt(5, 'Thiết bị & phần mềm') || frameAt(6, 'Thiết bị & phần mềm'),
-  };
-
-  const chapterMeta: { key: string; label: string }[] = [
-    { key: 'intro', label: 'Giới thiệu' },
-    ...(experience.length > 0 ? [{ key: 'experience', label: 'Kinh nghiệm' }] : []),
-    ...(careerJourney.length > 0
-      ? [{ key: 'journey', label: 'Hành trình nghề nghiệp' }]
-      : []),
-    ...(educationItems.length > 0 ? [{ key: 'education', label: 'Học vấn' }] : []),
-    { key: 'skills', label: 'Kỹ năng' },
-    ...(gearGroups.length > 0 || normalizedTools.length > 0
-      ? [{ key: 'gear', label: 'Thiết bị & phần mềm' }]
-      : []),
-  ];
-  const chapterOrder = new Map(chapterMeta.map((chapter, i) => [chapter.key, i]));
-
-  const [activeChapter, setActiveChapter] = useState(0);
-  const chapterRefs = useRef<(HTMLElement | null)[]>([]);
-  useEffect(() => {
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const readingLine = window.innerHeight * 0.45;
-      let next = 0;
-      chapterRefs.current.forEach((el, i) => {
-        if (el && el.getBoundingClientRect().top <= readingLine) next = i;
-      });
-      setActiveChapter((prev) => (prev === next ? prev : next));
-    };
-    const onScroll = () => {
-      if (!raf) raf = window.requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => {
-      if (raf) window.cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
-  }, [chapterMeta.length]);
-
-  const activeMeta = chapterMeta[activeChapter] || chapterMeta[0];
-  const chapterProps = (key: string) => {
-    const order = chapterOrder.get(key) ?? 0;
-    return {
-      active: order === activeChapter,
-      image: chapterImages[key],
-      registerRef: (el: HTMLElement | null) => {
-        chapterRefs.current[order] = el;
-      },
-    };
-  };
-
-  let chapterIndex = 0;
-  const nextChapter = () => String(++chapterIndex).padStart(2, '0');
 
   return (
-    <section id="ho-so" className="px-5 py-20 sm:px-8 sm:py-24 lg:py-32">
-      <div className="mx-auto grid w-full max-w-[1240px] grid-cols-1 items-start gap-12 lg:grid-cols-[minmax(0,42fr)_minmax(0,58fr)] lg:gap-16 xl:gap-20">
-        {/* Sticky scroll-reveal frame (desktop): crossfades to the
-            active chapter's real CMS image while chapters scroll by.
-            On mobile each chapter carries its own frame instead. */}
-        <div className="hidden min-w-0 lg:sticky lg:top-28 lg:block">
-          <Reveal>
-            <figure>
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[28px] bg-[#efede8]">
-                {chapterMeta.map((chapter, i) => {
-                  const image = chapterImages[chapter.key];
-                  if (!image?.src) return null;
-                  const isActive = i === activeChapter;
-                  return (
-                    <img
-                      key={chapter.key}
-                      src={image.src}
-                      alt={isActive ? image.alt : ''}
-                      aria-hidden={!isActive}
-                      loading={i === 0 ? 'eager' : 'lazy'}
-                      decoding="async"
-                      data-chapter-frame={chapter.key}
-                      className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-[650ms] ease-out motion-reduce:transition-none ${
-                        chapter.key === 'intro' ? 'object-[42%_18%]' : ''
-                      } ${isActive ? 'scale-100 opacity-100' : 'scale-[1.04] opacity-0'}`}
-                    />
-                  );
-                })}
-                {!chapterImages.intro?.src && (
-                  <div className="type-title flex h-full w-full items-center justify-center text-[var(--app-text-3)]">
-                    QV
-                  </div>
-                )}
+    <section id="ho-so" className="px-5 py-16 sm:px-8 sm:py-20 lg:py-24">
+      <div className="mx-auto w-full max-w-[1240px]">
+        {/* Compact section header — no dead space above the grid. */}
+        <Reveal>
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 sm:mb-10">
+            <div>
+              <p className="text-[11px] font-semibold uppercase leading-none tracking-[0.18em] text-[var(--app-text-3)]">
+                Hồ sơ
+              </p>
+              <h2 className="type-section mt-3 text-[#111111]">
+                {rolesText}
+                {locationLabel ? (
+                  <>
+                    {' '}
+                    tại <span className="serif-accent">{locationLabel}</span>
+                  </>
+                ) : null}
+              </h2>
+            </div>
+            {availability && (
+              <p className="type-small hidden items-center gap-2 pb-1 font-medium text-[var(--app-text-2)] sm:flex">
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#22c55e]" />
+                {availability}
+              </p>
+            )}
+          </div>
+        </Reveal>
 
-                {(availability || locationLabel || mainGear) && (
-                  <figcaption
-                    className={`absolute bottom-5 left-5 max-w-[calc(100%-2.5rem)] rounded-2xl border border-white/50 bg-white/88 px-4 py-3 shadow-[0_16px_40px_rgba(17,17,17,0.14)] backdrop-blur-md transition-opacity duration-500 motion-reduce:transition-none ${
-                      activeMeta?.key === 'intro' ? 'opacity-100' : 'pointer-events-none opacity-0'
-                    }`}
-                  >
-                    {availability && (
-                      <span className="type-small flex items-center gap-2 font-medium text-[#111111]">
-                        <span
-                          aria-hidden="true"
-                          className="h-2 w-2 shrink-0 rounded-full bg-[#22c55e]"
-                        />
-                        {availability}
-                      </span>
-                    )}
-                    {(locationLabel || mainGear) && (
-                      <span className="type-meta mt-1 block text-[var(--app-text-2)]">
-                        {[locationLabel, mainGear].filter(Boolean).join(' · ')}
-                      </span>
-                    )}
-                  </figcaption>
-                )}
-              </div>
-
-              {/* Quiet chapter indicator: where the reader currently is. */}
-              <div className="mt-5" aria-hidden="true">
-                <div className="flex gap-1.5">
-                  {chapterMeta.map((chapter, i) => (
-                    <span
-                      key={chapter.key}
-                      className={`h-[3px] flex-1 rounded-full transition-colors duration-500 motion-reduce:transition-none ${
-                        i <= activeChapter ? 'bg-[#111111]' : 'bg-[#ddd8cf]'
-                      }`}
-                    />
-                  ))}
+        <Reveal>
+          <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-12">
+            {/* Portrait — tall tile, the red studio backdrop becomes the
+                grid's one deliberate color accent. */}
+            <figure className="group relative aspect-[4/5] overflow-hidden rounded-[26px] bg-[#efede8] md:aspect-auto md:min-h-[460px] lg:col-span-4 lg:min-h-0">
+              {profile.portraitUrl ? (
+                <img
+                  src={profile.portraitUrl}
+                  alt={displayName}
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover object-[50%_8%] transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                />
+              ) : (
+                <div className="type-title absolute inset-0 flex items-center justify-center text-[var(--app-text-3)]">
+                  QV
                 </div>
-                <p className="type-meta tabular-nums mt-3 text-[var(--app-text-3)]">
-                  {String(activeChapter + 1).padStart(2, '0')} /{' '}
-                  {String(chapterMeta.length).padStart(2, '0')} — {activeMeta?.label}
-                </p>
-              </div>
-
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-                <p className="type-small font-medium text-[#111111]">{displayName}</p>
-                <p className="type-meta text-[var(--app-text-3)]">{rolesText}</p>
-              </div>
-            </figure>
-          </Reveal>
-
-          {contactLinks.length > 0 && (
-            <nav
-              aria-label="Liên hệ nhanh"
-              className="mt-3 flex flex-wrap gap-x-5 border-t border-[var(--app-border)]"
-            >
-              {contactLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  {...(link.external
-                    ? { target: '_blank', rel: 'noreferrer' }
-                    : {})}
-                  className="type-small inline-flex min-h-11 items-center gap-1 font-medium text-[var(--app-text-2)] transition-colors hover:text-[#111111]"
-                >
-                  {link.label}
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              ))}
-            </nav>
-          )}
-        </div>
-
-        {/* Right column: every existing profile chapter, in reading order. */}
-        <div className="min-w-0 space-y-16 sm:space-y-20">
-          <Chapter
-            index={nextChapter()}
-            label="Giới thiệu"
-            {...chapterProps('intro')}
-            imageNote={
-              availability || locationLabel || mainGear ? (
-                <span className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] rounded-2xl border border-white/50 bg-white/88 px-3.5 py-2.5 shadow-[0_16px_40px_rgba(17,17,17,0.14)] backdrop-blur-md">
+              )}
+              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 via-black/25 to-transparent px-6 pb-5 pt-16 text-white">
+                <p className="text-[15px] font-semibold leading-snug">{displayName}</p>
+                <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] leading-snug text-white/85">
                   {availability && (
-                    <span className="type-small flex items-center gap-2 font-medium text-[#111111]">
-                      <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-[#22c55e]" />
+                    <span className="inline-flex items-center gap-1.5">
+                      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" />
                       {availability}
                     </span>
                   )}
-                  {(locationLabel || mainGear) && (
-                    <span className="type-meta mt-0.5 block text-[var(--app-text-2)]">
-                      {[locationLabel, mainGear].filter(Boolean).join(' · ')}
-                    </span>
+                  {locationLabel && (
+                    <span>{locationLabel}</span>
                   )}
-                </span>
-              ) : undefined
-            }
-          >
-            <p className="type-small font-medium text-[var(--app-text-2)]">
-              {rolesText}
-              {locationLabel ? ` · ${locationLabel}` : ''}
-            </p>
-            <h2 className="type-section mt-3 text-[#111111]">
-              {nameParts.length > 1 ? (
-                <>
-                  {nameParts.slice(0, -1).join(' ')}{' '}
-                  <span className="serif-accent">{nameParts[nameParts.length - 1]}</span>
-                </>
-              ) : (
-                displayName
+                </p>
+              </figcaption>
+            </figure>
+
+            {/* Statement — wide tile next to the portrait. */}
+            <section
+              aria-label="Giới thiệu"
+              className="flex min-w-0 flex-col justify-center rounded-[26px] border border-[var(--app-border)] bg-[var(--app-surface)] p-6 transition-shadow duration-300 hover:shadow-[0_18px_44px_rgba(17,17,17,0.07)] motion-reduce:transition-none sm:p-8 lg:col-span-8"
+            >
+              <h3 className="text-[clamp(2.1rem,4.2vw,3.4rem)] font-medium leading-[1.08] tracking-[-0.02em] text-[#111111]">
+                {nameParts.length > 1 ? (
+                  <>
+                    {nameParts.slice(0, -1).join(' ')}{' '}
+                    <span className="serif-accent">{nameParts[nameParts.length - 1]}</span>
+                  </>
+                ) : (
+                  displayName
+                )}
+              </h3>
+              {positioning && (
+                <p className="mt-4 max-w-[36ch] text-[clamp(1.2rem,2vw,1.5rem)] font-medium leading-[1.35] tracking-[-0.015em] text-[#111111]">
+                  {positioning}
+                </p>
               )}
-            </h2>
+              {bioCopy && bioCopy !== positioning && (
+                <p className="type-body mt-3 max-w-[64ch] text-[var(--app-text-2)]">
+                  {bioCopy}
+                </p>
+              )}
 
-            {positioning && (
-              <p className="type-lead mt-6 max-w-[34ch] text-[clamp(1.35rem,2.4vw,1.75rem)] font-medium leading-[1.35] tracking-[-0.02em] text-[#111111]">
-                {positioning}
-              </p>
-            )}
-            {bioCopy && bioCopy !== positioning && (
-              <p className="type-body mt-5 max-w-[62ch] text-[var(--app-text-2)]">
-                {bioCopy}
-              </p>
-            )}
-
-            {metrics.length > 0 && (
-              <dl
-                className={`mt-9 grid gap-x-8 gap-y-5 border-y border-[var(--app-border)] py-6 ${
-                  metrics.length === 1
-                    ? 'grid-cols-1'
-                    : metrics.length === 2
-                      ? 'grid-cols-2'
-                      : metrics.length === 3
-                        ? 'grid-cols-2 sm:grid-cols-3'
-                        : 'grid-cols-2 sm:grid-cols-4'
-                }`}
-              >
+              <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-[var(--app-border)] pt-5">
                 {metrics.map((metric, index) => (
                   <div key={`${metric.label}-${index}`}>
-                    <dt className="type-meta text-[var(--app-text-3)]">{metric.label}</dt>
-                    <dd className="type-subtitle tabular-nums mt-1 text-[#111111]">
+                    <p className="type-meta text-[var(--app-text-3)]">{metric.label}</p>
+                    <p className="tabular-nums mt-0.5 text-[17px] font-semibold text-[#111111]">
                       {metric.value}
-                    </dd>
+                    </p>
                   </div>
                 ))}
-              </dl>
+                <div className="ml-auto flex flex-wrap items-center gap-x-5 gap-y-2">
+                  <button type="button" onClick={handleCtaClick} className="btn-primary">
+                    <span>Trao đổi dự án</span>
+                    <Clapperboard className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  {contactLinks.map((link) => (
+                    <a
+                      key={link.label}
+                      href={link.href}
+                      {...(link.external
+                        ? { target: '_blank', rel: 'noreferrer' }
+                        : {})}
+                      className="type-small inline-flex min-h-11 items-center gap-1 font-medium text-[var(--app-text-2)] transition-colors hover:text-[#111111]"
+                    >
+                      {link.label}
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* Experience */}
+            {experience.length > 0 && (
+              <Tile label="Kinh nghiệm" className="lg:col-span-5">
+                <ol className="flex flex-1 flex-col justify-between gap-5">
+                  {experience.map((item) => (
+                    <li
+                      key={item.id}
+                      className="grid grid-cols-[78px_minmax(0,1fr)] gap-4 border-b border-[var(--app-border)] pb-5 last:border-b-0 last:pb-0"
+                    >
+                      <div className="type-meta tabular-nums pt-1 font-medium text-[var(--app-text-3)]">
+                        {item.period}
+                      </div>
+                      <div className="min-w-0">
+                        <h4 className="text-[16px] font-semibold leading-snug text-[#111111]">
+                          {item.role}
+                          {item.companyOrClients?.trim() && (
+                            <span className="block text-[14.5px] font-medium text-[var(--app-text-2)]">
+                              {item.companyOrClients}
+                            </span>
+                          )}
+                        </h4>
+                        {item.scope?.trim() && (
+                          <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--app-text-2)]">
+                            {item.scope}
+                          </p>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </Tile>
             )}
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <button type="button" onClick={handleCtaClick} className="btn-primary">
-                <span>Trao đổi dự án</span>
-                <Clapperboard className="h-4 w-4" aria-hidden="true" />
-              </button>
-              {locationLabel && (
-                <span className="type-small inline-flex min-h-11 items-center gap-1.5 text-[var(--app-text-2)]">
-                  <MapPin
-                    className="h-4 w-4 shrink-0 text-[var(--app-text-3)]"
-                    aria-hidden="true"
-                  />
-                  {locationLabel}
-                </span>
-              )}
-            </div>
-          </Chapter>
-
-          {experience.length > 0 && (
-            <Chapter index={nextChapter()} label="Kinh nghiệm" {...chapterProps('experience')}>
-              <ol>
-                {experience.map((item) => (
-                  <li
-                    key={item.id}
-                    className="grid gap-2 border-b border-[var(--app-border)] py-6 first:pt-0 last:border-b-0 last:pb-0 sm:grid-cols-[132px_minmax(0,1fr)] sm:gap-8"
-                  >
-                    <div className="type-meta tabular-nums pt-0.5 font-medium text-[var(--app-text-3)]">
-                      {item.period}
-                    </div>
-                    <div className="min-w-0">
-                      <h4 className="type-subtitle text-[#111111]">{item.role}</h4>
-                      {item.companyOrClients?.trim() && (
-                        <p className="type-small mt-1 font-medium text-[var(--app-text-2)]">
-                          {item.companyOrClients}
+            {/* Career journey — its own tile, separate from education. */}
+            {careerJourney.length > 0 && (
+              <Tile label="Hành trình nghề nghiệp" className="lg:col-span-3">
+                <ol className="relative ml-1 flex flex-1 flex-col justify-between border-l border-[var(--app-border-strong)] pl-6">
+                  {careerJourney.map((item, index) => (
+                    <li key={item.id} className="relative py-2 first:pt-0 last:pb-0">
+                      <span
+                        aria-hidden="true"
+                        className={`absolute -left-[29px] top-[13px] h-2.5 w-2.5 rounded-full ring-4 ring-white first:top-[5px] ${
+                          index === careerJourney.length - 1
+                            ? 'bg-[#111111]'
+                            : 'bg-[#c9c4bb]'
+                        }`}
+                      />
+                      <div className="type-meta tabular-nums font-medium text-[var(--app-text-3)]">
+                        {item.period}
+                      </div>
+                      <h4 className="mt-1 text-[15px] font-semibold leading-snug text-[#111111]">
+                        {item.title}
+                      </h4>
+                      {item.subtitle?.trim() && (
+                        <p className="mt-0.5 text-[13.5px] leading-snug text-[var(--app-text-2)]">
+                          {item.subtitle}
                         </p>
                       )}
-                      {item.scope?.trim() && (
-                        <p className="type-small mt-2.5 max-w-[58ch] leading-relaxed text-[var(--app-text-2)]">
-                          {item.scope}
-                        </p>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </Chapter>
-          )}
+                    </li>
+                  ))}
+                </ol>
+              </Tile>
+            )}
 
-          {careerJourney.length > 0 && (
-            <Chapter index={nextChapter()} label="Hành trình nghề nghiệp" {...chapterProps('journey')}>
-              <ol className="relative ml-1 border-l border-[var(--app-border-strong)] pl-7 sm:ml-2 sm:pl-9">
-                {careerJourney.map((item, index) => (
-                  <li key={item.id} className="relative pb-8 last:pb-0">
-                    <span
-                      aria-hidden="true"
-                      className={`absolute -left-[33px] top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-[#f7f6f3] sm:-left-[41px] ${
-                        index === careerJourney.length - 1
-                          ? 'bg-[#111111]'
-                          : 'bg-[#c9c4bb]'
-                      }`}
-                    />
-                    <div className="type-meta tabular-nums font-medium text-[var(--app-text-3)]">
-                      {item.period}
-                    </div>
-                    <h4 className="type-small mt-1.5 text-balance font-semibold leading-snug text-[#111111]">
-                      {item.title}
-                    </h4>
-                    {item.subtitle?.trim() && (
-                      <p className="type-small mt-1 text-[var(--app-text-2)]">
-                        {item.subtitle}
-                      </p>
-                    )}
-                  </li>
-                ))}
-              </ol>
-            </Chapter>
-          )}
-
-          {educationItems.length > 0 && (
-            <Chapter index={nextChapter()} label="Học vấn" {...chapterProps('education')}>
-              <ol>
-                {educationItems.map((item) => (
-                  <li
-                    key={item.id}
-                    className="grid gap-2 border-b border-[var(--app-border)] py-6 first:pt-0 last:border-b-0 last:pb-0 sm:grid-cols-[132px_minmax(0,1fr)] sm:gap-8"
-                  >
-                    <div className="type-meta tabular-nums pt-0.5 font-medium text-[var(--app-text-3)]">
-                      {item.period}
-                    </div>
-                    <div className="min-w-0">
-                      <h4 className="type-subtitle text-balance text-[#111111]">
+            {/* Education — separate tile, degrees as prominent lines. */}
+            {educationItems.length > 0 && (
+              <Tile label="Học vấn" className="lg:col-span-4">
+                <ol className="flex flex-1 flex-col gap-6">
+                  {educationItems.map((item) => (
+                    <li
+                      key={item.id}
+                      className="border-b border-[var(--app-border)] pb-6 last:border-b-0 last:pb-0"
+                    >
+                      <div className="type-meta tabular-nums font-medium text-[var(--app-text-3)]">
+                        {item.period}
+                      </div>
+                      <h4 className="mt-1.5 text-balance text-[18px] font-semibold leading-snug tracking-[-0.01em] text-[#111111]">
                         {item.degree}
                       </h4>
                       {item.institution?.trim() && (
@@ -606,121 +415,101 @@ export function PersonalDossierSection({
                         </p>
                       )}
                       {item.description?.trim() && (
-                        <p className="type-small mt-2.5 max-w-[58ch] leading-relaxed text-[var(--app-text-2)]">
+                        <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--app-text-2)]">
                           {item.description}
                         </p>
                       )}
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </Chapter>
-          )}
-
-          <Chapter index={nextChapter()} label="Kỹ năng" {...chapterProps('skills')}>
-            <div>
-              {coreSkillGroups.map((group) => (
-                <div
-                  key={group.group}
-                  className="grid gap-3 border-b border-[var(--app-border)] py-6 first:pt-0 last:border-b-0 last:pb-0 sm:grid-cols-[132px_minmax(0,1fr)] sm:gap-8"
-                >
-                  <h4 className="type-small font-semibold text-[#111111]">{group.group}</h4>
-                  <ul className="grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
-                    {group.items.map((item) => (
-                      <li
-                        key={item}
-                        className="type-small flex items-start gap-2.5 leading-snug text-[var(--app-text-2)]"
-                      >
-                        <span
-                          aria-hidden="true"
-                          className="mt-[0.55em] h-1 w-1 shrink-0 rounded-full bg-[#a8a29e]"
-                        />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </Chapter>
-
-          {(gearGroups.length > 0 || normalizedTools.length > 0) && (
-            <Chapter index={nextChapter()} label="Thiết bị & phần mềm" {...chapterProps('gear')}>
-              {gearGroups.length > 0 && (
-                <dl>
-                  {gearGroups.map((group) => (
-                    <div
-                      key={group.label}
-                      className="grid gap-2 border-b border-[var(--app-border)] py-5 first:pt-0 last:border-b-0 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-8"
-                    >
-                      <dt className="type-small font-semibold text-[#111111]">
-                        {group.label}
-                      </dt>
-                      <dd className="type-small leading-relaxed text-[var(--app-text-2)]">
-                        {group.items.join(' · ')}
-                      </dd>
-                    </div>
+                    </li>
                   ))}
-                </dl>
-              )}
+                </ol>
+              </Tile>
+            )}
 
-              {normalizedTools.length > 0 && (
-                <div className={gearGroups.length > 0 ? 'mt-9' : ''}>
-                  <h4 className="type-small font-semibold text-[#111111]">
-                    Công cụ hậu kỳ
-                  </h4>
-                  <p className="type-small mt-2 max-w-[54ch] leading-relaxed text-[var(--app-text-2)]">
-                    Từ dựng thô, chỉnh màu, motion graphics đến xuất bản đa nền tảng.
-                  </p>
+            {/* Skills */}
+            <Tile label="Kỹ năng" className="lg:col-span-6">
+              <div className="grid flex-1 content-center gap-7 sm:grid-cols-2 sm:gap-8">
+                {coreSkillGroups.map((group) => (
+                  <div key={group.group}>
+                    <h4 className="type-small font-semibold text-[#111111]">
+                      {group.group}
+                    </h4>
+                    <ul className="mt-3 flex flex-wrap gap-2">
+                      {group.items.map((item) => (
+                        <li
+                          key={item}
+                          className="rounded-full border border-[var(--app-border-control)] bg-[#faf9f6] px-3.5 py-2 text-[13.5px] font-medium leading-snug text-[var(--app-text-2)]"
+                        >
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </Tile>
+
+            {/* Gear & software, with a real behind-the-scenes frame. */}
+            {(gearGroups.length > 0 || normalizedTools.length > 0) && (
+              <Tile label="Thiết bị & phần mềm" className="md:col-span-2 lg:col-span-6">
+                <div className="flex flex-1 flex-col gap-5 sm:flex-row sm:gap-6">
+                {behindTheScene && (
+                  <div className="group shrink-0 overflow-hidden rounded-[18px] bg-[#efede8] sm:w-[38%]">
+                    <img
+                      src={behindTheScene.coverImage.trim()}
+                      alt="Hậu trường quay dựng"
+                      loading="eager"
+                      decoding="async"
+                      className="h-36 w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100 sm:h-full sm:min-h-[220px]"
+                    />
+                  </div>
+                )}
+                <div className="flex min-w-0 flex-1 flex-col">
+                {gearGroups.length > 0 && (
+                  <dl className="space-y-3.5">
+                    {gearGroups.map((group) => (
+                      <div key={group.label}>
+                        <dt className="type-meta font-semibold uppercase tracking-[0.08em] text-[var(--app-text-3)]">
+                          {group.label}
+                        </dt>
+                        <dd className="mt-1 text-[14px] font-medium leading-relaxed text-[#111111]">
+                          {group.items.join(' · ')}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                {normalizedTools.length > 0 && (
                   <ul
                     aria-label="Phần mềm sử dụng"
-                    className="mt-5 flex flex-wrap gap-x-6 gap-y-3"
+                    className="mt-auto flex flex-wrap gap-x-5 gap-y-2.5 border-t border-[var(--app-border)] pt-4"
                   >
                     {normalizedTools.map((tool, index) => (
                       <li
                         key={`${tool.name}-${index}`}
-                        className="flex min-h-11 items-center gap-2.5"
+                        className="flex items-center gap-2"
                       >
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center">
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center">
                           {renderSoftwareIcon(
                             tool.name,
                             'sm',
-                            '!h-8 !w-8 !rounded-[8px]',
+                            '!h-6 !w-6 !rounded-[6px]',
                             tool.customSvg
                           )}
                         </span>
-                        <span className="type-small font-medium text-[var(--app-text-2)]">
+                        <span className="text-[13px] font-medium text-[var(--app-text-2)]">
                           {getCompactToolLabel(tool.name)}
                         </span>
                       </li>
                     ))}
                   </ul>
+                )}
                 </div>
-              )}
-            </Chapter>
-          )}
+                </div>
+              </Tile>
+            )}
+          </div>
+        </Reveal>
 
-          {contactLinks.length > 0 && (
-            <nav
-              aria-label="Liên hệ nhanh"
-              className="flex flex-wrap gap-x-5 border-t border-[var(--app-border)] lg:hidden"
-            >
-              {contactLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  {...(link.external
-                    ? { target: '_blank', rel: 'noreferrer' }
-                    : {})}
-                  className="type-small inline-flex min-h-11 items-center gap-1 font-medium text-[var(--app-text-2)] transition-colors hover:text-[#111111]"
-                >
-                  {link.label}
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              ))}
-            </nav>
-          )}
-        </div>
       </div>
     </section>
   );
