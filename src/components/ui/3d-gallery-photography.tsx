@@ -27,10 +27,10 @@
  *   starts flying as soon as textures are ready, keeps moving while
  *   hovered and while scrolled off-screen, and interaction impulses
  *   always decay back to a positive base velocity — never to zero.
- *   The only stops are the explicit `paused` prop (pause button /
- *   prefers-reduced-motion in the hero) and the browser throttling
- *   requestAnimationFrame in a hidden tab; returning resumes in place
- *   with no position reset.
+ *   The only stop is the browser throttling requestAnimationFrame in
+ *   a hidden tab; returning resumes in place with no position reset.
+ *   (prefers-reduced-motion is handled by the hero, which shows a
+ *   static frame instead of mounting the gallery.)
  */
 import {
   Component,
@@ -68,8 +68,6 @@ export interface InfiniteGalleryProps {
   falloff?: { near: number; far: number };
   fadeSettings?: FadeSettings;
   blurSettings?: BlurSettings;
-  /** Freeze autoplay/interaction motion (rendering also stops). */
-  paused?: boolean;
   /** Static content shown while textures load / if WebGL fails. */
   fallback?: ReactNode;
   className?: string;
@@ -178,7 +176,6 @@ interface GallerySceneProps {
   blurSettings: BlurSettings;
   blurScale: number;
   offsetScale: number;
-  paused: boolean;
   /** Shared mutable interaction state owned by the DOM wrapper. */
   interaction: React.MutableRefObject<{
     velocity: number;
@@ -198,7 +195,6 @@ function GalleryScene({
   blurSettings,
   blurScale,
   offsetScale,
-  paused,
   interaction,
   onReady,
 }: GallerySceneProps) {
@@ -268,7 +264,6 @@ function GalleryScene({
   );
 
   useFrame((state, delta) => {
-    if (paused) return;
     const dt = Math.min(delta, 0.05);
     const stateRef = interaction.current;
     const baseVelocity = baseVelocityFor(speed);
@@ -430,7 +425,6 @@ export default function InfiniteGallery({
     blurOut: { start: 0.82, end: 1.0 },
     maxBlur: 5.0,
   },
-  paused = false,
   fallback = null,
   className = 'h-96 w-full',
   style,
@@ -613,7 +607,7 @@ export default function InfiniteGallery({
           camera={{ position: [0, 0, 0], fov: 55, near: 0.1, far: 80 }}
           gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
           dpr={isSmallScreen ? [1, 1.5] : [1, 1.75]}
-          frameloop={paused ? 'never' : 'always'}
+          frameloop="always"
           style={{ touchAction: 'pan-y' }}
         >
           <Suspense fallback={null}>
@@ -627,7 +621,6 @@ export default function InfiniteGallery({
               blurSettings={blurSettings}
               blurScale={isSmallScreen ? 0.45 : 1}
               offsetScale={isSmallScreen ? 0.5 : 1.15}
-              paused={paused}
               interaction={interactionRef}
               onReady={handleReady}
             />

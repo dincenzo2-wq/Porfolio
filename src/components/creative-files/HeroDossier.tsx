@@ -8,7 +8,7 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from 'react';
 import { motion } from 'motion/react';
-import { ArrowDown, ArrowUpRight, Pause, Play } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import type { SiteProfileData, StillsItem } from '../../types/portfolio';
 import { curateHeroStills } from '../../utils/heroCuration';
 import { normalizeRoleList } from '../../utils/portfolioLogic';
@@ -22,7 +22,6 @@ const InfiniteGallery = lazy(() => import('../ui/3d-gallery-photography'));
 interface HeroDossierProps {
   profile: SiteProfileData;
   stills?: StillsItem[];
-  onOpenContact?: () => void;
 }
 
 /** CMS names are sometimes stored in ALL CAPS; render them as a title, never mutate the source. */
@@ -64,11 +63,9 @@ function usePrefersReducedMotion(): boolean {
   return reduced;
 }
 
-export function HeroDossier({ profile, stills = [], onOpenContact }: HeroDossierProps) {
-  // null = no explicit choice yet: motion runs continuously by default,
-  // except under prefers-reduced-motion where the static frame shows
-  // until the visitor presses play (userMotion === true).
-  const [userMotion, setUserMotion] = useState<boolean | null>(null);
+export function HeroDossier({ profile, stills = [] }: HeroDossierProps) {
+  // Motion runs continuously by design; the only static case is
+  // prefers-reduced-motion, which shows the still frame instead.
   const reducedMotion = usePrefersReducedMotion();
 
   const roles = useMemo(
@@ -107,8 +104,7 @@ export function HeroDossier({ profile, stills = [], onOpenContact }: HeroDossier
     .join('  ·  ');
   const mainFrame = frames[0];
   const hasGallery = frames.length > 1;
-  const showGallery = hasGallery && (!reducedMotion || userMotion === true);
-  const motionPaused = userMotion === false;
+  const showGallery = hasGallery && !reducedMotion;
 
   const scrollToId = useCallback((id: string) => {
     const target = document.getElementById(id);
@@ -127,13 +123,6 @@ export function HeroDossier({ profile, stills = [], onOpenContact }: HeroDossier
     [scrollToId]
   );
 
-  const handleScrollDown = useCallback(
-    (e: ReactMouseEvent<HTMLAnchorElement>) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-      if (scrollToId('ho-so')) e.preventDefault();
-    },
-    [scrollToId]
-  );
 
   const staticBackdrop = mainFrame ? (
     <img
@@ -163,7 +152,6 @@ export function HeroDossier({ profile, stills = [], onOpenContact }: HeroDossier
               zSpacing={2.6}
               visibleCount={14}
               falloff={{ near: 3.5, far: 30 }}
-              paused={motionPaused}
               fallback={staticBackdrop}
               className="absolute inset-0 h-full w-full cursor-grab active:cursor-grabbing"
             />
@@ -172,7 +160,7 @@ export function HeroDossier({ profile, stills = [], onOpenContact }: HeroDossier
 
         {/* Scrim keeps the centered headline readable over any frame:
             a soft vignette concentrated behind the middle of the hero,
-            plus a light top/bottom falloff for the nav and scroll cue. */}
+            plus a light top/bottom falloff for the nav. */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,5,6,0.45)_0%,rgba(5,5,6,0.05)_30%,rgba(5,5,6,0.05)_68%,rgba(5,5,6,0.72)_100%)]"
@@ -185,7 +173,7 @@ export function HeroDossier({ profile, stills = [], onOpenContact }: HeroDossier
         {/* Copy overlay, centered like the reference demo: real DOM text
             for SEO/screen readers; only the interactive elements take
             pointer events so dragging the gallery works everywhere else. */}
-        <div className="pointer-events-none relative z-10 mx-auto flex min-h-[100svh] w-full max-w-[1240px] flex-col items-center justify-center px-5 pb-[calc(122px+var(--safe-bottom))] pt-[calc(88px+var(--safe-top))] text-center sm:px-8">
+        <div className="pointer-events-none relative z-10 mx-auto flex min-h-[100svh] w-full max-w-[1240px] flex-col items-center justify-center px-5 pb-[calc(72px+var(--safe-bottom))] pt-[calc(88px+var(--safe-top))] text-center sm:px-8">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -222,7 +210,7 @@ export function HeroDossier({ profile, stills = [], onOpenContact }: HeroDossier
               </p>
             )}
 
-            <div className="pointer-events-auto mt-[30px] flex flex-wrap items-center justify-center gap-3">
+            <div className="pointer-events-auto mt-8 flex items-center justify-center">
               <a
                 href="#du-an"
                 onClick={handleViewProjects}
@@ -231,20 +219,10 @@ export function HeroDossier({ profile, stills = [], onOpenContact }: HeroDossier
                 <span>Xem dự án</span>
                 <ArrowDown className="h-4 w-4" aria-hidden="true" />
               </a>
-              {onOpenContact && (
-                <button
-                  type="button"
-                  onClick={onOpenContact}
-                  className="type-small inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-white/35 bg-white/[0.04] px-5 font-medium text-white backdrop-blur-sm transition-colors hover:border-white/55 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  <span>Gửi brief</span>
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </button>
-              )}
             </div>
 
             {availability && (
-              <p className="mt-5 inline-flex items-center gap-2 text-[13px] font-normal leading-none text-white/70 [text-shadow:0_1px_10px_rgba(0,0,0,0.55)]">
+              <p className="mt-6 inline-flex items-center gap-2 text-[13px] font-normal leading-none text-white/70 [text-shadow:0_1px_10px_rgba(0,0,0,0.55)]">
                 <span
                   aria-hidden="true"
                   className="h-1.5 w-1.5 rounded-full bg-[#4ade80] shadow-[0_0_0_4px_rgba(74,222,128,0.14)]"
@@ -254,53 +232,6 @@ export function HeroDossier({ profile, stills = [], onOpenContact }: HeroDossier
             )}
           </motion.div>
         </div>
-
-        {/* Scroll cue + interaction hint */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10">
-          <div className="relative mx-auto flex w-full max-w-[1240px] items-end justify-center px-5 pb-[calc(20px+var(--safe-bottom))] sm:px-8">
-            <a
-              href="#ho-so"
-              onClick={handleScrollDown}
-              className="pointer-events-auto inline-flex min-h-11 flex-col items-center justify-end gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-white/70 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              <span>Cuộn xuống</span>
-              <span
-                aria-hidden="true"
-                className="h-7 w-px bg-gradient-to-b from-white/55 to-transparent"
-              />
-            </a>
-            {showGallery && (
-              <p className="type-meta absolute bottom-[calc(20px+var(--safe-bottom))] left-8 hidden min-h-11 items-center font-medium text-white/45 lg:inline-flex" aria-hidden="true">
-                Kéo ngang hoặc lăn chuột để xem khung hình
-              </p>
-            )}
-          </div>
-        </div>
-
-        {/* Pause/play for the gallery motion (WCAG 2.2.2). Also shown
-            under prefers-reduced-motion, where it is the play button
-            that opts into the moving gallery from the static frame. */}
-        {hasGallery && (
-          <button
-            type="button"
-            onClick={() =>
-              setUserMotion(!showGallery || motionPaused ? true : false)
-            }
-            aria-pressed={motionPaused || !showGallery}
-            aria-label={
-              !showGallery || motionPaused
-                ? 'Phát chuyển động khung hình'
-                : 'Tạm dừng chuyển động khung hình'
-            }
-            className="absolute bottom-[calc(72px+var(--safe-bottom))] right-5 z-20 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-black/35 text-white backdrop-blur-md transition-colors hover:bg-black/55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:right-8"
-          >
-            {!showGallery || motionPaused ? (
-              <Play className="h-[18px] w-[18px]" aria-hidden="true" />
-            ) : (
-              <Pause className="h-[18px] w-[18px]" aria-hidden="true" />
-            )}
-          </button>
-        )}
       </div>
     </section>
   );

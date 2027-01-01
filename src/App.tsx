@@ -115,7 +115,7 @@ function PortfolioApp() {
 
         <div className="min-w-0">
           <main id="main-content" className="min-h-screen w-full overflow-x-clip">
-            <HeroDossier profile={content.profile} stills={content.stills} onOpenContact={() => openContact()} />
+            <HeroDossier profile={content.profile} stills={content.stills} />
 
             {/* Owner-confirmed order: the partner strip sits directly under the hero on every screen. */}
             <PartnerLogosBand
