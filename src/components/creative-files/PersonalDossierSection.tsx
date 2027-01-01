@@ -145,26 +145,23 @@ export function PersonalDossierSection({
   const displayName = formatDisplayName(profile.fullName || '');
   const nameParts = displayName.split(/\s+/).filter(Boolean);
 
-  const journey = [
-    ...education.map((item) => ({
-      id: `education-${item.id}`,
-      period: item.period,
-      title: item.degree,
-      subtitle: item.institution,
-      description: item.description,
-      sortYear: startYear(item.period),
-    })),
-    ...experience.map((item) => ({
+  // Career journey and education are separate CMS collections and separate
+  // chapters — never merge them into one timeline.
+  const careerJourney = experience
+    .map((item) => ({
       id: `experience-${item.id}`,
       period: item.period,
       title: item.role,
       subtitle: item.companyOrClients,
-      description: '',
       sortYear: startYear(item.period),
-    })),
-  ]
+    }))
     .filter((item) => item.title?.trim() || item.period?.trim())
     .sort((a, b) => a.sortYear - b.sortYear);
+
+  const educationItems = education
+    .filter((item) => item.degree?.trim() || item.period?.trim())
+    .slice()
+    .sort((a, b) => startYear(a.period) - startYear(b.period));
 
   const zaloRaw = (profile.zalo || profile.phone || '').trim();
   const zaloDigits = zaloRaw.replace(/\D/g, '');
@@ -375,15 +372,15 @@ export function PersonalDossierSection({
             </Chapter>
           )}
 
-          {journey.length > 0 && (
-            <Chapter index={nextChapter()} label="Hành trình & học vấn">
+          {careerJourney.length > 0 && (
+            <Chapter index={nextChapter()} label="Hành trình nghề nghiệp">
               <ol className="relative ml-1 border-l border-[var(--app-border-strong)] pl-7 sm:ml-2 sm:pl-9">
-                {journey.map((item, index) => (
+                {careerJourney.map((item, index) => (
                   <li key={item.id} className="relative pb-8 last:pb-0">
                     <span
                       aria-hidden="true"
                       className={`absolute -left-[33px] top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-[#f7f6f3] sm:-left-[41px] ${
-                        index === journey.length - 1
+                        index === careerJourney.length - 1
                           ? 'bg-[#111111]'
                           : 'bg-[#c9c4bb]'
                       }`}
@@ -399,11 +396,38 @@ export function PersonalDossierSection({
                         {item.subtitle}
                       </p>
                     )}
-                    {item.description?.trim() && (
-                      <p className="type-small mt-2 max-w-[58ch] leading-relaxed text-[var(--app-text-2)]">
-                        {item.description}
-                      </p>
-                    )}
+                  </li>
+                ))}
+              </ol>
+            </Chapter>
+          )}
+
+          {educationItems.length > 0 && (
+            <Chapter index={nextChapter()} label="Học vấn">
+              <ol>
+                {educationItems.map((item) => (
+                  <li
+                    key={item.id}
+                    className="grid gap-2 border-b border-[var(--app-border)] py-6 first:pt-0 last:border-b-0 last:pb-0 sm:grid-cols-[132px_minmax(0,1fr)] sm:gap-8"
+                  >
+                    <div className="type-meta tabular-nums pt-0.5 font-medium text-[var(--app-text-3)]">
+                      {item.period}
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="type-subtitle text-balance text-[#111111]">
+                        {item.degree}
+                      </h4>
+                      {item.institution?.trim() && (
+                        <p className="type-small mt-1 font-medium text-[var(--app-text-2)]">
+                          {item.institution}
+                        </p>
+                      )}
+                      {item.description?.trim() && (
+                        <p className="type-small mt-2.5 max-w-[58ch] leading-relaxed text-[var(--app-text-2)]">
+                          {item.description}
+                        </p>
+                      )}
+                    </div>
                   </li>
                 ))}
               </ol>
