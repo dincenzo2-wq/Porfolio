@@ -103,6 +103,12 @@ export function HeroDossier({ profile, stills = [] }: HeroDossierProps) {
     .map((item) => item.trim().toLocaleUpperCase('vi-VN'))
     .join('  ·  ');
   const mainFrame = frames[0];
+  // Dedicated cover background chosen by the owner in admin
+  // (profile.heroPosterUrl): it is the rearmost hero layer, behind the
+  // moving 3D gallery. Without a cover, fall back to the first gallery
+  // frame, then to the plain dark hero background.
+  const coverUrl = (profile.heroPosterUrl || '').trim();
+  const backdropSrc = coverUrl || mainFrame?.src || '';
   const hasGallery = frames.length > 1;
   const showGallery = hasGallery && !reducedMotion;
 
@@ -124,14 +130,14 @@ export function HeroDossier({ profile, stills = [] }: HeroDossierProps) {
   );
 
 
-  const staticBackdrop = mainFrame ? (
+  const staticBackdrop = backdropSrc ? (
     <img
-      src={mainFrame.src}
+      src={backdropSrc}
       alt=""
       aria-hidden="true"
       loading="eager"
       decoding="async"
-      className="h-full w-full object-cover brightness-[0.45] saturate-[0.85]"
+      className="h-full w-full scale-[1.02] object-cover brightness-[0.5] saturate-[0.8]"
     />
   ) : null;
 
@@ -139,7 +145,9 @@ export function HeroDossier({ profile, stills = [] }: HeroDossierProps) {
     <section id="top" aria-label="Giới thiệu và khung hình nổi bật" className="w-full">
       {/* Dark 3D hero with rounded bottom corners easing into the light page. */}
       <div className="relative min-h-[100svh] overflow-hidden rounded-b-[28px] bg-[#0b0b0c] text-white sm:rounded-b-[36px]">
-        {/* Static frame: LCP backdrop, loading fallback, reduced-motion hero. */}
+        {/* Cover background (admin heroPosterUrl, else first frame):
+            rearmost layer behind the gallery, also the loading and
+            reduced-motion fallback. */}
         <div className="absolute inset-0" aria-hidden="true">
           {staticBackdrop}
         </div>

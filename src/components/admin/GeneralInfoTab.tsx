@@ -483,7 +483,7 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
       onChange({
         heroPosterUrl: finalUrl,
       });
-      setPosterCaptureSuccess('Đã nén và tải ảnh bìa lên Cloudflare R2');
+      setPosterCaptureSuccess('Đã nén và tải ảnh bìa background lên Cloudflare R2');
     } catch (err) {
       console.error('Failed to compress/upload poster image:', err);
       setPosterCaptureError('Lỗi tải ảnh poster.');
@@ -1796,14 +1796,14 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="font-display text-base font-bold text-[var(--ink-navy)]">
-                  Cài đặt nâng cao · Nền Hero &amp; Showreel dự phòng
+                  Nền Hero · Ảnh bìa background &amp; Showreel dự phòng
                 </h2>
                 <span className="dinco-meta px-2 py-0.5 rounded-[var(--radius-pill)] bg-[var(--bg-paper-sunken)] text-[var(--ink-muted)]">
                   Dự phòng (D1/R2)
                 </span>
               </div>
               <p className="text-xs text-[var(--ink-muted)] mt-0.5 truncate">
-                Trang chủ hiện dùng dải ảnh trượt 3D ở Hero; bấm để mở chỉnh sửa video/poster dự phòng.
+                Ảnh bìa là lớp nền sau cùng của Hero 3D; bấm để tự thay ảnh bìa background.
               </p>
             </div>
           </div>
@@ -1819,7 +1819,7 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
             {/* Section Header */}
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-[var(--border-grid)]">
               <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
-                Chọn 1 trong 2: ảnh bìa tĩnh hoặc video loop 16:9 (tự nén WebP khi tải lên)
+                Ảnh bìa background nằm sau dải frame 3D ở Hero. Nên dùng ảnh ngang 16:9, tối thiểu 1920×1080, chủ thể tránh vùng giữa vì có tiêu đề (tự nén WebP khi tải lên).
               </p>
               <div className="flex items-center gap-2 flex-wrap shrink-0">
                 <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#4ade80]/10 text-[#4ade80] border border-[#4ade80]/20 flex items-center gap-1">
@@ -1859,9 +1859,9 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
               <Image className="w-4 h-4" />
             </div>
             <div className="text-left flex-1 min-w-0">
-              <p className="font-bold text-xs truncate">1. Chỉ dùng Ảnh bìa Hero (Ảnh tĩnh 0ms)</p>
+              <p className="font-bold text-xs truncate">1. Ảnh bìa background Hero</p>
               <p className="text-xs text-[#888b91] truncate">
-                Hiển thị 100% ảnh bìa nghệ thuật, không bị video loop đè lên
+                Lớp nền sau cùng, phía sau gallery frame 3D chuyển động
               </p>
             </div>
             {profile.heroBgType === 'image' && (
@@ -1888,7 +1888,7 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
             <div className="text-left flex-1 min-w-0">
               <p className="font-bold text-xs truncate">2. Video Loop Showreel (Video chuyển động)</p>
               <p className="text-xs text-[#888b91] truncate">
-                Phát lặp video nền showreel kèm ảnh Poster 0ms lúc khởi động
+                Showreel dự phòng; ảnh bìa background vẫn là nền sau gallery 3D
               </p>
             </div>
             {(profile.heroBgType ?? 'video') === 'video' && (
@@ -1926,7 +1926,7 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                   <Image className="w-6 h-6" />
                 </div>
                 <p className="text-sm font-medium text-white bg-[#0f0f10]/95 px-4 py-1.5 rounded-xl border border-[#0088ff]/30">
-                  Thả ảnh vào đây để nén WebP và đặt làm ảnh bìa Hero
+                  Thả ảnh vào đây để nén WebP và đặt làm ảnh bìa background Hero
                 </p>
               </div>
             )}
@@ -1935,22 +1935,17 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
               <div className="flex items-center gap-1.5">
                 <Image className="w-4 h-4 text-[var(--app-text-3)]" />
                 <span className="text-xs font-medium text-white">
-                  {profile.heroBgType === 'image' ? 'Nền Hero chính (Ảnh tĩnh)' : 'Ảnh bìa poster'}
+                  Ảnh bìa background hero
                 </span>
               </div>
-              {profile.heroBgType === 'image' ? (
-                <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#4ade80]/15 text-[#4ade80] flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3" />
-                  Đang dùng
-                </span>
-              ) : profile.heroPosterUrl ? (
+              {profile.heroPosterUrl ? (
                 <span className="text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-[#4ade80] flex items-center gap-1">
                   <CheckCircle2 className="w-3 h-3 text-[#4ade80]" />
-                  Poster đệm 0ms (R2)
+                  Đang dùng làm nền Hero
                 </span>
               ) : (
                 <span className="text-xs font-semibold px-2 py-0.5 rounded bg-[#1c1d1f] text-[#888b91]">
-                  Chưa có ảnh riêng
+                  Chưa có ảnh riêng — đang dùng frame đầu tiên
                 </span>
               )}
             </div>
@@ -1964,7 +1959,7 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                 <>
                   <img
                     src={profile.heroPosterUrl}
-                    alt="Hero Poster Preview"
+                    alt="Xem trước ảnh bìa background hero"
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-4 text-center text-white">
@@ -1978,9 +1973,9 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                   <div className="w-10 h-10 rounded-xl bg-[#0f0f10] border border-white/10 flex items-center justify-center text-[#4da6ff] transition-colors">
                     <Image className="w-5 h-5" />
                   </div>
-                  <p className="text-xs font-bold text-white">Kéo thả ảnh bìa Hero vào đây</p>
+                  <p className="text-xs font-bold text-white">Kéo thả ảnh bìa background hero vào đây</p>
                   <p className="text-[11px] text-[#888b91] max-w-[260px] leading-relaxed">
-                    Hỗ trợ .jpg, .png, .webp. Tự động nén chuẩn cinema &lt; 400KB và tải lên Cloudflare R2
+                    Ảnh ngang 16:9, tối thiểu 1920×1080, chủ thể tránh vùng giữa. Hỗ trợ .jpg, .png, .webp; tự nén WebP &lt; 400KB, tải lên Cloudflare R2
                   </p>
                 </div>
               )}
@@ -2010,7 +2005,7 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                   ) : (
                     <>
                       <Upload className="w-3.5 h-3.5 text-white" />
-                      <span>Tải ảnh bìa từ máy</span>
+                      <span>Tải ảnh bìa background từ máy</span>
                     </>
                   )}
                 </button>
@@ -2020,7 +2015,7 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                     type="button"
                     onClick={() => onChange({ heroPosterUrl: '' })}
                     className="px-3 py-2.5 rounded-xl bg-[#0f0f10] border border-[#ff8a8a]/30 hover:bg-[#ff8a8a]/18 text-[#ff8a8a] text-xs font-semibold cursor-pointer flex items-center gap-1 shrink-0 transition-colors "
-                    title="Gỡ ảnh Poster hiện tại"
+                    title="Gỡ ảnh bìa background hiện tại"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Gỡ</span>
@@ -2032,7 +2027,7 @@ export function GeneralInfoTab({ profile, onChange }: GeneralInfoTabProps) {
                 type="text"
                 value={profile.heroPosterUrl || ''}
                 onChange={(e) => onChange({ heroPosterUrl: e.target.value })}
-                placeholder="Hoặc dán URL ảnh bìa trực tiếp (https://...)"
+                placeholder="Hoặc dán URL ảnh bìa background trực tiếp (https://...)"
                 className="w-full px-3 py-2 rounded-lg bg-[#0f0f10] border border-white/10 text-xs text-white font-mono focus:outline-none focus:border-[#0088ff]"
               />
             </div>
