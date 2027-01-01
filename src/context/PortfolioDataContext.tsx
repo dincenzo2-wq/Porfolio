@@ -102,7 +102,7 @@ function sanitizePayload(payload: PortfolioContentPayload): PortfolioContentPayl
     education: (payload.education || []).map((ed) => ({
       ...ed,
       institution: ed.institution.includes('[Tên trường')
-        ? 'Chuyên ngành Thiết kế & Truyền thông'
+        ? 'Đại học HUTECH'
         : ed.institution,
     })),
   };

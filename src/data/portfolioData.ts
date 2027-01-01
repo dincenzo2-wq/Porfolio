@@ -1,4 +1,4 @@
-﻿import reelSaigonNeon from '../assets/images/reel_saigon_neon_1794581940924.webp';
+import reelSaigonNeon from '../assets/images/reel_saigon_neon_1794581940924.webp';
 import reelHighlandMist from '../assets/images/reel_highland_mist_1794581940559.webp';
 import reelMonochromeStage from '../assets/images/reel_monochrome_stage_1794581942937.webp';
 import reelDesertSilhouette from '../assets/images/reel_desert_silhouette_1794581941944.webp';
@@ -246,25 +246,25 @@ export const STUDIO_SOFTWARE_TOOLS: SoftwareToolItem[] = [
 
 export const EXPERIENCE_MILESTONES: ExperienceItem[] = [
   {
-    id: 'exp-current',
-    period: '2024 – Nay',
-    role: 'Videographer & Video Editor (Freelance)',
-    companyOrClients: 'Thương hiệu, Agency & Khách hàng tại TP.HCM',
-    scope: 'Nhận quay trực tiếp và dựng video sự kiện, doanh nghiệp, sản phẩm và chuỗi video ngắn 9:16 cho mạng xã hội.',
+    id: 'exp-lotus',
+    period: '2025 – Nay',
+    role: 'Quay dựng phim cưới',
+    companyOrClients: 'Lotus Wedding House',
+    scope: 'Quay và dựng phim cưới.',
   },
   {
-    id: 'exp-studio09',
-    period: '2022 – 2024',
-    role: 'Quay phim & Dựng phim · Studio 09',
-    companyOrClients: 'Studio 09 Production',
-    scope: 'Tham gia quay hiện trường, quản lý source đa máy và dựng hoàn thiện các dự án quảng cáo, sự kiện và phóng sự.',
+    id: 'exp-white-wedding',
+    period: '2024 – 2025',
+    role: 'Videographer',
+    companyOrClients: 'White Wedding',
+    scope: 'Đảm nhiệm quay phim cho các dự án của studio.',
   },
   {
-    id: 'exp-producer',
-    period: '2020 – 2022',
-    role: 'Video Editor & Content Videographer',
-    companyOrClients: 'Digital Media Agency',
-    scope: 'Quay dựng trọn gói video truyền thông mạng xã hội, setup ánh sáng cơ bản và bàn giao bản dựng theo tiến độ đã thống nhất.',
+    id: 'exp-nha-khoa',
+    period: '2023 – 2025',
+    role: 'Videographer',
+    companyOrClients: 'Nha Khoa Trồng Răng Sài Gòn',
+    scope: 'Quay dựng video cho phòng khám.',
   },
 ];
 
@@ -272,9 +272,9 @@ export const EDUCATION_MILESTONES: EducationItem[] = [
   {
     id: 'edu-bachelor',
     period: '2018 – 2022',
-    degree: 'Cử nhân Thiết kế Đồ họa & Truyền thông Đa phương tiện',
-    institution: 'Chuyên ngành Thiết kế & Truyền thông',
-    description: 'Nền tảng bố cục khung hình, nhịp điệu cắt dựng thị giác và tư duy kể chuyện thương mại.',
+    degree: 'Cử nhân Marketing',
+    institution: 'Đại học HUTECH',
+    description: 'Nền tảng marketing về khách hàng, thương hiệu và nội dung — áp dụng khi lên ý tưởng và dựng video cho khách hàng.',
   },
   {
     id: 'edu-cert',

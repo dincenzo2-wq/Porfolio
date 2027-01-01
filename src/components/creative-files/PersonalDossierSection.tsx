@@ -328,7 +328,7 @@ export function PersonalDossierSection({
                   <div className="lg:col-span-3">
                     <TileLabel>Hành trình nghề nghiệp</TileLabel>
                     <p className="mt-3 max-w-[30ch] text-[15px] font-medium leading-snug text-[var(--app-text-2)]">
-                      Từ quay dựng trọn gói ở phòng khám tới dựng chuyên sâu cho studio cưới.
+                      Từ quay dựng ở phòng khám tới quay dựng phim cưới cho studio cưới.
                     </p>
                   </div>
                   <ol className="relative grid gap-4 self-center sm:grid-cols-3 sm:gap-6 lg:col-span-9">

@@ -1667,7 +1667,7 @@ export function StillsAndGearTab({
                     type="text"
                     value={edu.degree}
                     onChange={(e) => handleUpdateEducationItem(edu.id, { degree: e.target.value })}
-                    placeholder="Cử nhân Thiết kế Đồ họa & Truyền thông Đa phương tiện"
+                    placeholder="Cử nhân Marketing"
                     className="w-full px-3 py-2 rounded-lg bg-[#0f0f10] border border-white/10 text-xs font-semibold text-white focus:outline-none focus:border-[#0088ff] focus:ring-2 focus:ring-white/10 transition-colors"
                   />
                 </div>
@@ -1682,7 +1682,7 @@ export function StillsAndGearTab({
                     onChange={(e) =>
                       handleUpdateEducationItem(edu.id, { institution: e.target.value })
                     }
-                    placeholder="Đại học Kiến Trúc TP.HCM (hoặc [Tên trường Đại học của bạn])"
+                    placeholder="Đại học HUTECH"
                     className="w-full px-3 py-2 rounded-lg bg-[#0f0f10] border border-white/10 text-xs font-medium text-[#b8babf] focus:outline-none focus:border-[#0088ff] focus:ring-2 focus:ring-white/10 transition-colors"
                   />
                 </div>
@@ -1697,7 +1697,7 @@ export function StillsAndGearTab({
                     onChange={(e) =>
                       handleUpdateEducationItem(edu.id, { description: e.target.value })
                     }
-                    placeholder="Chuyên ngành Đồ họa động, Tư duy bố cục & Typography..."
+                    placeholder="Chuyên ngành Marketing; nền tảng khách hàng, thương hiệu và nội dung..."
                     className="w-full px-3 py-2 rounded-lg bg-[#0f0f10] border border-white/10 text-xs text-[#888b91] leading-relaxed focus:outline-none focus:border-[#0088ff] focus:ring-2 focus:ring-white/10 transition-colors resize-y"
                   />
                 </div>
